@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>我的程式</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, "PingFang TC", "Microsoft JhengHei", "Noto Sans TC", sans-serif;
+    background: #f4f6f9;
+    color: #1c2733;
+    min-height: 100vh;
+    padding: 32px 16px calc(32px + env(safe-area-inset-bottom));
+  }
+  main { max-width: 560px; margin: 0 auto; }
+  h1 { font-size: 32px; margin-bottom: 8px; }
+  .subtitle { font-size: 17px; color: #5b6b7a; margin-bottom: 28px; }
+  ul.apps { list-style: none; display: flex; flex-direction: column; gap: 16px; }
+  ul.apps a {
+    display: block;
+    background: #fff;
+    border: 1px solid #dde4ec;
+    border-radius: 16px;
+    padding: 22px 20px;
+    text-decoration: none;
+    color: inherit;
+    box-shadow: 0 1px 4px rgba(20, 40, 60, .06);
+  }
+  ul.apps a:active { background: #eef3f9; }
+  .app-name { font-size: 24px; font-weight: 700; margin-bottom: 6px; }
+  .app-desc { font-size: 17px; line-height: 1.5; color: #5b6b7a; }
+  @media (prefers-color-scheme: dark) {
+    body { background: #141a21; color: #e8eef4; }
+    .subtitle, .app-desc { color: #9db0c0; }
+    ul.apps a { background: #1e2731; border-color: #2e3a47; box-shadow: none; }
+    ul.apps a:active { background: #26313d; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <h1>我的程式</h1>
+  <p class="subtitle">點選下方程式開啟</p>
+  <ul class="apps">
+    <!-- 新增程式時，複製下面一個 <li>，改連結、名稱與說明即可 -->
+    <li>
+      <a href="weather/">
+        <div class="app-name">🌦️ 一週天氣預報圖</div>
+        <div class="app-desc">全台縣市鄉鎮即時降雨與一週逐時天氣</div>
+      </a>
+    </li>
+  </ul>
+</main>
+</body>
+</html>
