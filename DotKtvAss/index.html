@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<script>
+    document.documentElement.style.visibility = 'hidden';
+    const APP_VER = "1.00a";
+</script>
+
+<script src="../loader_engine.js?ver=1.00a"></script>
+
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>KTV手工節奏器</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@700;900&display=swap" rel="stylesheet">
+</head>
+<body>
+<main class="wrap">
+<p style="margin:0 0 10px"><a href="../" style="color:inherit;text-decoration:none;font-weight:700">← 回程式集</a></p>
+<p class="steps">
+<span><span class="n">1</span><b>上傳</b>音樂或影片</span>
+<span><span class="n">2</span><b>貼歌詞</b>，一行一句</span>
+<span><span class="n">3</span>播放後跟著唱，<b>按住節拍鍵</b>唱一字、放開跳下一字</span>
+<span><span class="n">4</span><b>匯出 ASS</b> 逐字上色字幕</span>
+</p>
+
+<div class="layout">
+<div>
+<label class="drop" id="dropZone">
+<input type="file" id="fileInput" accept="audio/*,video/*">
+<div class="big">點這裡選擇音樂／影片檔</div>
+<div class="hint">也可以把檔案拖進來。檔案只在你的瀏覽器裡播放，不會上傳。</div>
+<div class="fname" id="fileName">尚未選擇檔案</div>
+</label>
+
+<section class="stage" aria-label="目前歌詞">
+<video id="media" playsinline preload="metadata" style="display:none"></video>
+<div class="audio-ph" id="audioPh">
+<div class="note" aria-hidden="true">♪</div>
+<div class="aname" id="audioName"></div>
+</div>
+<div class="lyric-box">
+<div class="ctx-line" id="prevLine"></div>
+<div class="cur-line" id="curLine"></div>
+<div class="ctx-line" id="nextLine"></div>
+</div>
+<div class="stage-meta">
+<span id="posInfo"></span>
+<span id="countInfo"></span>
+<span>播放時間 <b id="clockInfo">0:00.00</b></span>
+</div>
+<div class="progress"><div id="progressBar"></div></div>
+</section>
+
+<div class="transport">
+<button id="playBtn" class="primary" type="button">▶ 播放</button>
+<button id="backBtn" type="button" title="倒退 2 秒">−2 秒</button>
+<button id="fwdBtn" type="button" title="前進 2 秒">+2 秒</button>
+<input type="range" id="seek" min="0" max="0" step="0.05" value="0" aria-label="播放進度">
+<span class="time"><span id="tCur">0:00</span> / <span id="tDur">0:00</span></span>
+<label class="hint">速度
+<select id="rateSel" aria-label="播放速度">
+<option value="0.5">0.5×</option>
+<option value="0.75">0.75×</option>
+<option value="1" selected>1×</option>
+<option value="1.25">1.25×</option>
+</select>
+</label>
+</div>
+
+<button class="beat" id="beatBtn" type="button" tabindex="-1" aria-label="節拍按鈕，按住代表正在唱這一字，放開跳下一字">
+<span id="beatMain">按住唱這一字</span>
+<small id="beatSub"></small>
+</button>
+
+<div class="keybar">
+<span>節拍鍵：<span class="keycap" id="keyCap">右邊 Ctrl</span></span>
+<button id="bindBtn" type="button">設定節拍鍵</button>
+<button id="undoBtn" type="button">退一字</button>
+<span class="hint">退一字也可以按 Backspace（打字時除外）。長音就一直按著，短音就快壓。</span>
+</div>
+
+<p class="msg" id="msg" aria-live="polite"></p>
+</div>
+
+<div>
+<section class="panel">
+<h2>歌詞（一行一句）</h2>
+<textarea id="lyricsInput" aria-label="歌詞，一行一句" placeholder="把歌詞貼在這裡，一行一句"></textarea>
+<div class="row" style="margin-top:10px">
+<button id="applyBtn" class="primary" type="button">套用歌詞</button>
+<button id="anthemBtn" type="button">載入國歌歌詞</button>
+</div>
+<p class="hint">標點和空白會跟著前一個字，不用另外按。套用新歌詞會清除已記的節奏。</p>
+</section>
+
+<section class="panel">
+<h2>句子（可從任一句開始重記）</h2>
+<div class="sent-list" id="sentList"></div>
+<p class="hint">按「從此句記」：音樂會跳到該句開始前約 2 秒並播放；該句之後的舊紀錄會在你第一次按下節拍鍵時覆蓋，之前的保留。</p>
+<div class="row">
+<button id="clearBtn" type="button">清除全部紀錄</button>
+</div>
+</section>
+
+<section class="panel">
+<h2>匯出</h2>
+<p class="statline" id="exportStat"></p>
+<div class="row" style="margin-top:8px">
+<button id="assBtn" class="primary" type="button">下載 ASS 字幕</button>
+<button id="copyAssBtn" type="button">複製 ASS</button>
+<button id="jsonBtn" type="button">下載節奏 JSON</button>
+<button id="importBtn" type="button">匯入節奏 JSON</button>
+<input type="file" id="importInput" accept=".json,application/json" style="display:none">
+</div>
+<p class="hint">ASS 樣式：638×360、Noto Serif CJK TC 54 號、唱到變黃（未唱白色）、逐字 \k 上色。紀錄只存在這個頁面，重新整理就會消失——記得下載 JSON 保存，之後可匯入接著記。</p>
+<details>
+<summary>預覽 ASS 內容</summary>
+<pre class="ass" id="assPreview"></pre>
+</details>
+</section>
+</div>
+</div>
+</main>
+
+</body>
+</html>

@@ -1,0 +1,153 @@
+:root{
+--bg:#f2f2f5; --panel:#ffffff; --panel2:#ececf1; --text:#1b1b22; --dim:#5d5d6b;
+--line:#d9d9e2; --accent:#b8860b; --accent-bg:#ffd60a; --accent-text:#1b1b22;
+--stage:#0a0a10; --stage-dim:#8b8f9c; --yellow:#ffd60a; --danger:#c0392b;
+--radius:14px;
+}
+@media (prefers-color-scheme: dark){
+:root{
+--bg:#131318; --panel:#1d1d24; --panel2:#26262f; --text:#f2f2f5; --dim:#a6a6b3;
+--line:#34343f; --accent:#ffd60a; --danger:#ff7a6b;
+}
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+margin:0; background:var(--bg); color:var(--text);
+font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;
+padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+}
+button,input,select,textarea{font:inherit;color:inherit}
+button{
+min-height:40px; padding:8px 14px; border:1px solid var(--line); border-radius:10px;
+background:var(--panel2); cursor:pointer; font-weight:700;
+}
+button:hover{border-color:var(--accent)}
+button:disabled{opacity:.45;cursor:not-allowed}
+button.primary{background:var(--accent-bg);color:var(--accent-text);border-color:#c9a400}
+button.armed{background:var(--danger);color:#fff;border-color:var(--danger)}
+select{min-height:40px;border:1px solid var(--line);border-radius:10px;background:var(--panel2);padding:6px 8px}
+.wrap{max-width:1180px;margin:0 auto;padding:16px 14px 40px}
+.steps{
+display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center;
+font-size:15px;color:var(--dim);margin:2px 2px 14px;line-height:1.6;
+}
+.steps b{color:var(--text)}
+.steps span.n{
+display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;
+border-radius:50%;background:var(--accent-bg);color:#1b1b22;font-weight:900;font-size:13px;margin-right:6px;vertical-align:-5px;
+}
+.layout{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:16px;align-items:start}
+@media (max-width:860px){.layout{grid-template-columns:minmax(0,1fr)}}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:14px}
+.panel +.panel{margin-top:16px}
+.panel h2{font-size:17px;margin:0 0 10px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.hint{font-size:13px;color:var(--dim);line-height:1.6}
+.msg{
+min-height:24px;font-size:14px;font-weight:700;color:var(--accent);
+margin:10px 2px 0;line-height:1.5;
+}
+
+/* 上傳 */
+.drop{
+display:block;border:2px dashed var(--line);border-radius:var(--radius);padding:16px;text-align:center;
+background:var(--panel);cursor:pointer;transition:border-color 0.15s,background 0.15s;
+}
+.drop:hover,.drop.over{border-color:var(--accent)}
+.drop div.big{font-size:17px;font-weight:900}
+.drop div.fname{margin-top:6px;font-size:14px;color:var(--dim);word-break:break-all}
+.drop input{display:none}
+
+/* 舞台 */
+.stage{
+background:var(--stage);border-radius:var(--radius);overflow:hidden;margin-top:16px;
+border:1px solid #26262f;
+}
+.stage video{width:100%;max-height:340px;display:block;background:#000}
+.audio-ph{
+display:none;padding:34px 16px 10px;text-align:center;color:var(--stage-dim);
+}
+.audio-ph div.note{font-size:52px;line-height:1;color:var(--yellow)}
+.audio-ph div.aname{margin-top:10px;font-size:15px;word-break:break-all;color:#cfd2dc}
+.lyric-box{padding:18px 14px 22px;text-align:center;min-height:196px;display:flex;flex-direction:column;justify-content:center;gap:10px}
+.ctx-line{
+font-family:"Noto Serif TC","Songti TC",serif;font-weight:700;
+font-size:clamp(17px,3.4vw,24px);color:var(--stage-dim);letter-spacing:.14em;min-height:1.4em;
+}
+.ctx-line span.done{color:rgba(255,214,10,.55)}
+.cur-line{
+font-family:"Noto Serif TC","Songti TC",serif;font-weight:900;
+font-size:clamp(34px,7.2vw,62px);line-height:1.35;letter-spacing:.1em;color:#fff;
+word-break:break-all;
+}
+.cur-line span.u{color:#767c8c;padding-bottom:2px;display:inline-block}
+.cur-line span.u.done{color:var(--yellow)}
+.cur-line span.u.stale{color:rgba(255,214,10,.35)}
+.cur-line span.u.now{color:#fff;border-bottom:6px solid var(--yellow);background:rgba(255,214,10,0.16);border-radius:6px}
+.cur-line span.u.now.pressing{color:var(--yellow);border-bottom-width:8px}
+.stage-meta{
+display:flex;flex-wrap:wrap;gap:4px 16px;justify-content:center;
+color:var(--stage-dim);font-size:13px;padding:0 12px 14px;
+}
+.stage-meta b{color:#e8eaf0}
+.progress{height:6px;background:#23232c}
+.progress > div{height:100%;width:0;background:var(--yellow);transition:width 0.2s}
+
+/* 播放控制 */
+.transport{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
+.transport span.time{font-variant-numeric:tabular-nums;font-weight:700;font-size:15px;white-space:nowrap}
+.transport input[type=range]{flex:1 1 160px;min-height:40px;accent-color:#c9a400}
+
+/* 節拍大按鈕 */
+.beat{
+width:100%;margin-top:14px;min-height:104px;border-radius:18px;
+background:#17171f;color:#fff;border:3px solid var(--yellow);
+font-size:26px;font-weight:900;letter-spacing:.06em;
+touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;
+display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:14px;
+}
+.beat small{font-size:14px;font-weight:500;color:#b9bdc9;letter-spacing:0}
+.beat.pressing{background:var(--yellow);color:#14141a}
+.beat.pressing small{color:#4a3f00}
+.beat:disabled{opacity:.5}
+.keybar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
+.keycap{
+display:inline-block;padding:3px 12px;border-radius:8px;font-weight:900;
+background:var(--panel2);border:1px solid var(--line);border-bottom-width:3px;
+}
+
+/* 歌詞輸入 */
+textarea{
+width:100%;min-height:150px;resize:vertical;border:1px solid var(--line);border-radius:10px;
+background:var(--bg);padding:10px 12px;line-height:1.8;font-size:16px;
+}
+/* 句子清單 */
+.sent-list{max-height:420px;overflow-y:auto;border:1px solid var(--line);border-radius:10px}
+.sent{
+display:flex;gap:10px;align-items:center;padding:9px 10px;border-bottom:1px solid var(--line);
+}
+.sent:last-child{border-bottom:none}
+.sent.current{background:var(--panel2)}
+.sent span.no{font-weight:900;color:var(--dim);min-width:2em;text-align:right;font-variant-numeric:tabular-nums}
+.sent span.txt{
+flex:1;min-width:0;font-family:"Noto Serif TC","Songti TC",serif;font-weight:700;
+font-size:18px;letter-spacing:.08em;word-break:break-all;line-height:1.5;
+}
+.sent span.txt span.done{color:var(--accent)}
+.sent span.txt span.stale{opacity:.4}
+.sent span.txt span.todo{color:var(--dim)}
+.sent span.info{font-size:12px;color:var(--dim);white-space:nowrap;font-variant-numeric:tabular-nums}
+.sent button{min-height:38px;padding:6px 10px;font-size:14px;white-space:nowrap}
+@media (max-width:520px){
+.sent{flex-wrap:wrap}
+.sent span.info{order:3;width:100%;padding-left:calc(2em + 10px)}
+}
+details{margin-top:12px}
+summary{cursor:pointer;font-weight:700;min-height:36px;display:flex;align-items:center}
+pre.ass{
+white-space:pre-wrap;word-break:break-all;background:var(--bg);border:1px solid var(--line);
+border-radius:10px;padding:10px;font-size:12.5px;line-height:1.6;max-height:300px;overflow:auto;
+}
+.statline{font-size:14px;color:var(--dim);line-height:1.7}
+.statline b{color:var(--text)}
