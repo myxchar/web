@@ -28,7 +28,10 @@
   .subtitle { font-size: 17px; color: #5b6b7a; margin-bottom: 28px; }
   ul.apps { list-style: none; display: flex; flex-direction: column; gap: 16px; }
   ul.apps a {
-    display: block;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 16px;
     background: #fff;
     border: 1px solid #dde4ec;
     border-radius: 16px;
@@ -40,9 +43,11 @@
   ul.apps a:active { background: #eef3f9; }
   .app-name { font-size: 24px; font-weight: 700; margin-bottom: 6px; }
   .app-desc { font-size: 17px; line-height: 1.5; color: #5b6b7a; }
+  .card-stats { flex: none; white-space: nowrap; font-size: 14px; color: #5b6b7a; padding-top: 8px; }
+  .card-stats b { color: inherit; }
   @media (prefers-color-scheme: dark) {
     body { background: #141a21; color: #e8eef4; }
-    .subtitle, .app-desc { color: #9db0c0; }
+    .subtitle, .app-desc, .card-stats { color: #9db0c0; }
     ul.apps a { background: #1e2731; border-color: #2e3a47; box-shadow: none; }
     ul.apps a:active { background: #26313d; }
   }
@@ -55,9 +60,12 @@
   <ul class="apps">
     <!-- 新增程式時，複製下面一個 <li>，改連結、名稱與說明即可 -->
     <li>
-      <a href="weather/">
-        <div class="app-name">🌦️ 一週天氣預報圖</div>
-        <div class="app-desc">全台縣市鄉鎮即時降雨與一週逐時天氣</div>
+      <a href="weather/" data-stats-id="weather" data-stats-url="https://myxchar.github.io/web/weather/">
+        <div>
+          <div class="app-name">🌦️ 一週天氣預報圖</div>
+          <div class="app-desc">全台縣市鄉鎮即時降雨與一週逐時天氣</div>
+        </div>
+        <div class="card-stats">使用：<b id="count-weather">...</b> 次</div>
       </a>
     </li>
   </ul>
