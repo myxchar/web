@@ -309,7 +309,7 @@ var t = firstStartOf(o.lines) + 0.4;
 function draw(){
 drawFrame(ctx, canvas.width, canvas.height, t, o);
 showCompMsg(mode === "video"
-? "這是 " + t.toFixed(1) + " 秒的預覽幀：確認黑條有遮住原字幕、字幕位置正確，再按「開始合成錄製」。黑條可用上方滑桿調整後再預覽。"
+? "這是 " + t.toFixed(1) + " 秒的預覽幀：" + ($("compBarMode").value === "none"? "確認字幕位置正確、描邊看得清": "確認黑條有遮住原字幕、字幕位置正確") + "，再按「開始合成錄製」。" + ($("compBarMode").value === "none"? "字幕距底可用上方滑桿調整後再預覽。": "黑條可用上方滑桿調整後再預覽。")
 : "這是 " + t.toFixed(1) + " 秒的預覽幀：確認歌名與字幕位置後，再按「開始合成錄製」。", true);
 }
 if(mode === "video"){
@@ -515,7 +515,7 @@ $("compBarOpts").style.display = black? "none": "";
 $("compMusicOpts").style.display = (mode === "music" || black)? "": "none";
 $("compModeInfo").textContent = !has? "（尚未上傳媒體）":
 (black? "目前模式：影片聲音＋黑底字幕（開頭顯示歌名）":
-(mode === "video"? "目前模式：影片＋字幕（黑條遮原字幕）": "目前模式：音樂＋黑底字幕（開頭顯示歌名）"));
+(mode === "video"? ($("compBarMode").value === "none"? "目前模式：影片＋字幕（無黑底直接上字幕）": "目前模式：影片＋字幕（黑條遮原字幕）"): "目前模式：音樂＋黑底字幕（開頭顯示歌名）"));
 $("barHVal").textContent = $("barH").value + "%";
 $("barOffVal").textContent = $("barOff").value + "%";
 var W = 638, H = 360;
@@ -527,7 +527,9 @@ var noBar = $("compBarMode").value === "none";
 $("compBarHRow").style.display = noBar? "none": "";
 $("barOffLabel").textContent = noBar? "字幕距底": "黑條距底";
 $("ffmpegCmd1").textContent = buildFfmpegCmd1(W, H, +$("barH").value, +$("barOff").value, $("compBarMode").value);
-$("ffmpegCmd1Note").textContent = "目前以 " + W + "×" + H + " 計算：黑條 y=" + barGeometry(H, +$("barH").value, +$("barOff").value).y +
+$("ffmpegCmd1Note").textContent = noBar?
+"無黑底模式：指令直接把 ASS 字幕燒進影片（ASS 樣式本身帶半透明底框）。vid.mp4、ktv.ass、out.mp4 換成你的檔名。":
+"目前以 " + W + "×" + H + " 計算：黑條 y=" + barGeometry(H, +$("barH").value, +$("barOff").value).y +
 "、高=" + barGeometry(H, +$("barH").value, +$("barOff").value).h + "（y = 高度 − 黑條高 − 距底）。vid.mp4、ktv.ass、out.mp4 換成你的檔名。";
 }
 function copyText(text, okMsg){
