@@ -45,6 +45,13 @@ var compRecording = false; // 合成錄製中：播放與打點控制停用，�
 document.addEventListener("ktv-recording-changed", function(e){
 compRecording = !!(e && e.detail && e.detail.recording);
 if(compRecording && pressing) endPress(pressSource);
+if(compRecording){
+// 錄製開始時取消「設定節拍鍵」與兩段確認的待確認狀態，避免錄製中被按鍵吃掉、或錄製後誤觸
+if(binding){ binding = false; var bb = $("bindBtn"); bb.classList.remove("armed"); bb.textContent = "設定節拍鍵"; }
+document.querySelectorAll('[data-armed="1"]').forEach(function(b){
+b.dataset.armed = ""; if(b.dataset.label) b.textContent = b.dataset.label; b.classList.remove("armed");
+});
+}
 render();
 });
 var lastRenderedLine = -1;
@@ -299,6 +306,8 @@ lyricsInput.disabled = compRecording;
 $("anthemBtn").disabled = compRecording;
 $("clearBtn").disabled = compRecording;
 $("importBtn").disabled = compRecording;
+fileInput.disabled = compRecording;
+dropZone.classList.toggle("locked", compRecording);
 $("assPreview").textContent = buildASS();
 fitStageText();
 }
@@ -480,6 +489,7 @@ return mediaName? mediaName.replace(/\.[^.]+$/,""): "ktv-節奏";
 /* ---------- 檔案 ---------- */
 function loadFile(file){
 if(!file) return;
+if(compRecording){ showMsg("合成錄製中：先停止合成再換檔案。", true); return;}
 if(objectUrl) URL.revokeObjectURL(objectUrl);
 objectUrl = URL.createObjectURL(file);
 mediaName = file.name;
@@ -503,7 +513,7 @@ fileInput.value = "";
 ["dragenter","dragover"].forEach(function(ev){
 document.addEventListener(ev, function(e){
 e.preventDefault();
-dropZone.classList.add("over");
+if(!compRecording) dropZone.classList.add("over");
 });
 });
 ["dragleave","drop"].forEach(function(ev){
@@ -646,6 +656,7 @@ $("undoBtn").addEventListener("click", undo);
 
 /* ---------- 歌詞與清單 ---------- */
 function armConfirm(btn, label, action){
+btn.dataset.label = label;
 if(btn.dataset.armed === "1"){
 btn.dataset.armed = "";
 btn.textContent = label;

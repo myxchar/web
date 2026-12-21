@@ -306,13 +306,14 @@ return true;
 }
 
 /* ---------- 預覽一幀 ---------- */
-var previewTimer = null;
+var previewTimer = null, previewSeq = 0, previewRestore = null;
 function clearPreviewTimer(){
 if(previewTimer){ clearTimeout(previewTimer); previewTimer = null;}
 }
 function previewFrame(){
 if(recording || starting) return;
 clearPreviewTimer();
+previewSeq++;
 if(!guardReady()) return;
 if(!ctx){ showCompMsg("此瀏覽器不支援 Canvas，無法合成；請改用下方 ffmpeg 指令。", true); return;}
 var mode = setupCanvas();
@@ -335,20 +336,32 @@ drawFrame(ctx, canvas.width, canvas.height, tTitle, o);
 showCompMsg("先顯示歌名幀：歌名只在開頭 " + tEnd.toFixed(1) + " 秒內顯示。接著顯示第一句字幕幀…", true);
 previewTimer = setTimeout(function(){
 previewTimer = null;
-drawFrame(ctx, canvas.width, canvas.height, t, o);
-showCompMsg("這是 " + t.toFixed(1) + " 秒的字幕預覽幀（歌名幀剛才已顯示，歌名只在開頭出現）。確認字幕位置後，再按「開始合成錄製」。", true);
+if(recording || starting) return;
+// 用當下最新選項畫字幕幀：等待期間改了歌名/位置/字型/字幕來源，預覽要跟著新選項
+var o2 = frameOpts(mode);
+if(!o2.lines.length) return;
+var t2 = firstStartOf(o2.lines) + 0.4;
+drawFrame(ctx, canvas.width, canvas.height, t2, o2);
+showCompMsg(o2.titleAlways
+? "這是 " + t2.toFixed(1) + " 秒的預覽幀：確認歌名與字幕位置後，再按「開始合成錄製」。"
+: "這是 " + t2.toFixed(1) + " 秒的字幕預覽幀（歌名幀剛才已顯示，歌名只在開頭出現）。確認字幕位置後，再按「開始合成錄製」。", true);
 }, 1400);
 }else draw();
 }
 if(mode === "video"){
 var v = window.KTV.getMedia();
-var prevTime = v.currentTime, wasPaused = v.paused;
+// 連按兩次預覽時保留第一次的位置還原目標；錄製開始後作廢未完成的預覽還原，避免 seek/pause 打擾錄製
+if(!previewRestore) previewRestore = {time: v.currentTime, paused: v.paused};
+var mySeq = previewSeq;
 var done = false;
 function onSeeked(){
-if(done) return; done = true; v.removeEventListener("seeked", onSeeked); draw();
+if(done) return; done = true; v.removeEventListener("seeked", onSeeked);
+if(mySeq !== previewSeq || recording || starting) return;
+var pr = previewRestore; previewRestore = null;
+draw();
 // 預覽只是借一幀畫面，畫完把播放位置還原，不打亂打點進度
-try{ if(Math.abs(v.currentTime - prevTime) > 0.05) v.currentTime = prevTime;}catch(e){}
-if(wasPaused){ try{ v.pause();}catch(e){} }
+try{ if(Math.abs(v.currentTime - pr.time) > 0.05) v.currentTime = pr.time;}catch(e){}
+if(pr.paused){ try{ v.pause();}catch(e){} }
 }
 v.addEventListener("seeked", onSeeked);
 try{ v.currentTime = t;}catch(e){ onSeeked();}
@@ -411,6 +424,7 @@ setCompControlsDisabled(false);
 dispatchRecordingChanged(false);
 }
 function abortRecording(msg){
+try{ window.KTV.getMedia().removeEventListener("error", onMediaErrorDuringRec);}catch(e){}
 resetRecUI();
 try{ window.KTV.getMedia().pause();}catch(e){}
 if(dlUrl){ $("compDlRow").style.display = ""; msg += "上一次的合成影片還可以下載。";}
@@ -442,6 +456,7 @@ starting = true;
 recFailed = false;
 recCancelReason = "";
 clearPreviewTimer();
+previewSeq++; previewRestore = null;
 $("compRecBtn").disabled = true;
 $("compPreviewBtn").disabled = true;
 setCompControlsDisabled(true);
@@ -643,6 +658,7 @@ $("compRecBtn").addEventListener("click", startRecording);
 $("compStopBtn").addEventListener("click", stopRecording);
 document.addEventListener("ktv-media-changed", function(){
 clearPreviewTimer();
+previewSeq++; previewRestore = null;
 syncUI();
 var wasRecording = recording, wasStarting = starting;
 if(dlUrl){ URL.revokeObjectURL(dlUrl); dlUrl = null;}
@@ -664,6 +680,8 @@ $("copyCmd1").addEventListener("click", function(){ copyText($("ffmpegCmd1").tex
 $("copyCmd2").addEventListener("click", function(){ copyText(FFMPEG_CMD2, "音樂＋黑底字幕的 ffmpeg 指令已複製。");});
 $("ffmpegCmd2").textContent = FFMPEG_CMD2;
 $("compSrcInfo").textContent = "使用目前的打點紀錄";
+// 字型載入完成後清掉寬度快取：載入前用備用字型量到的寬度會讓逐字上色邊界偏移
+if(document.fonts && document.fonts.ready) document.fonts.ready.then(function(){ widthCache = {};});
 syncUI();
 setInterval(syncUI, 1000);
 
