@@ -235,6 +235,7 @@ $("assPreview").textContent = buildASS();
 
 /* ---------- 記錄 ---------- */
 function clearFrom(lineIdx){
+step4Done = false;
 for(var i=lineIdx;i<lines.length;i++)
 lines[i].units.forEach(function(u){ u.start = null; u.end = null;});
 }
@@ -272,7 +273,7 @@ var end = media.currentTime;
 if(end < pressStart) end = pressStart;
 if(end - pressStart < 0.03) end = pressStart + 0.03;
 var u = curUnit();
-if(u){ u.start = pressStart; u.end = end;}
+if(u){ u.start = pressStart; u.end = end; step4Done = false;}
 advance();
 if(finished) showMsg("全部記完了！可以下載 ASS 了。");
 render();
@@ -293,7 +294,7 @@ showMsg("已經在第一個字了。");
 return;
 }
 var u = curUnit();
-if(u){ u.start = null; u.end = null;}
+if(u){ u.start = null; u.end = null; step4Done = false;}
 render();
 }
 function jumpToLine(i){
@@ -677,6 +678,7 @@ return {text: String(l.text || units.map(function(u){return u.text;}).join("")),
 if(data.beatKey) beatCode = String(data.beatKey);
 if(data.mediaFileName &&!mediaName) mediaName = String(data.mediaFileName);
 lyricsInput.value = lines.map(function(l){ return l.text;}).join("\n");
+step4Done = false;
 pendingClearFrom = null;
 lastRenderedLine = -1;
 resetCursorToFirstUnrecorded();
