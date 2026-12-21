@@ -38,7 +38,12 @@ display:inline-flex;align-items:center;justify-content:center;width:22px;height:
 border-radius:50%;background:var(--accent-bg);color:#1b1b22;font-weight:900;font-size:13px;margin-right:6px;vertical-align:-5px;
 }
 .layout{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:16px;align-items:start}
-@media (max-width:860px){.layout{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:860px){
+.layout{display:flex;flex-direction:column}
+.col-side{display:contents}
+.lyrics-panel{order:-2}
+.col-main{order:-1;margin-top:16px}
+}
 .panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:14px}
 .panel +.panel{margin-top:16px}
 .panel h2{font-size:17px;margin:0 0 10px}

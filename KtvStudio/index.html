@@ -3,10 +3,10 @@
 <head>
 <script>
     document.documentElement.style.visibility = 'hidden';
-    const APP_VER = "1.00k";
+    const APP_VER = "1.00l";
 </script>
 
-<script src="../loader_engine.js?ver=1.00k"></script>
+<script src="../loader_engine.js?ver=1.00l"></script>
 
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -29,7 +29,7 @@
 
 <h2 class="zone-title"><span class="zone-badge">1/2</span> 打節奏</h2>
 <div class="layout">
-<div>
+<div class="col-main">
 <label class="drop" id="dropZone">
 <input type="file" id="fileInput" accept="audio/*,video/*">
 <div class="big"><span class="step-num" data-step="1">1</span> 點這裡選擇音樂／影片檔</div>
@@ -87,8 +87,8 @@
 <p class="msg" id="msg" aria-live="polite"></p>
 </div>
 
-<div>
-<section class="panel">
+<div class="col-side">
+<section class="panel lyrics-panel">
 <h2><span class="step-num" data-step="2">2</span> 歌詞（一行一句）</h2>
 <textarea id="lyricsInput" aria-label="歌詞，一行一句" placeholder="把歌詞貼在這裡，一行一句"></textarea>
 <div class="row" style="margin-top:10px">

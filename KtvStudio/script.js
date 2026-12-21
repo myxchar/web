@@ -213,7 +213,11 @@ list.scrollTop = keepScroll;
 if(cursor.line!== lastRenderedLine){
 lastRenderedLine = cursor.line;
 var row = list.querySelector('[data-line="' + cursor.line + '"]');
-if(row) row.scrollIntoView({block:"nearest"});
+if(row && row.getBoundingClientRect && list.getBoundingClientRect){
+var lr = list.getBoundingClientRect(), rr = row.getBoundingClientRect();
+if(rr.top < lr.top) list.scrollTop -= (lr.top - rr.top);
+else if(rr.bottom > lr.bottom) list.scrollTop += (rr.bottom - lr.bottom);
+}
 }
 
 // 匯出狀態
@@ -476,7 +480,13 @@ seek.max = isFinite(media.duration)? media.duration: 0;
 $("tDur").textContent = fmtShort(media.duration);
 media.playbackRate = parseFloat($("rateSel").value) || 1;
 });
-media.addEventListener("play", function(){ $("playLabel").textContent = "❚❚ 暫停";});
+media.addEventListener("play", function(){
+$("playLabel").textContent = "❚❚ 暫停";
+if(window.matchMedia && window.matchMedia("(max-width:860px)").matches){
+var bb = $("beatBtn");
+if(bb && bb.scrollIntoView) bb.scrollIntoView({behavior:"smooth", block:"end"});
+}
+});
 media.addEventListener("pause", function(){ $("playLabel").textContent = "▶ 播放";});
 media.addEventListener("ended", function(){
 $("playLabel").textContent = "▶ 播放";
