@@ -247,7 +247,7 @@ else finished = true;
 }
 function startPress(source){
 if(pressing || binding) return;
-if(!lines.length){ showMsg("先貼歌詞並按「套用歌詞」。"); return;}
+if(!lines.length){ showMsg("先貼歌詞並按「套用歌詞」，或按「載入國歌歌詞」。"); return;}
 if(finished){ showMsg("全部記完了。要重記某句，按句子清單的「從此句記」。"); return;}
 if(!hasMedia){ showMsg("先上傳音樂或影片檔，才能照播放時間記錄。"); return;}
 if(pendingClearFrom!= null){
@@ -701,8 +701,8 @@ getIsVideo: function(){ return media.style.display === "block";},
 baseName: baseName
 };
 
-/* ---------- 初始化：預載國歌歌詞 ---------- */
-lyricsInput.value = ANTHEM;
-lines = parseLyrics(ANTHEM);
+/* ---------- 初始化：歌詞預設空白，按「載入國歌歌詞」才列出 ---------- */
+lyricsInput.value = "";
+lines = [];
 render();
 })();
