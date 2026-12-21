@@ -317,12 +317,12 @@ out.push("Title: " + title);
 out.push("ScriptType: v4.00+");
 out.push("PlayResX: 638");
 out.push("PlayResY: 360");
-out.push("WrapStyle: 0");
+out.push("WrapStyle: 2");
 out.push("ScaledBorderAndShadow: yes");
 out.push("");
 out.push("[V4+ Styles]");
 out.push("Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding");
-out.push("Style: Default,Noto Serif CJK TC,54,&H0000FFFF,&H00FFFFFF,&H00000000,&H64000000,-1,0,0,0,145,100,6,0,1,2,1,2,10,10,22,1");
+out.push("Style: KTV,Noto Serif CJK TC,54,&H0000FFFF,&H00FFFFFF,&H00000000,&H96000000,-1,0,0,0,145,100,6,0,3,2,0,2,0,0,22,1");
 out.push("");
 out.push("[Events]");
 out.push("Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text");
@@ -343,7 +343,7 @@ var dur = Math.max(1, Math.round((u.end - u.start) * 100));
 text += "{\\k" + dur + "}" + assEscape(u.text);
 cursorT = u.end;
 });
-out.push("Dialogue: 0," + fmtASS(start) + "," + fmtASS(end) + ",Default,,0,0,0,," + text);
+out.push("Dialogue: 0," + fmtASS(start) + "," + fmtASS(end) + ",KTV,,0,0,0,," + text);
 });
 return out.join("\r\n") + "\r\n";
 }
@@ -653,6 +653,17 @@ totalUnits() + " 字" + (finished? "（全部記完）": "，接著從目前的�
 showMsg("匯入失敗：這不是有效的節奏 JSON 檔。");
 });
 });
+
+
+/* ---------- 對外介面（給 composite.js 合成用） ---------- */
+window.KTV = {
+getLines: function(){ return lines;},
+getMedia: function(){ return media;},
+getMediaName: function(){ return mediaName;},
+hasMedia: function(){ return hasMedia;},
+getIsVideo: function(){ return media.style.display === "block";},
+baseName: baseName
+};
 
 /* ---------- 初始化：預載國歌歌詞 ---------- */
 lyricsInput.value = ANTHEM;
