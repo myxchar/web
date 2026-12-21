@@ -527,6 +527,8 @@ var noBar = $("compBarMode").value === "none";
 $("compBarHRow").style.display = noBar? "none": "";
 $("barOffLabel").textContent = noBar? "字幕距底": "黑條距底";
 $("ffmpegCmd1").textContent = buildFfmpegCmd1(W, H, +$("barH").value, +$("barOff").value, $("compBarMode").value);
+$("cmd1Title").textContent = noBar? "影片＋字幕（無黑底直接上字幕）": "影片＋字幕（黑條遮原字幕）";
+$("cmd1Hint").textContent = noBar? "ass 濾鏡把逐字字幕直接疊在影片上（ASS 樣式帶半透明底框與描邊）；-c:a copy 表示聲音直接複製不重編。": "drawbox 在底部畫黑條遮原字幕，ass 濾鏡再把逐字字幕疊上去；-c:a copy 表示聲音直接複製不重編。";
 $("ffmpegCmd1Note").textContent = noBar?
 "無黑底模式：指令直接把 ASS 字幕燒進影片（ASS 樣式本身帶半透明底框）。vid.mp4、ktv.ass、out.mp4 換成你的檔名。":
 "目前以 " + W + "×" + H + " 計算：黑條 y=" + barGeometry(H, +$("barH").value, +$("barOff").value).y +
