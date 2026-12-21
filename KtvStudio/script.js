@@ -165,6 +165,50 @@ cls = unitClass(lineIdx, j, u);
 return '<span class="' + cls + '">' + esc(u.text) + "</span>";
 }).join("");
 }
+/* 手機長句自動縮字：舞台高度固定（大按鈕不移位），句子太長時縮小字體塞進固定行數，避免尾巴被裁掉 */
+function fitFontSize(textLen, width, base, min, maxLines, factor){
+factor = factor || 1.12;
+if(!textLen || !width) return base;
+var size = Math.min(base, Math.floor(width*maxLines/(textLen*factor)) + 2);
+if(size < min) size = min;
+while(size > min){
+var perLine = Math.max(1, Math.floor(width/(size*factor)));
+if(Math.ceil(textLen/perLine) <= maxLines) break;
+size--;
+}
+return size;
+}
+function stageTextLen(lineIdx){
+var l = lines[lineIdx];
+if(!l) return 0;
+return l.units.reduce(function(n, u){ return n + u.text.length; }, 0);
+}
+function fitStageText(){
+var curEl = $("curLine"), prevEl = $("prevLine"), nextEl = $("nextLine");
+var mobile = window.matchMedia && window.matchMedia("(max-width:860px)").matches;
+if(!mobile){
+curEl.style.fontSize = ""; prevEl.style.fontSize = ""; nextEl.style.fontSize = "";
+return;
+}
+var width = curEl.clientWidth || Math.max(200, window.innerWidth - 56);
+var curBase = Math.min(62, Math.max(34, window.innerWidth*0.072));
+var curLen = stageTextLen(cursor.line) || (curEl.textContent || "").length;
+var size = fitFontSize(curLen, width, curBase, 12, 3, 1.12);
+curEl.style.fontSize = size + "px";
+while(curEl.scrollHeight > curEl.clientHeight + 1 && size > 12){
+size--; curEl.style.fontSize = size + "px";
+}
+var ctxBase = Math.min(24, Math.max(17, window.innerWidth*0.034));
+[[prevEl, cursor.line-1], [nextEl, cursor.line+1]].forEach(function(pair){
+var el = pair[0], len = stageTextLen(pair[1]);
+if(!len){ el.style.fontSize = ""; return; }
+var s = fitFontSize(len, width, ctxBase, 12, 1, 1.16);
+el.style.fontSize = s + "px";
+while(el.scrollHeight > el.clientHeight + 1 && s > 12){
+s--; el.style.fontSize = s + "px";
+}
+});
+}
 function render(){
 // 舞台
 var cur = lines[cursor.line];
@@ -238,6 +282,7 @@ $("clearLyricsBtn").disabled = lyricsBlank;
 $("assBtn").disabled = rec === 0;
 $("copyAssBtn").disabled = rec === 0;
 $("assPreview").textContent = buildASS();
+fitStageText();
 }
 
 /* ---------- 記錄 ---------- */
@@ -727,8 +772,12 @@ getMedia: function(){ return media;},
 getMediaName: function(){ return mediaName;},
 hasMedia: function(){ return hasMedia;},
 getIsVideo: function(){ return media.style.display === "block";},
+fitFontSize: fitFontSize,
+fitStageText: fitStageText,
 baseName: baseName
 };
+window.addEventListener("resize", fitStageText);
+if(document.fonts && document.fonts.ready) document.fonts.ready.then(fitStageText);
 
 /* ---------- 初始化：歌詞預設空白，按「載入國歌歌詞」才列出 ---------- */
 lyricsInput.value = "";
