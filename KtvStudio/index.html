@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<script>
+    document.documentElement.style.visibility = 'hidden';
+    const APP_VER = "1.00c";
+</script>
+
+<script src="../loader_engine.js?ver=1.00c"></script>
+
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>KTV字幕工作室</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@700;900&display=swap" rel="stylesheet">
+</head>
+<body>
+<main class="wrap">
+<h1 class="app-title">🎤 KTV字幕工作室</h1>
+<p class="steps">
+<span><span class="n">1</span><b>上傳</b>音樂或影片</span>
+<span><span class="n">2</span><b>貼歌詞</b>，一行一句</span>
+<span><span class="n">3</span>播放後跟著唱，<b>按住節拍鍵</b>唱一字、放開跳下一字</span>
+<span><span class="n">4</span><b>匯出 ASS</b> 逐字上色字幕</span>
+</p>
+
+<div class="layout">
+<div>
+<label class="drop" id="dropZone">
+<input type="file" id="fileInput" accept="audio/*,video/*">
+<div class="big">點這裡選擇音樂／影片檔</div>
+<div class="hint">也可以把檔案拖進來。檔案只在你的瀏覽器裡播放，不會上傳。</div>
+<div class="fname" id="fileName">尚未選擇檔案</div>
+</label>
+
+<section class="stage" aria-label="目前歌詞">
+<video id="media" playsinline preload="metadata" style="display:none"></video>
+<div class="audio-ph" id="audioPh">
+<div class="note" aria-hidden="true">♪</div>
+<div class="aname" id="audioName"></div>
+</div>
+<div class="lyric-box">
+<div class="ctx-line" id="prevLine"></div>
+<div class="cur-line" id="curLine"></div>
+<div class="ctx-line" id="nextLine"></div>
+</div>
+<div class="stage-meta">
+<span id="posInfo"></span>
+<span id="countInfo"></span>
+<span>播放時間 <b id="clockInfo">0:00.00</b></span>
+</div>
+<div class="progress"><div id="progressBar"></div></div>
+</section>
+
+<div class="transport">
+<button id="playBtn" class="primary" type="button">▶ 播放</button>
+<button id="backBtn" type="button" title="倒退 2 秒">−2 秒</button>
+<button id="fwdBtn" type="button" title="前進 2 秒">+2 秒</button>
+<input type="range" id="seek" min="0" max="0" step="0.05" value="0" aria-label="播放進度">
+<span class="time"><span id="tCur">0:00</span> / <span id="tDur">0:00</span></span>
+<label class="hint">速度
+<select id="rateSel" aria-label="播放速度">
+<option value="0.5">0.5×</option>
+<option value="0.75">0.75×</option>
+<option value="1" selected>1×</option>
+<option value="1.25">1.25×</option>
+</select>
+</label>
+</div>
+
+<button class="beat" id="beatBtn" type="button" tabindex="-1" aria-label="節拍按鈕，按住代表正在唱這一字，放開跳下一字">
+<span id="beatMain">按住唱這一字</span>
+<small id="beatSub"></small>
+</button>
+
+<div class="keybar">
+<span>節拍鍵：<span class="keycap" id="keyCap">右邊 Ctrl</span></span>
+<button id="bindBtn" type="button">設定節拍鍵</button>
+<button id="undoBtn" type="button">退一字</button>
+<span class="hint">退一字也可以按 Backspace（打字時除外）。長音就一直按著，短音就快壓。</span>
+</div>
+
+<p class="msg" id="msg" aria-live="polite"></p>
+</div>
+
+<div>
+<section class="panel">
+<h2>歌詞（一行一句）</h2>
+<textarea id="lyricsInput" aria-label="歌詞，一行一句" placeholder="把歌詞貼在這裡，一行一句"></textarea>
+<div class="row" style="margin-top:10px">
+<button id="applyBtn" class="primary" type="button">套用歌詞</button>
+<button id="anthemBtn" type="button">載入國歌歌詞</button>
+<button id="clearLyricsBtn" type="button">清除</button>
+</div>
+<p class="hint">標點和空白會跟著前一個字，不用另外按。套用新歌詞會清除已記的節奏。</p>
+</section>
+
+<section class="panel">
+<h2>句子（可從任一句開始重記）</h2>
+<div class="sent-list" id="sentList"></div>
+<p class="hint">按「從此句記」：音樂會跳到該句開始前約 2 秒並播放；該句之後的舊紀錄會在你第一次按下節拍鍵時覆蓋，之前的保留。</p>
+<div class="row">
+<button id="clearBtn" type="button">清除全部紀錄</button>
+</div>
+</section>
+
+<section class="panel">
+<h2>匯出</h2>
+<p class="statline" id="exportStat"></p>
+<div class="row" style="margin-top:8px">
+<button id="assBtn" class="primary" type="button">下載 ASS 字幕</button>
+<button id="copyAssBtn" type="button">複製 ASS</button>
+<button id="jsonBtn" type="button">下載節奏 JSON</button>
+<button id="importBtn" type="button">匯入節奏 JSON</button>
+<input type="file" id="importInput" accept=".json,application/json" style="display:none">
+</div>
+<p class="hint">ASS 樣式：PlayRes 638×360、Noto Serif CJK TC 54 號、逐字 \k 上色（唱到變黃、未唱白色）、BorderStyle 3 半透明底框。紀錄只存在這個頁面，重新整理就會消失——記得下載 JSON 保存，之後可匯入接著記。</p>
+<details>
+<summary>預覽 ASS 內容</summary>
+<pre class="ass" id="assPreview"></pre>
+</details>
+</section>
+</div>
+</div>
+
+<section class="panel comp-panel">
+<h2>合成影片（瀏覽器即時錄製）</h2>
+<p class="hint">把逐字節奏合成成影片：影片檔會在底部加黑條遮原字幕、字幕疊在黑條上；音樂檔輸出黑底字幕影片（開頭顯示歌名）。先「預覽一幀」確認黑條位置，再開始錄製。</p>
+<p class="warn">⚠ 合成是即時錄製：影片多長就錄多久，錄製期間請不要切換分頁或讓螢幕睡著，否則畫面會凍結。</p>
+<div class="row">
+<span>字幕來源：</span>
+<label><input type="radio" name="compSrc" value="records" checked> 使用打點紀錄</label>
+<label><input type="radio" name="compSrc" value="ass"> 上傳 ASS 檔</label>
+<input type="file" id="compAssInput" accept=".ass,text/plain" style="display:none">
+<button id="compAssBtn" type="button" style="display:none">選擇 ASS 檔</button>
+<span class="hint" id="compSrcInfo"></span>
+</div>
+<p class="hint" id="compModeInfo"></p>
+<div id="compVideoOpts">
+<div class="row"><label>黑條高度 <input type="range" id="barH" min="10" max="40" step="1" value="23" aria-label="黑條高度百分比"> <b id="barHVal">23%</b></label></div>
+<div class="row"><label>黑條距底 <input type="range" id="barOff" min="0" max="20" step="1" value="0" aria-label="黑條距底百分比"> <b id="barOffVal">0%</b></label><span class="hint">預設遮底部約 23%，位置可微調避開原字幕</span></div>
+</div>
+<div id="compMusicOpts">
+<div class="row"><label>歌名 <input type="text" id="compTitle" placeholder="開頭顯示的歌名（預設用檔名）" aria-label="歌名"></label>
+<label>字幕位置 <select id="compSubPos" aria-label="字幕位置"><option value="center">中央</option><option value="bottom">底部</option></select></label></div>
+</div>
+<div class="row"><label>輸出格式 <select id="compFormat" aria-label="輸出格式">
+<option value="mp4" selected>MP4（優先）</option>
+<option value="webm">WebM</option>
+</select></label><span class="hint">預設 MP4；若瀏覽器不支援 MP4 錄製，會自動改用 WebM 並提示</span></div>
+<div class="row"><label>字型 <select id="compFont" aria-label="合成字型">
+<option value="serif">Noto Serif TC（襯線）</option>
+<option value="sans">Noto Sans TC（黑體）</option>
+<option value="kai">標楷體</option>
+<option value="ming">新細明體</option>
+<option value="jhenghei">微軟正黑體</option>
+</select></label><span class="hint">合成畫面用（系統字型，逐字寬度固定計算不跳動）；ASS 匯出字型固定 Noto Serif CJK TC</span></div>
+<canvas id="compCanvas" width="640" height="360" aria-label="合成預覽畫面"></canvas>
+<div class="row" style="margin-top:10px">
+<button id="compPreviewBtn" type="button">預覽一幀</button>
+<button id="compRecBtn" class="primary" type="button">開始合成錄製</button>
+<button id="compStopBtn" type="button" disabled>停止</button>
+<button id="compClearBtn" type="button">清除</button>
+<span class="hint" id="compProg"></span>
+</div>
+<p class="msg" id="compMsg" aria-live="polite"></p>
+<div class="row" id="compDlRow" style="display:none"><a id="compDl" class="dl-link" href="#" download>下載合成影片</a><span class="hint" id="compDlInfo"></span></div>
+</section>
+
+<section class="panel">
+<h2>ffmpeg 指令（在自己電腦合成，較快）</h2>
+<p class="hint">不想即時錄製的話，把匯出的 ASS 和媒體檔放在一起，在電腦用 ffmpeg 合成（需含 libass 的 ffmpeg，多數版本都有）。ffmpeg 下載點：<a href="https://www.ffmpeg.org/" target="_blank" rel="noopener">https://www.ffmpeg.org/</a></p>
+<h3>影片＋字幕（黑條遮原字幕）</h3>
+<pre class="cmd" id="ffmpegCmd1"></pre>
+<div class="row"><button id="copyCmd1" type="button">複製指令</button><span class="hint" id="ffmpegCmd1Note"></span></div>
+<p class="hint">drawbox 在底部畫黑條遮原字幕，ass 濾鏡再把逐字字幕疊上去；-c:a copy 表示聲音直接複製不重編。</p>
+<h3>音樂＋黑底字幕</h3>
+<pre class="cmd" id="ffmpegCmd2"></pre>
+<div class="row"><button id="copyCmd2" type="button">複製指令</button></div>
+<p class="hint">color 來源產生 1280×720 黑底畫面（30 fps），ass 濾鏡疊字幕，-shortest 以音樂長度為準。ASS 的 PlayRes 是 638×360，播放器會等比縮放到 1280×720。</p>
+<h3>ASS 樣式參數說明</h3>
+<ul class="param-list">
+<li><b>PlayResX / PlayResY</b>：字幕設計解析度（638×360）；播放器依影片尺寸等比縮放字幕。</li>
+<li><b>Fontname</b>：字型（Noto Serif CJK TC）；電腦沒裝時播放器會自動換字型。</li>
+<li><b>Fontsize</b>：字級（54，以 PlayRes 為單位）。</li>
+<li><b>PrimaryColour</b>：已唱顏色 &amp;H0000FFFF（ASS 顏色是 &amp;HAABBGGRR 順序：透明度、藍、綠、紅；此值=黃色）。</li>
+<li><b>SecondaryColour</b>：未唱顏色 &amp;H00FFFFFF（白色）；逐字 \k 上色就是從 Secondary 變到 Primary。</li>
+<li><b>OutlineColour / BackColour</b>：描邊色（黑）與底框色 &amp;H96000000（半透明黑）。</li>
+<li><b>Bold</b>：-1 = 粗體。</li>
+<li><b>ScaleX / ScaleY</b>：水平/垂直縮放（145 / 100）；ScaleX 145 把字拉寬。</li>
+<li><b>Spacing</b>：字距（6）。</li>
+<li><b>BorderStyle</b>：3 = 不透明底框（用 BackColour 墊底）；1 = 描邊＋陰影。</li>
+<li><b>Outline / Shadow</b>：描邊寬（2）與陰影距離（0）。</li>
+<li><b>Alignment</b>：2 = 底部置中（九宮格位置）。</li>
+<li><b>MarginL / MarginR / MarginV</b>：左右邊距（0）與距底邊距（22）。</li>
+<li><b>WrapStyle</b>：2 = 不自動換行（一句一行）。</li>
+<li><b>\k&lt;百分秒&gt;</b>：逐字上色時間；每個字前面的 \k 數字是該字唱的時間（百分之一秒），字間空的 \k 用來填間隔。</li>
+</ul>
+</section>
+</main>
+
+</body>
+</html>
