@@ -43,6 +43,11 @@ border-radius:50%;background:var(--accent-bg);color:#1b1b22;font-weight:900;font
 .col-side{display:contents}
 .lyrics-panel{order:-2}
 .col-main{order:-1;margin-top:16px}
+.lyric-box{height:232px;overflow:hidden}
+.ctx-line{height:1.4em;overflow:hidden}
+.cur-line{height:4.05em;overflow:hidden;display:flex;flex-wrap:wrap;align-content:center;justify-content:center}
+.stage-meta{height:40px;overflow:hidden;align-content:center}
+.fname{height:1.5em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 }
 .panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:14px}
 .panel +.panel{margin-top:16px}
