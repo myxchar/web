@@ -220,6 +220,8 @@ return info;
 
 /* ---------- ffmpeg 指令 ---------- */
 function buildFfmpegCmd1(W, H, pct, offsetPct, barMode){
+if(barMode === "black")
+return 'ffmpeg -f lavfi -i color=c=black:s=1280x720:r=30 -i vid.mp4 -vf "ass=ktv.ass" -map 0:v -map 1:a -c:v libx264 -pix_fmt yuv420p -c:a aac -shortest out.mp4';
 if(barMode === "none")
 return 'ffmpeg -i vid.mp4 -vf "ass=ktv.ass" -c:v libx264 -pix_fmt yuv420p -c:a copy out.mp4';
 var bar = barGeometry(H, pct, offsetPct);
@@ -532,13 +534,15 @@ document.querySelector('#compBg option[value="video"]').textContent = noBar? "�
 $("compIntroHint").textContent = black? "把逐字節奏合成成影片：黑背景＋字幕（開頭顯示歌名，影片檔只用聲音）。先「預覽一幀」確認字幕位置，再開始錄製。":
 (noBar? "把逐字節奏合成成影片：影片檔字幕直接疊在畫面上（加粗描邊，不加黑底）；音樂檔輸出黑底字幕影片（開頭顯示歌名）。先「預覽一幀」確認字幕位置，再開始錄製。":
 "把逐字節奏合成成影片：影片檔會在底部加黑條遮原字幕、字幕疊在黑條上；音樂檔輸出黑底字幕影片（開頭顯示歌名）。先「預覽一幀」確認黑條位置，再開始錄製。");
-$("ffmpegCmd1").textContent = buildFfmpegCmd1(W, H, +$("barH").value, +$("barOff").value, $("compBarMode").value);
-$("cmd1Title").textContent = noBar? "影片＋字幕（無黑底直接上字幕）": "影片＋字幕（黑條遮原字幕）";
-$("cmd1Hint").textContent = noBar? "ass 濾鏡把逐字字幕直接疊在影片上（ASS 樣式帶半透明底框與描邊）；-c:a copy 表示聲音直接複製不重編。": "drawbox 在底部畫黑條遮原字幕，ass 濾鏡再把逐字字幕疊上去；-c:a copy 表示聲音直接複製不重編。";
-$("ffmpegCmd1Note").textContent = noBar?
+$("ffmpegCmd1").textContent = buildFfmpegCmd1(W, H, +$("barH").value, +$("barOff").value, black? "black": $("compBarMode").value);
+$("cmd1Title").textContent = black? "影片聲音＋黑底字幕（黑背景，只用聲音）": (noBar? "影片＋字幕（無黑底直接上字幕）": "影片＋字幕（黑條遮原字幕）");
+$("cmd1Hint").textContent = black? "color 來源產生 1280×720 黑底畫面，ass 濾鏡疊字幕，聲音取自 vid.mp4（-map 1:a，重新編碼 AAC），-shortest 以影片聲音長度為準。ffmpeg 版字幕在底部（依 ASS 樣式），不含瀏覽器合成的歌名。": (noBar? "ass 濾鏡把逐字字幕直接疊在影片上（ASS 樣式帶半透明底框與描邊）；-c:a copy 表示聲音直接複製不重編。": "drawbox 在底部畫黑條遮原字幕，ass 濾鏡再把逐字字幕疊上去；-c:a copy 表示聲音直接複製不重編。");
+$("ffmpegCmd1Note").textContent = black?
+"黑背景模式：用 vid.mp4 的聲音配黑底字幕，不必先抽 MP3。vid.mp4、ktv.ass、out.mp4 換成你的檔名。":
+(noBar?
 "無黑底模式：指令直接把 ASS 字幕燒進影片（ASS 樣式本身帶半透明底框）。vid.mp4、ktv.ass、out.mp4 換成你的檔名。":
 "目前以 " + W + "×" + H + " 計算：黑條 y=" + barGeometry(H, +$("barH").value, +$("barOff").value).y +
-"、高=" + barGeometry(H, +$("barH").value, +$("barOff").value).h + "（y = 高度 − 黑條高 − 距底）。vid.mp4、ktv.ass、out.mp4 換成你的檔名。";
+"、高=" + barGeometry(H, +$("barH").value, +$("barOff").value).h + "（y = 高度 − 黑條高 − 距底）。vid.mp4、ktv.ass、out.mp4 換成你的檔名。");
 }
 function copyText(text, okMsg){
 function done(){ showCompMsg(okMsg);}
