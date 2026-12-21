@@ -162,18 +162,20 @@ c.restore();
 x += w + lay.spacing;
 });
 }
-function drawTitle(c, W, H, title, stack){
+function drawTitle(c, W, H, title, stack, yFrac){
 var fs = Math.round(H * 0.085);
+var y = H * (yFrac || 0.40);
 c.save();
 c.font = "900 " + fs + "px " + stack;
 c.textAlign = "center"; c.textBaseline = "middle";
 c.lineWidth = Math.max(1, fs/12); c.strokeStyle = "rgba(0,0,0,0.85)";
-c.strokeText(title, W/2, H*0.40);
-c.fillStyle = WHITE; c.fillText(title, W/2, H*0.40);
+c.strokeText(title, W/2, y);
+c.fillStyle = WHITE; c.fillText(title, W/2, y);
 var tw = c.measureText(title).width;
 c.fillStyle = YELLOW;
-c.fillRect(W/2 - tw/2, H*0.40 + fs*0.75, tw, Math.max(2, H*0.006));
+c.fillRect(W/2 - tw/2, y + fs*0.75, tw, Math.max(2, H*0.006));
 c.restore();
+return y;
 }
 function drawFrame(c, W, H, t, o){
 var info = {activeLine:-1, titleShown:false};
@@ -188,8 +190,8 @@ if(info.activeLine >= 0) drawKaraoke(c, o.lines[info.activeLine], t, W, H, subY,
 }else{
 c.fillStyle = "#000000";
 c.fillRect(0, 0, W, H);
-if(o.title && t < titleEndOf(o.lines)){
-drawTitle(c, W, H, o.title, o.fontStack);
+if(o.title && (o.titleAlways || t < titleEndOf(o.lines))){
+info.titleY = drawTitle(c, W, H, o.title, o.fontStack, o.titleAlways? 0.16: 0.40);
 info.titleShown = true;
 }
 info.activeLine = activeLineAt(o.lines, t);
@@ -257,6 +259,7 @@ lines:lines,
 barPct:+$("barH").value, barOffsetPct:+$("barOff").value,
 subPos:$("compSubPos").value,
 title:title,
+titleAlways:$("compTitleAlways").checked,
 fontStack:fontStack()
 };
 }
@@ -527,7 +530,12 @@ var parsed = parseASS(text);
 if(!parsed.lines.length){ showCompMsg("這個 ASS 解析不到字幕句，請確認格式。", true); return;}
 compLines = parsed.lines;
 $("compSrcInfo").textContent = "已載入「" + f.name + "」：" + compLines.length + " 句（PlayRes " + parsed.playResX + "×" + parsed.playResY + "）";
-showCompMsg("ASS 已載入，可先按「預覽一幀」確認位置。");
+var restored = "";
+if(window.KTV && window.KTV.importLines){
+var r = window.KTV.importLines(parsed.lines);
+restored = "已回復打點紀錄：" + r.lines + " 句、已記 " + r.rec + " / " + r.total + " 字。";
+}
+showCompMsg("ASS 已載入。" + restored + "可先按「預覽一幀」確認位置。");
 }).catch(function(){ showCompMsg("ASS 讀取失敗。", true);});
 });
 ["barH","barOff"].forEach(function(id){ $(id).addEventListener("input", syncUI);});

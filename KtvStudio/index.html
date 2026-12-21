@@ -3,10 +3,10 @@
 <head>
 <script>
     document.documentElement.style.visibility = 'hidden';
-    const APP_VER = "1.00i";
+    const APP_VER = "1.00j";
 </script>
 
-<script src="../loader_engine.js?ver=1.00i"></script>
+<script src="../loader_engine.js?ver=1.00j"></script>
 
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -114,12 +114,12 @@
 <div class="row" style="margin-top:8px">
 <button id="assBtn" class="primary" type="button"><span class="step-num" data-step="4">4</span> 下載 ASS 字幕</button>
 <button id="copyAssBtn" type="button">複製 ASS</button>
-<button id="jsonBtn" type="button">下載節奏 JSON</button>
-<button id="importBtn" type="button">匯入節奏 JSON</button>
+<button id="jsonBtn" type="button">匯出節奏檔</button>
+<button id="importBtn" type="button">匯入節奏檔</button>
 <button id="gotoCompBtn" type="button">或直接合成影片 ↓</button>
 <input type="file" id="importInput" accept=".json,application/json" style="display:none">
 </div>
-<p class="hint">ASS 樣式：PlayRes 638×360、Noto Serif CJK TC 54 號、逐字 \k 上色（唱到變黃、未唱白色）、BorderStyle 3 半透明底框。紀錄只存在這個頁面，重新整理就會消失——記得下載 JSON 保存，之後可匯入接著記。</p>
+<p class="hint">ASS 樣式：PlayRes 638×360、Noto Serif CJK TC 54 號、逐字 \k 上色（唱到變黃、未唱白色）、BorderStyle 3 半透明底框。紀錄只存在這個頁面，重新整理就會消失——備份可用「匯出節奏檔」，或下載 ASS 後在合成區選「上傳 ASS」回復打點。</p>
 <details>
 <summary>預覽 ASS 內容</summary>
 <pre class="ass" id="assPreview"></pre>
@@ -138,7 +138,7 @@
 <label><input type="radio" name="compSrc" value="ass"> 上傳 ASS 檔</label>
 <input type="file" id="compAssInput" accept=".ass,text/plain" style="display:none">
 <button id="compAssBtn" type="button" style="display:none">選擇 ASS 檔</button>
-<span class="hint" id="compSrcInfo"></span>
+<span class="hint" id="compSrcInfo"></span><span class="hint">上傳 ASS 會同時回復上方打點紀錄</span>
 </div>
 <p class="hint" id="compModeInfo"></p>
 <div id="compVideoOpts">
@@ -146,7 +146,7 @@
 <div class="row"><label>黑條距底 <input type="range" id="barOff" min="0" max="20" step="1" value="0" aria-label="黑條距底百分比"> <b id="barOffVal">0%</b></label><span class="hint">預設遮底部約 23%，位置可微調避開原字幕</span></div>
 </div>
 <div id="compMusicOpts">
-<div class="row"><label>歌名 <input type="text" id="compTitle" placeholder="開頭顯示的歌名（預設用檔名）" aria-label="歌名"></label>
+<div class="row"><label>歌名 <input type="text" id="compTitle" placeholder="開頭顯示的歌名（預設用檔名）" aria-label="歌名"></label> <label><input type="checkbox" id="compTitleAlways"> 歌名一直顯示（放上方，不被字幕蓋住）</label>
 <label>字幕位置 <select id="compSubPos" aria-label="字幕位置"><option value="center">中央</option><option value="bottom">底部</option></select></label></div>
 </div>
 <div class="row"><label>輸出格式 <select id="compFormat" aria-label="輸出格式">

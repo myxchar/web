@@ -18,7 +18,7 @@ var lines = []; // [{text, units:[{text,start,end}]}]
 var cursor = {line:0, ch:0};
 var finished = false;
 var pressing = false, pressStart = 0, pressSource = null;
-var beatCode = "ControlRight";
+var beatCode = "Space";
 var binding = false;
 var pendingClearFrom = null; // 從某句重記：第一次按下時清除該句之後
 var mediaName = "", objectUrl = null, hasMedia = false;
@@ -228,6 +228,9 @@ $("exportStat").innerHTML = "已記 <b>" + rec + " / " + total + "</b> 字・完
 (none? "・<b>" + none + "</b> 句未記（匯出 ASS 時不會出現）": "") +
 (total > 0 && rec === total? "・<b>全部記完了 ✓</b> 可以匯出或直接合成影片": "");
 updateStepBadges(rec, total);
+var lyricsBlank = lyricsInput.value.trim() === "";
+$("applyBtn").disabled = lyricsBlank;
+$("clearLyricsBtn").disabled = lyricsBlank;
 $("assBtn").disabled = rec === 0;
 $("copyAssBtn").disabled = rec === 0;
 $("assPreview").textContent = buildASS();
@@ -595,8 +598,10 @@ $("applyBtn").addEventListener("click", function(){
 if(recordedUnits() > 0) armConfirm(this, "套用歌詞", applyLyrics);
 else applyLyrics();
 });
+lyricsInput.addEventListener("input", function(){ render();});
 $("clearLyricsBtn").addEventListener("click", function(){
 lyricsInput.value = "";
+render();
 lyricsInput.focus();
 showMsg("歌詞欄已清除。貼上新歌詞後按「套用歌詞」；已記的節奏要按「套用歌詞」才會換掉。");
 });
@@ -631,11 +636,11 @@ $("assBtn").addEventListener("click", function(){
 try{ download(baseName() + ".ass", buildASS(), "text/plain;charset=utf-8");}
 catch(e){ showMsg("下載失敗，請改用「複製 ASS」，或從下方預覽全選複製。"); return;}
 step4Done = true; updateStepBadges(recordedUnits(), totalUnits());
-showMsg("已下載 ASS。未記的句子不會出現在字幕裡。");
+showMsg("已下載 ASS。未記的句子不會出現在字幕裡。ASS 也能備份紀錄：在合成區選「上傳 ASS」即可回復打點；精確備份（保留節拍鍵設定）請用「匯出節奏檔」。");
 });
 $("jsonBtn").addEventListener("click", function(){
 download(baseName() + "-節奏.json", buildJSON(), "application/json;charset=utf-8");
-showMsg("已下載節奏 JSON，之後可用「匯入節奏 JSON」接著記。");
+showMsg("已匯出節奏檔，之後可用「匯入節奏檔」接著記。");
 });
 $("copyAssBtn").addEventListener("click", function(){
 var text = buildASS();
@@ -687,13 +692,26 @@ render();
 showMsg("已匯入節奏 JSON：" + lines.length + " 句、已記 " + recordedUnits() + " / " +
 totalUnits() + " 字" + (finished? "（全部記完）": "，接著從目前的字繼續記") + "。");
 }).catch(function(){
-showMsg("匯入失敗：這不是有效的節奏 JSON 檔。");
+showMsg("匯入失敗：這不是有效的節奏檔。");
 });
 });
 
 
 /* ---------- 對外介面（給 composite.js 合成用） ---------- */
 window.KTV = {
+importLines: function(newLines){
+lines = newLines.map(function(l){
+return {text: l.units.map(function(u){ return u.text;}).join(""),
+units: l.units.map(function(u){ return {text:u.text, start:u.start, end:u.end};})};
+});
+lyricsInput.value = lines.map(function(l){ return l.text;}).join("\n");
+step4Done = false;
+pendingClearFrom = null;
+lastRenderedLine = -1;
+resetCursorToFirstUnrecorded();
+render();
+return {lines: lines.length, rec: recordedUnits(), total: totalUnits()};
+},
 getLines: function(){ return lines;},
 getMedia: function(){ return media;},
 getMediaName: function(){ return mediaName;},
