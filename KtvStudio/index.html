@@ -3,10 +3,10 @@
 <head>
 <script>
     document.documentElement.style.visibility = 'hidden';
-    const APP_VER = "1.00e";
+    const APP_VER = "1.00f";
 </script>
 
-<script src="../loader_engine.js?ver=1.00e"></script>
+<script src="../loader_engine.js?ver=1.00f"></script>
 
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -21,10 +21,10 @@
 <main class="wrap">
 <h1 class="app-title">🎤 KTV字幕工作室</h1>
 <p class="steps">
-<span><span class="n">1</span><b>上傳</b>音樂或影片</span>
-<span><span class="n">2</span><b>貼歌詞</b>，一行一句</span>
-<span><span class="n">3</span>播放後跟著唱，<b>按住節拍鍵</b>唱一字、放開跳下一字</span>
-<span><span class="n">4</span><b>匯出 ASS</b> 逐字上色字幕，或直接合成影片</span>
+<span><span class="n" data-step="1">1</span><b>上傳</b>音樂或影片</span>
+<span><span class="n" data-step="2">2</span><b>貼歌詞</b>，一行一句</span>
+<span><span class="n" data-step="3">3</span>播放後跟著唱，<b>按住節拍鍵</b>唱一字、放開跳下一字</span>
+<span><span class="n" data-step="4">4</span><b>匯出 ASS</b> 逐字上色字幕，或直接合成影片</span>
 </p>
 
 <h2 class="zone-title"><span class="zone-badge">1/2</span> 打節奏</h2>
@@ -32,7 +32,7 @@
 <div>
 <label class="drop" id="dropZone">
 <input type="file" id="fileInput" accept="audio/*,video/*">
-<div class="big"><span class="step-num">1</span> 點這裡選擇音樂／影片檔</div>
+<div class="big"><span class="step-num" data-step="1">1</span> 點這裡選擇音樂／影片檔</div>
 <div class="hint">也可以把檔案拖進來。檔案只在你的瀏覽器裡播放，不會上傳。</div>
 <div class="fname" id="fileName">尚未選擇檔案</div>
 </label>
@@ -57,7 +57,7 @@
 </section>
 
 <div class="transport">
-<button id="playBtn" class="primary" type="button"><span class="step-num">3</span> ▶ 播放</button>
+<button id="playBtn" class="primary" type="button"><span class="step-num" data-step="3">3</span> ▶ 播放</button>
 <button id="backBtn" type="button" title="倒退 2 秒">−2 秒</button>
 <button id="fwdBtn" type="button" title="前進 2 秒">+2 秒</button>
 <input type="range" id="seek" min="0" max="0" step="0.05" value="0" aria-label="播放進度">
@@ -89,7 +89,7 @@
 
 <div>
 <section class="panel">
-<h2><span class="step-num">2</span> 歌詞（一行一句）</h2>
+<h2><span class="step-num" data-step="2">2</span> 歌詞（一行一句）</h2>
 <textarea id="lyricsInput" aria-label="歌詞，一行一句" placeholder="把歌詞貼在這裡，一行一句"></textarea>
 <div class="row" style="margin-top:10px">
 <button id="applyBtn" class="primary" type="button">套用歌詞</button>
@@ -112,7 +112,7 @@
 <h2>匯出 ASS 逐字上色字幕 或 直接合成影片</h2>
 <p class="statline" id="exportStat"></p>
 <div class="row" style="margin-top:8px">
-<button id="assBtn" class="primary" type="button"><span class="step-num">4</span> 下載 ASS 字幕</button>
+<button id="assBtn" class="primary" type="button"><span class="step-num" data-step="4">4</span> 下載 ASS 字幕</button>
 <button id="copyAssBtn" type="button">複製 ASS</button>
 <button id="jsonBtn" type="button">下載節奏 JSON</button>
 <button id="importBtn" type="button">匯入節奏 JSON</button>
@@ -129,7 +129,7 @@
 </div>
 
 <section class="panel comp-panel">
-<h2 class="zone-title"><span class="zone-badge">2/2</span> <span class="step-num">4</span> 合成影片（瀏覽器即時錄製）</h2>
+<h2 class="zone-title"><span class="zone-badge">2/2</span> <span class="step-num" data-step="4">4</span> 合成影片（瀏覽器即時錄製）</h2>
 <p class="hint">把逐字節奏合成成影片：影片檔會在底部加黑條遮原字幕、字幕疊在黑條上；音樂檔輸出黑底字幕影片（開頭顯示歌名）。先「預覽一幀」確認黑條位置，再開始錄製。</p>
 <p class="warn">⚠ 合成是即時錄製：影片多長就錄多久，錄製期間請不要切換分頁或讓螢幕睡著，否則畫面會凍結。</p>
 <div class="row">

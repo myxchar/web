@@ -456,6 +456,7 @@ a.href = dlUrl; a.download = name;
 a.textContent = "下載合成影片（" + name + "）";
 $("compDlInfo").textContent = "大小約 " + (blob.size < 1048576? Math.max(1, Math.round(blob.size/1024)) + " KB": (blob.size/1048576).toFixed(1) + " MB");
 $("compDlRow").style.display = "";
+document.dispatchEvent(new Event("ktv-step4-done"));
 showCompMsg("合成完成！按「下載合成影片」存檔。");
 }
 

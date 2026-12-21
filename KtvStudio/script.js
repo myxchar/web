@@ -22,6 +22,25 @@ var beatCode = "ControlRight";
 var binding = false;
 var pendingClearFrom = null; // 從某句重記：第一次按下時清除該句之後
 var mediaName = "", objectUrl = null, hasMedia = false;
+var step4Done = false;
+function updateStepBadges(rec, total){
+var done = {
+"1": hasMedia,
+"2": lines.length > 0,
+"3": total > 0 && rec === total,
+"4": step4Done
+};
+document.querySelectorAll("[data-step]").forEach(function(el){
+var n = el.getAttribute("data-step");
+var isDone = !!done[n];
+el.classList.toggle("done", isDone);
+el.textContent = isDone? "✓": n;
+});
+}
+document.addEventListener("ktv-step4-done", function(){
+step4Done = true;
+updateStepBadges(recordedUnits(), totalUnits());
+});
 var lastRenderedLine = -1;
 var msgTimer = null;
 
@@ -208,6 +227,7 @@ $("exportStat").innerHTML = "已記 <b>" + rec + " / " + total + "</b> 字・完
 (partial? "・<b>" + partial + "</b> 句只記一半": "") +
 (none? "・<b>" + none + "</b> 句未記（匯出 ASS 時不會出現）": "") +
 (total > 0 && rec === total? "・<b>全部記完了 ✓</b> 可以匯出或直接合成影片": "");
+updateStepBadges(rec, total);
 $("assBtn").disabled = rec === 0;
 $("copyAssBtn").disabled = rec === 0;
 $("assPreview").textContent = buildASS();
@@ -390,6 +410,7 @@ if(objectUrl) URL.revokeObjectURL(objectUrl);
 objectUrl = URL.createObjectURL(file);
 mediaName = file.name;
 hasMedia = true;
+step4Done = false;
 document.dispatchEvent(new Event("ktv-media-changed"));
 media.src = objectUrl;
 media.load();
@@ -558,6 +579,7 @@ btn.classList.remove("armed");
 }
 }
 function applyLyrics(){
+step4Done = false;
 lines = parseLyrics(lyricsInput.value);
 cursor = {line:0, ch:0};
 finished = false;
@@ -605,6 +627,7 @@ var el = document.querySelector(".comp-panel");
 if(el && el.scrollIntoView) el.scrollIntoView({behavior:"smooth", block:"start"});
 });
 $("assBtn").addEventListener("click", function(){
+step4Done = true; updateStepBadges(recordedUnits(), totalUnits());
 download(baseName() + ".ass", buildASS(), "text/plain;charset=utf-8");
 showMsg("已下載 ASS。未記的句子不會出現在字幕裡。");
 });
@@ -614,7 +637,7 @@ showMsg("已下載節奏 JSON，之後可用「匯入節奏 JSON」接著記。"
 });
 $("copyAssBtn").addEventListener("click", function(){
 var text = buildASS();
-function done(){ showMsg("ASS 已複製到剪貼簿。");}
+function done(){ step4Done = true; updateStepBadges(recordedUnits(), totalUnits()); showMsg("ASS 已複製到剪貼簿。");}
 function fail(){ showMsg("複製失敗，請改用「下載 ASS 字幕」，或從下方預覽全選複製。");}
 if(navigator.clipboard && navigator.clipboard.writeText){
 navigator.clipboard.writeText(text).then(done, fail);

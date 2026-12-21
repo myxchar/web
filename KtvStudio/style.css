@@ -173,3 +173,6 @@ pre.cmd{white-space:pre-wrap;word-break:break-all;background:var(--bg);border:1p
 .zone-badge{background:var(--text);color:var(--panel);border-radius:999px;padding:2px 12px;font-size:15px;font-weight:800}
 .step-num{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;background:#ffd60a;color:#5b4a00;font-weight:900;font-size:14px;vertical-align:-4px;border:1.5px solid #8a6d00}
 .comp-panel h2.zone-title{margin-top:0}
+
+/* 步驟完成打勾 */
+.step-num.done,.steps span.n.done{background:#34c759;color:#fff;border-color:#1e7e34}
