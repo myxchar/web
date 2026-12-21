@@ -3,11 +3,11 @@
 <head>
 <script>
     document.documentElement.style.visibility = 'hidden';
-    const APP_VER = "1.00f";
+    const APP_VER = "1.00g";
     const APP_ROOT = 1;
 </script>
 
-<script src="loader_engine.js?ver=1.00f"></script>
+<script src="loader_engine.js?ver=1.00g"></script>
 
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -22,7 +22,9 @@
     padding: 32px 16px calc(32px + env(safe-area-inset-bottom));
   }
   main { max-width: 560px; margin: 0 auto; }
-  h1 { font-size: 32px; margin-bottom: 8px; }
+  h1 { font-size: clamp(21px, 5.8vw, 32px); margin-bottom: 8px; }
+  .t-main { white-space: nowrap; }
+  .t-sub { display: block; font-size: 15px; font-weight: 600; color: #5b6b7a; margin-top: 4px; }
   h1 a.home-link { color: inherit; text-decoration: none; }
   h1 a.home-link:hover { text-decoration: underline; }
   .subtitle { font-size: 17px; color: #5b6b7a; margin-bottom: 28px; }
@@ -55,7 +57,7 @@
 </head>
 <body>
 <main>
-  <h1><a class="home-link" href="https://w1798.github.io/web/">Charles Nextime 網頁程式集2 (點我返回1)</a></h1>
+  <h1><a class="home-link" href="https://w1798.github.io/web/"><span class="t-main">Charles Nextime 網頁程式集2</span><span class="t-sub">(點我返回1)</span></a></h1>
   <ul class="apps">
     <!-- 新增程式時，複製下面一個 <li>，改連結、名稱與說明即可 -->
     <li>
