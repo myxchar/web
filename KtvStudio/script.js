@@ -41,6 +41,12 @@ document.addEventListener("ktv-step4-done", function(){
 step4Done = true;
 updateStepBadges(recordedUnits(), totalUnits());
 });
+var compRecording = false; // 合成錄製中：播放與打點控制停用，避免打擾錄製
+document.addEventListener("ktv-recording-changed", function(e){
+compRecording = !!(e && e.detail && e.detail.recording);
+if(compRecording && pressing) endPress(pressSource);
+render();
+});
 var lastRenderedLine = -1;
 var msgTimer = null;
 
@@ -235,7 +241,7 @@ $("beatMain").textContent = finished? "全部記完了": "按住唱這一字";
 $("beatSub").textContent = "節拍鍵：" + keyLabel(beatCode) + "，或按住這個大按鈕；放開自動跳下一字";
 }
 $("beatBtn").classList.toggle("pressing", pressing);
-$("undoBtn").disabled = pressing || (rec === 0 &&!finished);
+$("undoBtn").disabled = compRecording || pressing || (rec === 0 &&!finished);
 
 // 句子清單
 var list = $("sentList");
@@ -251,7 +257,7 @@ return '<div class="sent' + (i === cursor.line &&!finished? " current": "") + '"
 '<span class="no">' + (i+1) + "</span>" +
 '<span class="txt">' + lineHTML(i, true) + "</span>" +
 '<span class="info">' + esc(info) + "</span>" +
-'<button type="button" data-jump="' + i + '">從此句記</button></div>';
+'<button type="button" data-jump="' + i + '"' + (compRecording? " disabled": "") + '>從此句記</button></div>';
 }).join("") || '<div class="sent"><span class="info">尚無歌詞</span></div>';
 list.scrollTop = keepScroll;
 if(cursor.line!== lastRenderedLine){
@@ -277,10 +283,22 @@ $("exportStat").innerHTML = "已記 <b>" + rec + " / " + total + "</b> 字・完
 (total > 0 && rec === total? "・<b>全部記完了 ✓</b> 可以匯出或直接合成影片": "");
 updateStepBadges(rec, total);
 var lyricsBlank = lyricsInput.value.trim() === "";
-$("applyBtn").disabled = lyricsBlank;
-$("clearLyricsBtn").disabled = lyricsBlank;
+$("applyBtn").disabled = compRecording || lyricsBlank;
+$("clearLyricsBtn").disabled = compRecording || lyricsBlank;
 $("assBtn").disabled = rec === 0;
 $("copyAssBtn").disabled = rec === 0;
+// 合成錄製中停用播放與打點控制（匯出 ASS/節奏檔不影響錄製，保持可用）
+$("playBtn").disabled = compRecording;
+$("backBtn").disabled = compRecording;
+$("fwdBtn").disabled = compRecording;
+$("seek").disabled = compRecording;
+$("rateSel").disabled = compRecording;
+$("beatBtn").disabled = compRecording;
+$("bindBtn").disabled = compRecording;
+lyricsInput.disabled = compRecording;
+$("anthemBtn").disabled = compRecording;
+$("clearBtn").disabled = compRecording;
+$("importBtn").disabled = compRecording;
 $("assPreview").textContent = buildASS();
 fitStageText();
 }
@@ -298,6 +316,7 @@ else if(cursor.line < lines.length - 1){ cursor.line++; cursor.ch = 0;}
 else finished = true;
 }
 function startPress(source){
+if(compRecording){ showMsg("合成錄製中：打點暫停，先停止合成再繼續打點。"); return;}
 if(pressing || binding) return;
 if(!lines.length){ showMsg("先貼歌詞並按「套用歌詞」，或按「載入國歌歌詞」。"); return;}
 if(finished){ showMsg("全部記完了。要重記某句，按句子清單的「從此句記」。"); return;}
@@ -331,6 +350,7 @@ if(finished) showMsg("全部記完了！可以下載 ASS 了。");
 render();
 }
 function undo(){
+if(compRecording){ showMsg("合成錄製中：打點暫停，先停止合成再繼續打點。"); return;}
 if(pressing) return;
 pendingClearFrom = null;
 if(finished){
@@ -350,6 +370,7 @@ if(u){ u.start = null; u.end = null; step4Done = false;}
 render();
 }
 function jumpToLine(i){
+if(compRecording) return;
 if(pressing) return;
 if(!lines[i]) return;
 cursor = {line:i, ch:0};
@@ -499,6 +520,7 @@ if(f) loadFile(f);
 /* ---------- 播放控制 ---------- */
 var seek = $("seek"), scrubbing = false;
 $("playBtn").addEventListener("click", function(){
+if(compRecording) return;
 if(!hasMedia){ showMsg("先上傳音樂或影片檔。"); return;}
 if(media.paused || media.ended){
 var p = media.play();
@@ -506,18 +528,22 @@ if(p && p.catch) p.catch(function(){});
 }else media.pause();
 });
 $("backBtn").addEventListener("click", function(){
+if(compRecording) return;
 if(hasMedia) media.currentTime = Math.max(0, media.currentTime - 2);
 });
 $("fwdBtn").addEventListener("click", function(){
+if(compRecording) return;
 if(hasMedia && isFinite(media.duration))
 media.currentTime = Math.min(media.duration, media.currentTime + 2);
 });
 $("rateSel").addEventListener("change", function(){
+if(compRecording) return;
 media.playbackRate = parseFloat(this.value) || 1;
 });
 seek.addEventListener("pointerdown", function(){ scrubbing = true;});
 seek.addEventListener("pointerup", function(){ scrubbing = false;});
 seek.addEventListener("input", function(){
+if(compRecording) return;
 if(hasMedia) media.currentTime = parseFloat(seek.value) || 0;
 });
 media.addEventListener("loadedmetadata", function(){
@@ -527,7 +553,7 @@ media.playbackRate = parseFloat($("rateSel").value) || 1;
 });
 media.addEventListener("play", function(){
 $("playLabel").textContent = "❚❚ 暫停";
-if(window.matchMedia && window.matchMedia("(max-width:860px)").matches){
+if(!compRecording && window.matchMedia && window.matchMedia("(max-width:860px)").matches){
 var bb = $("beatBtn");
 if(bb && bb.scrollIntoView) bb.scrollIntoView({behavior:"smooth", block:"end"});
 }
@@ -609,6 +635,7 @@ beatBtn.addEventListener("contextmenu", function(e){ e.preventDefault();});
 beatBtn.addEventListener("click", function(e){ e.preventDefault();});
 
 $("bindBtn").addEventListener("click", function(){
+if(compRecording) return;
 binding = true;
 this.classList.add("armed");
 this.textContent = "請按任意鍵…（Esc 取消）";
@@ -638,6 +665,7 @@ btn.classList.remove("armed");
 }
 }
 function applyLyrics(){
+if(compRecording) return;
 step4Done = false;
 lines = parseLyrics(lyricsInput.value);
 cursor = {line:0, ch:0};
@@ -655,6 +683,7 @@ else applyLyrics();
 });
 lyricsInput.addEventListener("input", function(){ render();});
 $("clearLyricsBtn").addEventListener("click", function(){
+if(compRecording) return;
 lyricsInput.value = "";
 render();
 lyricsInput.focus();
@@ -666,6 +695,7 @@ if(recordedUnits() > 0) armConfirm(this, "載入國歌歌詞", applyLyrics);
 else applyLyrics();
 });
 $("clearBtn").addEventListener("click", function(){
+if(compRecording) return;
 var btn = this;
 armConfirm(btn, "清除全部紀錄", function(){
 clearFrom(0);
@@ -718,6 +748,7 @@ $("importInput").addEventListener("change", function(){
 var file = this.files[0];
 this.value = "";
 if(!file) return;
+if(compRecording){ showMsg("合成錄製中：先停止合成再匯入節奏檔。"); return;}
 file.text().then(function(text){
 var data = JSON.parse(text);
 if(!data ||!Array.isArray(data.lines)) throw new Error("格式不對");

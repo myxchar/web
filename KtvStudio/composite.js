@@ -279,7 +279,12 @@ if(!title && window.KTV) title = window.KTV.baseName();
 return {
 mode:mode,
 videoEl: mode === "video"? window.KTV.getMedia(): null,
-lines:lines,
+// 深複製字幕時間：錄製開始後上方紀錄就算被改，也不影響正在錄的畫面
+lines:lines.map(function(l){
+return {start:l.start, end:l.end, units:l.units.map(function(u){
+return {text:u.text, start:u.start, end:u.end};
+})};
+}),
 barPct:+$("barH").value, barOffsetPct:+$("barOff").value,
 barMode:$("compBarMode").value,
 subPos:$("compSubPos").value,
@@ -301,8 +306,13 @@ return true;
 }
 
 /* ---------- 預覽一幀 ---------- */
+var previewTimer = null;
+function clearPreviewTimer(){
+if(previewTimer){ clearTimeout(previewTimer); previewTimer = null;}
+}
 function previewFrame(){
-if(recording) return;
+if(recording || starting) return;
+clearPreviewTimer();
 if(!guardReady()) return;
 if(!ctx){ showCompMsg("此瀏覽器不支援 Canvas，無法合成；請改用下方 ffmpeg 指令。", true); return;}
 var mode = setupCanvas();
@@ -313,6 +323,22 @@ drawFrame(ctx, canvas.width, canvas.height, t, o);
 showCompMsg(mode === "video"
 ? "這是 " + t.toFixed(1) + " 秒的預覽幀：" + ($("compBarMode").value === "none"? "確認字幕位置正確、描邊看得清": "確認黑條有遮住原字幕、字幕位置正確") + "，再按「開始合成錄製」。" + ($("compBarMode").value === "none"? "字幕距底可用上方滑桿調整後再預覽。": "黑條可用上方滑桿調整後再預覽。")
 : "這是 " + t.toFixed(1) + " 秒的預覽幀：確認歌名與字幕位置後，再按「開始合成錄製」。", true);
+}
+// 音樂/黑背景的開頭歌名只在開頭出現，第一句字幕幀看不到歌名：先秀歌名幀，再秀字幕幀
+function drawMusicPreview(){
+var tEnd = titleEndOf(o.lines);
+if(o.title && !o.titleAlways && t >= tEnd){
+var tTitle = Math.min(1, tEnd / 2);
+var fs0 = firstStartOf(o.lines);
+if(fs0 > 0 && tTitle >= fs0) tTitle = fs0 / 2;
+drawFrame(ctx, canvas.width, canvas.height, tTitle, o);
+showCompMsg("先顯示歌名幀：歌名只在開頭 " + tEnd.toFixed(1) + " 秒內顯示。接著顯示第一句字幕幀…", true);
+previewTimer = setTimeout(function(){
+previewTimer = null;
+drawFrame(ctx, canvas.width, canvas.height, t, o);
+showCompMsg("這是 " + t.toFixed(1) + " 秒的字幕預覽幀（歌名幀剛才已顯示，歌名只在開頭出現）。確認字幕位置後，再按「開始合成錄製」。", true);
+}, 1400);
+}else draw();
 }
 if(mode === "video"){
 var v = window.KTV.getMedia();
@@ -327,7 +353,7 @@ if(wasPaused){ try{ v.pause();}catch(e){} }
 v.addEventListener("seeked", onSeeked);
 try{ v.currentTime = t;}catch(e){ onSeeked();}
 setTimeout(onSeeked, 2500);
-}else draw();
+}else drawMusicPreview();
 }
 
 /* ---------- 錄製 ---------- */
@@ -368,6 +394,12 @@ var el = $(id); if(el) el.disabled = dis;
 });
 document.querySelectorAll('input[name="compSrc"]').forEach(function(r){ r.disabled = dis;});
 }
+function dispatchRecordingChanged(on){
+var ev;
+try{ ev = new CustomEvent("ktv-recording-changed", {detail:{recording:!!on}});}
+catch(e){ ev = new Event("ktv-recording-changed"); ev.detail = {recording:!!on};}
+document.dispatchEvent(ev);
+}
 function resetRecUI(){
 recording = false; starting = false;
 if(rafId) cancelAnimationFrame(rafId);
@@ -376,6 +408,7 @@ $("compStopBtn").disabled = true;
 $("compPreviewBtn").disabled = false;
 $("compProg").textContent = "";
 setCompControlsDisabled(false);
+dispatchRecordingChanged(false);
 }
 function abortRecording(msg){
 resetRecUI();
@@ -408,9 +441,11 @@ var media = window.KTV.getMedia();
 starting = true;
 recFailed = false;
 recCancelReason = "";
+clearPreviewTimer();
 $("compRecBtn").disabled = true;
 $("compPreviewBtn").disabled = true;
 setCompControlsDisabled(true);
+dispatchRecordingChanged(true);
 showCompMsg("準備錄製中：回到開頭並開始播放…", true);
 seekToStart(media).then(function(){
 var p;
@@ -607,6 +642,7 @@ $("compPreviewBtn").addEventListener("click", previewFrame);
 $("compRecBtn").addEventListener("click", startRecording);
 $("compStopBtn").addEventListener("click", stopRecording);
 document.addEventListener("ktv-media-changed", function(){
+clearPreviewTimer();
 syncUI();
 var wasRecording = recording, wasStarting = starting;
 if(dlUrl){ URL.revokeObjectURL(dlUrl); dlUrl = null;}
