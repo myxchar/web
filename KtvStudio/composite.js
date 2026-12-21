@@ -9,7 +9,7 @@ var $ = function(id){ return document.getElementById(id);};
 var canvas = $("compCanvas"), ctx = canvas.getContext("2d");
 var compLines = null;      // 上傳 ASS 解析結果；null = 用打點紀錄
 var recording = false, recorder = null, recChunks = [], recMime = "", recExt = "webm";
-var recFailed = false, starting = false;
+var recFailed = false, starting = false, recCancelReason = "";
 var audioCtx = null, audioSrc = null, audioDest = null;
 var rafId = null, lastProgAt = 0, dlUrl = null;
 var widthCache = {};
@@ -339,7 +339,8 @@ $("compProg").textContent = "";
 function abortRecording(msg){
 resetRecUI();
 try{ window.KTV.getMedia().pause();}catch(e){}
-$("compDlRow").style.display = "none";
+if(dlUrl){ $("compDlRow").style.display = ""; msg += "上一次的合成影片還可以下載。";}
+else $("compDlRow").style.display = "none";
 showCompMsg(msg, true);
 }
 function seekToStart(media){
@@ -365,6 +366,7 @@ var o = frameOpts(mode);
 var media = window.KTV.getMedia();
 starting = true;
 recFailed = false;
+recCancelReason = "";
 $("compRecBtn").disabled = true;
 $("compPreviewBtn").disabled = true;
 showCompMsg("準備錄製中：回到開頭並開始播放…", true);
@@ -373,7 +375,7 @@ var p;
 try{ p = media.play();}catch(e){ p = Promise.reject(e);}
 return p;
 }).then(function(){
-if(!starting) return;
+if(!starting){ try{ media.pause();}catch(e){} return;}
 var stream = canvas.captureStream(30);
 var dest = ensureAudio();
 if(dest) dest.stream.getAudioTracks().forEach(function(tr){ stream.addTrack(tr);});
@@ -404,7 +406,12 @@ recording = true;
 $("compStopBtn").disabled = false;
 $("compDlRow").style.display = "none";
 showCompMsg("錄製中（" + (recExt === "mp4"? "MP4": "WebM") + "）：即時錄製，影片多長就錄多久。請不要切換分頁或讓螢幕睡著，否則畫面會凍結。", true);
-recorder.start(250);
+try{ recorder.start(250);}
+catch(e){
+recFailed = true;
+abortRecording("錄製啟動失敗" + (e && e.message? "（" + e.message + "）": "") + "：請再試一次，或改用下方 ffmpeg 指令。");
+return;
+}
 function loop(){
 if(!recording) return;
 drawFrame(ctx, canvas.width, canvas.height, media.currentTime, o);
@@ -418,8 +425,13 @@ rafId = requestAnimationFrame(loop);
 }
 loop();
 }).catch(function(e){
-if(!starting) return;
-abortRecording("播放失敗，錄製沒有開始" + (e && e.message? "（" + e.message + "）": "") + "：可能是這個檔案的編碼不被瀏覽器支援，請換一個檔案，或改用下方 ffmpeg 指令。");
+if(!starting && !recording) return;
+var wasStarting = starting;
+recFailed = true;
+if(recorder && recorder.state !== "inactive"){ try{ recorder.stop();}catch(_){} }
+abortRecording(wasStarting
+? "播放失敗，錄製沒有開始" + (e && e.message? "（" + e.message + "）": "") + "：可能是這個檔案的編碼不被瀏覽器支援，請換一個檔案，或改用下方 ffmpeg 指令。"
+: "錄製啟動失敗" + (e && e.message? "（" + e.message + "）": "") + "：請再試一次，或改用下方 ffmpeg 指令。");
 });
 }
 function onMediaErrorDuringRec(){
@@ -432,20 +444,27 @@ if(!recording) return;
 recording = false;
 if(rafId) cancelAnimationFrame(rafId);
 try{ window.KTV.getMedia().pause();}catch(e){}
-if(recorder && recorder.state !== "inactive") recorder.stop();
+if(recorder && recorder.state !== "inactive"){
+var rec = recorder;
+rec.stop();
+setTimeout(function(){ if(recorder === rec && rec.onstop){ rec.onstop = null; finishRecording(); } }, 2000);
+}
+else if(recorder){ recorder.onstop = null; finishRecording(); }
 }
 function finishRecording(){
+if(recorder) recorder.onstop = null;
 try{ window.KTV.getMedia().removeEventListener("error", onMediaErrorDuringRec);}catch(e){}
 resetRecUI();
 if(recFailed){
-$("compDlRow").style.display = "none";
-showCompMsg("錄製失敗：錄製中途被中斷，沒有產生可用的影片。請再試一次，或改用下方 ffmpeg 指令。", true);
+$("compDlRow").style.display = dlUrl? "": "none";
+showCompMsg((recCancelReason || "錄製失敗：錄製中途被中斷，沒有產生可用的影片。請再試一次，或改用下方 ffmpeg 指令。") + (dlUrl? "上一次的合成影片還可以下載。": ""), true);
+recCancelReason = "";
 return;
 }
 var blob = new Blob(recChunks, {type: recMime || "video/webm"});
 if(!blob.size){
-$("compDlRow").style.display = "none";
-showCompMsg("錄製失敗：沒有錄到任何畫面資料。請確認檔案能正常播放後再試一次，或改用下方 ffmpeg 指令。", true);
+$("compDlRow").style.display = dlUrl? "": "none";
+showCompMsg("錄製失敗：沒有錄到任何畫面資料。請確認檔案能正常播放後再試一次，或改用下方 ffmpeg 指令。" + (dlUrl? "上一次的合成影片還可以下載。": ""), true);
 return;
 }
 if(dlUrl) URL.revokeObjectURL(dlUrl);
@@ -517,13 +536,21 @@ $("compPreviewBtn").addEventListener("click", previewFrame);
 $("compRecBtn").addEventListener("click", startRecording);
 $("compStopBtn").addEventListener("click", stopRecording);
 document.addEventListener("ktv-media-changed", function(){
-if(recording) return;
+var wasRecording = recording, wasStarting = starting;
 if(dlUrl){ URL.revokeObjectURL(dlUrl); dlUrl = null;}
 recChunks = [];
 $("compDlRow").style.display = "none";
 $("compDlInfo").textContent = "";
 $("compProg").textContent = "";
 if(ctx){ ctx.fillStyle = "#000000"; ctx.fillRect(0, 0, canvas.width, canvas.height);}
+if(wasRecording){
+recFailed = true;
+recCancelReason = "媒體已更換，錄製已取消。請用新檔案重新合成。";
+stopRecording();
+}else if(wasStarting){
+recFailed = true;
+abortRecording("媒體已更換，錄製已取消。請用新檔案重新合成。");
+}
 });
 $("copyCmd1").addEventListener("click", function(){ copyText($("ffmpegCmd1").textContent, "影片＋字幕的 ffmpeg 指令已複製。");});
 $("copyCmd2").addEventListener("click", function(){ copyText(FFMPEG_CMD2, "音樂＋黑底字幕的 ffmpeg 指令已複製。");});

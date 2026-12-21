@@ -473,10 +473,10 @@ seek.max = isFinite(media.duration)? media.duration: 0;
 $("tDur").textContent = fmtShort(media.duration);
 media.playbackRate = parseFloat($("rateSel").value) || 1;
 });
-media.addEventListener("play", function(){ $("playBtn").textContent = "❚❚ 暫停";});
-media.addEventListener("pause", function(){ $("playBtn").textContent = "▶ 播放";});
+media.addEventListener("play", function(){ $("playLabel").textContent = "❚❚ 暫停";});
+media.addEventListener("pause", function(){ $("playLabel").textContent = "▶ 播放";});
 media.addEventListener("ended", function(){
-$("playBtn").textContent = "▶ 播放";
+$("playLabel").textContent = "▶ 播放";
 if(pressing) endPress(pressSource);
 });
 setInterval(function(){
@@ -628,8 +628,9 @@ var el = document.querySelector(".comp-panel");
 if(el && el.scrollIntoView) el.scrollIntoView({behavior:"smooth", block:"start"});
 });
 $("assBtn").addEventListener("click", function(){
+try{ download(baseName() + ".ass", buildASS(), "text/plain;charset=utf-8");}
+catch(e){ showMsg("下載失敗，請改用「複製 ASS」，或從下方預覽全選複製。"); return;}
 step4Done = true; updateStepBadges(recordedUnits(), totalUnits());
-download(baseName() + ".ass", buildASS(), "text/plain;charset=utf-8");
 showMsg("已下載 ASS。未記的句子不會出現在字幕裡。");
 });
 $("jsonBtn").addEventListener("click", function(){
