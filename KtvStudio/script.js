@@ -18,7 +18,7 @@ var lines = []; // [{text, units:[{text,start,end}]}]
 var cursor = {line:0, ch:0};
 var finished = false;
 var pressing = false, pressStart = 0, pressSource = null;
-var beatCode = "Space";
+var beatCode = "ControlRight";
 var binding = false;
 var pendingClearFrom = null; // 從某句重記：第一次按下時清除該句之後
 var mediaName = "", objectUrl = null, hasMedia = false;

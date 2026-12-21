@@ -3,10 +3,10 @@
 <head>
 <script>
     document.documentElement.style.visibility = 'hidden';
-    const APP_VER = "1.00j";
+    const APP_VER = "1.00k";
 </script>
 
-<script src="../loader_engine.js?ver=1.00j"></script>
+<script src="../loader_engine.js?ver=1.00k"></script>
 
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -142,8 +142,11 @@
 </div>
 <p class="hint" id="compModeInfo"></p>
 <div id="compVideoOpts">
+<div class="row"><label>合成背景 <select id="compBg" aria-label="合成背景"><option value="video">影片畫面（黑條字幕）</option><option value="black">黑背景（只用聲音，歌名＋字幕）</option></select></label></div>
+<div id="compBarOpts">
 <div class="row"><label>黑條高度 <input type="range" id="barH" min="10" max="40" step="1" value="23" aria-label="黑條高度百分比"> <b id="barHVal">23%</b></label></div>
 <div class="row"><label>黑條距底 <input type="range" id="barOff" min="0" max="20" step="1" value="0" aria-label="黑條距底百分比"> <b id="barOffVal">0%</b></label><span class="hint">預設遮底部約 23%，位置可微調避開原字幕</span></div>
+</div>
 </div>
 <div id="compMusicOpts">
 <div class="row"><label>歌名 <input type="text" id="compTitle" placeholder="開頭顯示的歌名（預設用檔名）" aria-label="歌名"></label> <label><input type="checkbox" id="compTitleAlways"> 歌名一直顯示（放上方，不被字幕蓋住）</label>

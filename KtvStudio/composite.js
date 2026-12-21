@@ -233,11 +233,17 @@ function currentMode(){
 if(window.KTV && window.KTV.hasMedia() && window.KTV.getIsVideo()) return "video";
 return "music";
 }
+function useBlackBg(){
+return currentMode() === "video" && $("compBg").value === "black";
+}
+function effectiveMode(){
+return useBlackBg()? "music": currentMode();
+}
 function fontStack(){
 return FONTS[$("compFont").value] || FONTS.serif;
 }
 function setupCanvas(){
-var mode = currentMode();
+var mode = effectiveMode();
 if(mode === "video"){
 var v = window.KTV.getMedia();
 var W = v.videoWidth || 640, H = v.videoHeight || 360;
@@ -485,11 +491,14 @@ showCompMsg("合成完成！按「下載合成影片」存檔。");
 /* ---------- UI 同步與事件 ---------- */
 function syncUI(){
 var mode = currentMode();
+var black = useBlackBg();
 var has = window.KTV && window.KTV.hasMedia();
 $("compVideoOpts").style.display = mode === "video"? "": "none";
-$("compMusicOpts").style.display = mode === "music"? "": "none";
+$("compBarOpts").style.display = black? "none": "";
+$("compMusicOpts").style.display = (mode === "music" || black)? "": "none";
 $("compModeInfo").textContent = !has? "（尚未上傳媒體）":
-(mode === "video"? "目前模式：影片＋字幕（黑條遮原字幕）": "目前模式：音樂＋黑底字幕（開頭顯示歌名）");
+(black? "目前模式：影片聲音＋黑底字幕（開頭顯示歌名）":
+(mode === "video"? "目前模式：影片＋字幕（黑條遮原字幕）": "目前模式：音樂＋黑底字幕（開頭顯示歌名）"));
 $("barHVal").textContent = $("barH").value + "%";
 $("barOffVal").textContent = $("barOff").value + "%";
 var W = 638, H = 360;
@@ -539,11 +548,13 @@ showCompMsg("ASS 已載入。" + restored + "可先按「預覽一幀」確認�
 }).catch(function(){ showCompMsg("ASS 讀取失敗。", true);});
 });
 ["barH","barOff"].forEach(function(id){ $(id).addEventListener("input", syncUI);});
+$("compBg").addEventListener("change", syncUI);
 $("compFont").addEventListener("change", function(){ widthCache = {};});
 $("compPreviewBtn").addEventListener("click", previewFrame);
 $("compRecBtn").addEventListener("click", startRecording);
 $("compStopBtn").addEventListener("click", stopRecording);
 document.addEventListener("ktv-media-changed", function(){
+syncUI();
 var wasRecording = recording, wasStarting = starting;
 if(dlUrl){ URL.revokeObjectURL(dlUrl); dlUrl = null;}
 recChunks = [];
