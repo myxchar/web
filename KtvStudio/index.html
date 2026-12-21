@@ -3,10 +3,10 @@
 <head>
 <script>
     document.documentElement.style.visibility = 'hidden';
-    const APP_VER = "1.00s";
+    const APP_VER = "1.00t";
 </script>
 
-<script src="../loader_engine.js?ver=1.00s"></script>
+<script src="../loader_engine.js?ver=1.00t"></script>
 
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -185,7 +185,7 @@
 <h3>音樂＋黑底字幕</h3>
 <pre class="cmd" id="ffmpegCmd2"></pre>
 <div class="row"><button id="copyCmd2" type="button">複製指令</button></div>
-<p class="hint">color 來源產生 1280×720 黑底畫面（30 fps），ass 濾鏡疊字幕，-shortest 以音樂長度為準。ASS 的 PlayRes 是 638×360，播放器會等比縮放到 1280×720。</p>
+<p class="hint">color 來源產生 1280×720 黑底畫面（30 fps），ass 濾鏡疊字幕，-shortest 以音樂長度為準。ASS 的 PlayRes 是 638×360，播放器會等比縮放到 1280×720。ffmpeg 版字幕在底部（依 ASS 樣式），不含瀏覽器合成的歌名與中央字幕位置；song.mp3、ktv.ass、out.mp4 換成你的檔名。</p>
 <h3>ASS 樣式參數說明</h3>
 <ul class="param-list">
 <li><b>PlayResX / PlayResY</b>：字幕設計解析度（638×360）；播放器依影片尺寸等比縮放字幕。</li>

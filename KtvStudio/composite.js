@@ -316,8 +316,14 @@ showCompMsg(mode === "video"
 }
 if(mode === "video"){
 var v = window.KTV.getMedia();
+var prevTime = v.currentTime, wasPaused = v.paused;
 var done = false;
-function onSeeked(){ if(done) return; done = true; v.removeEventListener("seeked", onSeeked); draw();}
+function onSeeked(){
+if(done) return; done = true; v.removeEventListener("seeked", onSeeked); draw();
+// 預覽只是借一幀畫面，畫完把播放位置還原，不打亂打點進度
+try{ if(Math.abs(v.currentTime - prevTime) > 0.05) v.currentTime = prevTime;}catch(e){}
+if(wasPaused){ try{ v.pause();}catch(e){} }
+}
 v.addEventListener("seeked", onSeeked);
 try{ v.currentTime = t;}catch(e){ onSeeked();}
 setTimeout(onSeeked, 2500);
@@ -356,6 +362,12 @@ function fmtT(t){
 if(!isFinite(t) || t < 0) t = 0;
 return Math.floor(t/60) + ":" + String(Math.floor(t%60)).padStart(2,"0");
 }
+function setCompControlsDisabled(dis){
+["compBg","compBarMode","barH","barOff","compTitle","compTitleAlways","compSubPos","compFormat","compFont","compAssBtn"].forEach(function(id){
+var el = $(id); if(el) el.disabled = dis;
+});
+document.querySelectorAll('input[name="compSrc"]').forEach(function(r){ r.disabled = dis;});
+}
 function resetRecUI(){
 recording = false; starting = false;
 if(rafId) cancelAnimationFrame(rafId);
@@ -363,6 +375,7 @@ $("compRecBtn").disabled = false;
 $("compStopBtn").disabled = true;
 $("compPreviewBtn").disabled = false;
 $("compProg").textContent = "";
+setCompControlsDisabled(false);
 }
 function abortRecording(msg){
 resetRecUI();
@@ -397,6 +410,7 @@ recFailed = false;
 recCancelReason = "";
 $("compRecBtn").disabled = true;
 $("compPreviewBtn").disabled = true;
+setCompControlsDisabled(true);
 showCompMsg("準備錄製中：回到開頭並開始播放…", true);
 seekToStart(media).then(function(){
 var p;
@@ -515,9 +529,11 @@ var has = window.KTV && window.KTV.hasMedia();
 $("compVideoOpts").style.display = mode === "video"? "": "none";
 $("compBarOpts").style.display = black? "none": "";
 $("compMusicOpts").style.display = (mode === "music" || black)? "": "none";
+var titleWording = $("compTitleAlways").checked? "歌名一直顯示": "開頭顯示歌名";
+$("compTitle").placeholder = $("compTitleAlways").checked? "一直顯示的歌名（預設用檔名）": "開頭顯示的歌名（預設用檔名）";
 $("compModeInfo").textContent = !has? "（尚未上傳媒體）":
-(black? "目前模式：影片聲音＋黑底字幕（開頭顯示歌名）":
-(mode === "video"? ($("compBarMode").value === "none"? "目前模式：影片＋字幕（無黑底直接上字幕）": "目前模式：影片＋字幕（黑條遮原字幕）"): "目前模式：音樂＋黑底字幕（開頭顯示歌名）"));
+(black? "目前模式：影片聲音＋黑底字幕（" + titleWording + "）":
+(mode === "video"? ($("compBarMode").value === "none"? "目前模式：影片＋字幕（無黑底直接上字幕）": "目前模式：影片＋字幕（黑條遮原字幕）"): "目前模式：音樂＋黑底字幕（" + titleWording + "）"));
 $("barHVal").textContent = $("barH").value + "%";
 $("barOffVal").textContent = $("barOff").value + "%";
 var W = 638, H = 360;
@@ -531,9 +547,9 @@ $("barOffLabel").textContent = noBar? "字幕距底": "黑條距底";
 $("barOff").setAttribute("aria-label", noBar? "字幕距底百分比": "黑條距底百分比");
 $("barOffHint").textContent = noBar? "字幕離畫面底部的距離，可微調避開原字幕": "預設遮底部約 23%，位置可微調避開原字幕";
 document.querySelector('#compBg option[value="video"]').textContent = noBar? "影片畫面（無黑底字幕）": "影片畫面（黑條字幕）";
-$("compIntroHint").textContent = black? "把逐字節奏合成成影片：黑背景＋字幕（開頭顯示歌名，影片檔只用聲音）。先「預覽一幀」確認字幕位置，再開始錄製。":
-(noBar? "把逐字節奏合成成影片：影片檔字幕直接疊在畫面上（加粗描邊，不加黑底）；音樂檔輸出黑底字幕影片（開頭顯示歌名）。先「預覽一幀」確認字幕位置，再開始錄製。":
-"把逐字節奏合成成影片：影片檔會在底部加黑條遮原字幕、字幕疊在黑條上；音樂檔輸出黑底字幕影片（開頭顯示歌名）。先「預覽一幀」確認黑條位置，再開始錄製。");
+$("compIntroHint").textContent = black? "把逐字節奏合成成影片：黑背景＋字幕（" + titleWording + "，影片檔只用聲音）。先「預覽一幀」確認字幕位置，再開始錄製。":
+(noBar? "把逐字節奏合成成影片：影片檔字幕直接疊在畫面上（加粗描邊，不加黑底）；音樂檔輸出黑底字幕影片（" + titleWording + "）。先「預覽一幀」確認字幕位置，再開始錄製。":
+"把逐字節奏合成成影片：影片檔會在底部加黑條遮原字幕、字幕疊在黑條上；音樂檔輸出黑底字幕影片（" + titleWording + "）。先「預覽一幀」確認黑條位置，再開始錄製。");
 $("ffmpegCmd1").textContent = buildFfmpegCmd1(W, H, +$("barH").value, +$("barOff").value, black? "black": $("compBarMode").value);
 $("cmd1Title").textContent = black? "影片聲音＋黑底字幕（黑背景，只用聲音）": (noBar? "影片＋字幕（無黑底直接上字幕）": "影片＋字幕（黑條遮原字幕）");
 $("cmd1Hint").textContent = black? "color 來源產生 1280×720 黑底畫面，ass 濾鏡疊字幕，聲音取自 vid.mp4（-map 1:a，重新編碼 AAC），-shortest 以影片聲音長度為準。ffmpeg 版字幕在底部（依 ASS 樣式），不含瀏覽器合成的歌名。": (noBar? "ass 濾鏡把逐字字幕直接疊在影片上（ASS 樣式帶半透明底框與描邊）；-c:a copy 表示聲音直接複製不重編。": "drawbox 在底部畫黑條遮原字幕，ass 濾鏡再把逐字字幕疊上去；-c:a copy 表示聲音直接複製不重編。");
@@ -584,6 +600,8 @@ showCompMsg("ASS 已載入。" + restored + "可先按「預覽一幀」確認�
 ["barH","barOff"].forEach(function(id){ $(id).addEventListener("input", syncUI);});
 $("compBg").addEventListener("change", syncUI);
 $("compBarMode").addEventListener("change", syncUI);
+$("compTitleAlways").addEventListener("change", syncUI);
+$("compSubPos").addEventListener("change", syncUI);
 $("compFont").addEventListener("change", function(){ widthCache = {};});
 $("compPreviewBtn").addEventListener("click", previewFrame);
 $("compRecBtn").addEventListener("click", startRecording);
@@ -606,7 +624,7 @@ recFailed = true;
 abortRecording("媒體已更換，錄製已取消。請用新檔案重新合成。");
 }
 });
-$("copyCmd1").addEventListener("click", function(){ copyText($("ffmpegCmd1").textContent, "影片＋字幕的 ffmpeg 指令已複製。");});
+$("copyCmd1").addEventListener("click", function(){ copyText($("ffmpegCmd1").textContent, "ffmpeg 指令 1 已複製。");});
 $("copyCmd2").addEventListener("click", function(){ copyText(FFMPEG_CMD2, "音樂＋黑底字幕的 ffmpeg 指令已複製。");});
 $("ffmpegCmd2").textContent = FFMPEG_CMD2;
 $("compSrcInfo").textContent = "使用目前的打點紀錄";
