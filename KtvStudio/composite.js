@@ -135,7 +135,7 @@ widthCache[key] = c.measureText(text).width;
 return widthCache[key];
 };
 }
-function drawKaraoke(c, line, t, W, H, subY, stack){
+function drawKaraoke(c, line, t, W, H, subY, stack, strongOutline){
 var baseFont = BASE_FONT * (H / PLAYRES_Y);
 var lay = layoutLine(line.units, measureWith(c, stack), baseFont, W);
 var fs = lay.fontSize, x = lay.x0;
@@ -145,7 +145,9 @@ var w = lay.widths[i], p = progressAt(u, t);
 c.save();
 c.translate(x, subY); c.scale(SCALE_X, 1);
 c.font = "900 " + fs + "px " + stack;
-c.lineWidth = Math.max(1, fs/10); c.strokeStyle = "rgba(0,0,0,0.85)";
+c.lineWidth = strongOutline? Math.max(2, fs/6): Math.max(1, fs/10);
+c.strokeStyle = strongOutline? "rgba(0,0,0,0.95)": "rgba(0,0,0,0.85)";
+if(strongOutline){ c.shadowColor = "rgba(0,0,0,0.9)"; c.shadowBlur = fs/8;}
 c.strokeText(u.text, 0, 0);
 c.fillStyle = WHITE; c.fillText(u.text, 0, 0);
 c.restore();
@@ -156,6 +158,11 @@ c.rect(x, subY - fs*0.75, w * p, fs*1.5);
 c.clip();
 c.translate(x, subY); c.scale(SCALE_X, 1);
 c.font = "900 " + fs + "px " + stack;
+if(strongOutline){
+c.lineWidth = Math.max(2, fs/6); c.strokeStyle = "rgba(0,0,0,0.95)";
+c.shadowColor = "rgba(0,0,0,0.9)"; c.shadowBlur = fs/8;
+c.strokeText(u.text, 0, 0);
+}
 c.fillStyle = YELLOW; c.fillText(u.text, 0, 0);
 c.restore();
 }
@@ -182,11 +189,18 @@ var info = {activeLine:-1, titleShown:false};
 if(o.mode === "video" && o.videoEl){
 c.drawImage(o.videoEl, 0, 0, W, H);
 var bar = barGeometry(H, o.barPct, o.barOffsetPct);
+var noBar = o.barMode === "none";
+var subY;
+if(noBar){
+subY = H - Math.floor(H * o.barOffsetPct / 100) - BASE_FONT * (H / PLAYRES_Y) * 0.75;
+}else{
 c.fillStyle = "#000000";
 c.fillRect(0, bar.y, W, bar.h);
-var subY = bar.y + bar.h/2;
+subY = bar.y + bar.h/2;
+}
+info.subY = subY;
 info.activeLine = activeLineAt(o.lines, t);
-if(info.activeLine >= 0) drawKaraoke(c, o.lines[info.activeLine], t, W, H, subY, o.fontStack);
+if(info.activeLine >= 0) drawKaraoke(c, o.lines[info.activeLine], t, W, H, subY, o.fontStack, noBar);
 }else{
 c.fillStyle = "#000000";
 c.fillRect(0, 0, W, H);
@@ -205,7 +219,9 @@ return info;
 }
 
 /* ---------- ffmpeg 指令 ---------- */
-function buildFfmpegCmd1(W, H, pct, offsetPct){
+function buildFfmpegCmd1(W, H, pct, offsetPct, barMode){
+if(barMode === "none")
+return 'ffmpeg -i vid.mp4 -vf "ass=ktv.ass" -c:v libx264 -pix_fmt yuv420p -c:a copy out.mp4';
 var bar = barGeometry(H, pct, offsetPct);
 return 'ffmpeg -i vid.mp4 -vf "drawbox=x=0:y=' + bar.y + ':w=' + W + ':h=' + bar.h +
 ':color=black:t=fill,ass=ktv.ass" -c:v libx264 -pix_fmt yuv420p -c:a copy out.mp4';
@@ -263,6 +279,7 @@ mode:mode,
 videoEl: mode === "video"? window.KTV.getMedia(): null,
 lines:lines,
 barPct:+$("barH").value, barOffsetPct:+$("barOff").value,
+barMode:$("compBarMode").value,
 subPos:$("compSubPos").value,
 title:title,
 titleAlways:$("compTitleAlways").checked,
@@ -506,7 +523,10 @@ if(has && mode === "video"){
 var v = window.KTV.getMedia();
 if(v.videoWidth){ W = v.videoWidth; H = v.videoHeight;}
 }
-$("ffmpegCmd1").textContent = buildFfmpegCmd1(W, H, +$("barH").value, +$("barOff").value);
+var noBar = $("compBarMode").value === "none";
+$("compBarHRow").style.display = noBar? "none": "";
+$("barOffLabel").textContent = noBar? "字幕距底": "黑條距底";
+$("ffmpegCmd1").textContent = buildFfmpegCmd1(W, H, +$("barH").value, +$("barOff").value, $("compBarMode").value);
 $("ffmpegCmd1Note").textContent = "目前以 " + W + "×" + H + " 計算：黑條 y=" + barGeometry(H, +$("barH").value, +$("barOff").value).y +
 "、高=" + barGeometry(H, +$("barH").value, +$("barOff").value).h + "（y = 高度 − 黑條高 − 距底）。vid.mp4、ktv.ass、out.mp4 換成你的檔名。";
 }
@@ -549,6 +569,7 @@ showCompMsg("ASS 已載入。" + restored + "可先按「預覽一幀」確認�
 });
 ["barH","barOff"].forEach(function(id){ $(id).addEventListener("input", syncUI);});
 $("compBg").addEventListener("change", syncUI);
+$("compBarMode").addEventListener("change", syncUI);
 $("compFont").addEventListener("change", function(){ widthCache = {};});
 $("compPreviewBtn").addEventListener("click", previewFrame);
 $("compRecBtn").addEventListener("click", startRecording);

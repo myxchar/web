@@ -3,10 +3,10 @@
 <head>
 <script>
     document.documentElement.style.visibility = 'hidden';
-    const APP_VER = "1.00n";
+    const APP_VER = "1.00o";
 </script>
 
-<script src="../loader_engine.js?ver=1.00n"></script>
+<script src="../loader_engine.js?ver=1.00o"></script>
 
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -144,8 +144,9 @@
 <div id="compVideoOpts">
 <div class="row"><label>合成背景 <select id="compBg" aria-label="合成背景"><option value="video">影片畫面（黑條字幕）</option><option value="black">黑背景（只用聲音，歌名＋字幕）</option></select></label></div>
 <div id="compBarOpts">
-<div class="row"><label>黑條高度 <input type="range" id="barH" min="10" max="40" step="1" value="23" aria-label="黑條高度百分比"> <b id="barHVal">23%</b></label></div>
-<div class="row"><label>黑條距底 <input type="range" id="barOff" min="0" max="20" step="1" value="0" aria-label="黑條距底百分比"> <b id="barOffVal">0%</b></label><span class="hint">預設遮底部約 23%，位置可微調避開原字幕</span></div>
+<div class="row"><label>字幕底 <select id="compBarMode" aria-label="字幕底"><option value="bar">黑條底（遮原字幕）</option><option value="none">無黑底（直接上字幕，字加粗描邊）</option></select></label></div>
+<div class="row" id="compBarHRow"><label>黑條高度 <input type="range" id="barH" min="10" max="40" step="1" value="23" aria-label="黑條高度百分比"> <b id="barHVal">23%</b></label></div>
+<div class="row"><label><span id="barOffLabel">黑條距底</span> <input type="range" id="barOff" min="0" max="20" step="1" value="0" aria-label="黑條距底百分比"> <b id="barOffVal">0%</b></label><span class="hint">預設遮底部約 23%，位置可微調避開原字幕</span></div>
 </div>
 </div>
 <div id="compMusicOpts">
