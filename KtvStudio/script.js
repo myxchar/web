@@ -206,7 +206,8 @@ var none = lines.length - fullLines - partial;
 $("exportStat").innerHTML = "已記 <b>" + rec + " / " + total + "</b> 字・完整 <b>" + fullLines +
 " / " + lines.length + "</b> 句" +
 (partial? "・<b>" + partial + "</b> 句只記一半": "") +
-(none? "・<b>" + none + "</b> 句未記（匯出 ASS 時不會出現）": "");
+(none? "・<b>" + none + "</b> 句未記（匯出 ASS 時不會出現）": "") +
+(total > 0 && rec === total? "・<b>全部記完了 ✓</b> 可以匯出或直接合成影片": "");
 $("assBtn").disabled = rec === 0;
 $("copyAssBtn").disabled = rec === 0;
 $("assPreview").textContent = buildASS();
@@ -389,6 +390,7 @@ if(objectUrl) URL.revokeObjectURL(objectUrl);
 objectUrl = URL.createObjectURL(file);
 mediaName = file.name;
 hasMedia = true;
+document.dispatchEvent(new Event("ktv-media-changed"));
 media.src = objectUrl;
 media.load();
 var isVideo = /^video\//.test(file.type) || /\.(mp4|webm|mov|m4v|mkv)$/i.test(file.name);
@@ -598,6 +600,10 @@ if(btn) jumpToLine(parseInt(btn.getAttribute("data-jump"), 10));
 });
 
 /* ---------- 匯出 / 匯入 ---------- */
+$("gotoCompBtn").addEventListener("click", function(){
+var el = document.querySelector(".comp-panel");
+if(el && el.scrollIntoView) el.scrollIntoView({behavior:"smooth", block:"start"});
+});
 $("assBtn").addEventListener("click", function(){
 download(baseName() + ".ass", buildASS(), "text/plain;charset=utf-8");
 showMsg("已下載 ASS。未記的句子不會出現在字幕裡。");

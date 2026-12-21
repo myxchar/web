@@ -515,7 +515,7 @@ $("compFont").addEventListener("change", function(){ widthCache = {};});
 $("compPreviewBtn").addEventListener("click", previewFrame);
 $("compRecBtn").addEventListener("click", startRecording);
 $("compStopBtn").addEventListener("click", stopRecording);
-$("compClearBtn").addEventListener("click", function(){
+document.addEventListener("ktv-media-changed", function(){
 if(recording) return;
 if(dlUrl){ URL.revokeObjectURL(dlUrl); dlUrl = null;}
 recChunks = [];
@@ -523,7 +523,6 @@ $("compDlRow").style.display = "none";
 $("compDlInfo").textContent = "";
 $("compProg").textContent = "";
 if(ctx){ ctx.fillStyle = "#000000"; ctx.fillRect(0, 0, canvas.width, canvas.height);}
-showCompMsg("已清除合成預覽與下載結果。");
 });
 $("copyCmd1").addEventListener("click", function(){ copyText($("ffmpegCmd1").textContent, "影片＋字幕的 ffmpeg 指令已複製。");});
 $("copyCmd2").addEventListener("click", function(){ copyText(FFMPEG_CMD2, "音樂＋黑底字幕的 ffmpeg 指令已複製。");});
