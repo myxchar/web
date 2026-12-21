@@ -3,10 +3,10 @@
 <head>
 <script>
     document.documentElement.style.visibility = 'hidden';
-    const APP_VER = "1.00q";
+    const APP_VER = "1.00r";
 </script>
 
-<script src="../loader_engine.js?ver=1.00q"></script>
+<script src="../loader_engine.js?ver=1.00r"></script>
 
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -130,7 +130,7 @@
 
 <section class="panel comp-panel">
 <h2 class="zone-title"><span class="zone-badge">2/2</span> <span class="step-num" data-step="4">4</span> 合成影片（瀏覽器即時錄製）</h2>
-<p class="hint">把逐字節奏合成成影片：影片檔會在底部加黑條遮原字幕、字幕疊在黑條上；音樂檔輸出黑底字幕影片（開頭顯示歌名）。先「預覽一幀」確認黑條位置，再開始錄製。</p>
+<p class="hint" id="compIntroHint">把逐字節奏合成成影片：影片檔會在底部加黑條遮原字幕、字幕疊在黑條上；音樂檔輸出黑底字幕影片（開頭顯示歌名）。先「預覽一幀」確認黑條位置，再開始錄製。</p>
 <p class="warn">⚠ 合成是即時錄製：影片多長就錄多久，錄製期間請不要切換分頁或讓螢幕睡著，否則畫面會凍結。</p>
 <div class="row">
 <span>字幕來源：</span>
@@ -146,7 +146,7 @@
 <div id="compBarOpts">
 <div class="row"><label>字幕底 <select id="compBarMode" aria-label="字幕底"><option value="bar">黑條底（遮原字幕）</option><option value="none">無黑底（直接上字幕，字加粗描邊）</option></select></label></div>
 <div class="row" id="compBarHRow"><label>黑條高度 <input type="range" id="barH" min="10" max="40" step="1" value="23" aria-label="黑條高度百分比"> <b id="barHVal">23%</b></label></div>
-<div class="row"><label><span id="barOffLabel">黑條距底</span> <input type="range" id="barOff" min="0" max="20" step="1" value="0" aria-label="黑條距底百分比"> <b id="barOffVal">0%</b></label><span class="hint">預設遮底部約 23%，位置可微調避開原字幕</span></div>
+<div class="row"><label><span id="barOffLabel">黑條距底</span> <input type="range" id="barOff" min="0" max="20" step="1" value="0" aria-label="黑條距底百分比"> <b id="barOffVal">0%</b></label><span class="hint" id="barOffHint">預設遮底部約 23%，位置可微調避開原字幕</span></div>
 </div>
 </div>
 <div id="compMusicOpts">

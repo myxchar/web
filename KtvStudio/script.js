@@ -744,7 +744,7 @@ pendingClearFrom = null;
 lastRenderedLine = -1;
 resetCursorToFirstUnrecorded();
 render();
-showMsg("已匯入節奏 JSON：" + lines.length + " 句、已記 " + recordedUnits() + " / " +
+showMsg("已匯入節奏檔：" + lines.length + " 句、已記 " + recordedUnits() + " / " +
 totalUnits() + " 字" + (finished? "（全部記完）": "，接著從目前的字繼續記") + "。");
 }).catch(function(){
 showMsg("匯入失敗：這不是有效的節奏檔。");

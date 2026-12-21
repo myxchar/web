@@ -526,6 +526,12 @@ if(v.videoWidth){ W = v.videoWidth; H = v.videoHeight;}
 var noBar = $("compBarMode").value === "none";
 $("compBarHRow").style.display = noBar? "none": "";
 $("barOffLabel").textContent = noBar? "字幕距底": "黑條距底";
+$("barOff").setAttribute("aria-label", noBar? "字幕距底百分比": "黑條距底百分比");
+$("barOffHint").textContent = noBar? "字幕離畫面底部的距離，可微調避開原字幕": "預設遮底部約 23%，位置可微調避開原字幕";
+document.querySelector('#compBg option[value="video"]').textContent = noBar? "影片畫面（無黑底字幕）": "影片畫面（黑條字幕）";
+$("compIntroHint").textContent = black? "把逐字節奏合成成影片：黑背景＋字幕（開頭顯示歌名，影片檔只用聲音）。先「預覽一幀」確認字幕位置，再開始錄製。":
+(noBar? "把逐字節奏合成成影片：影片檔字幕直接疊在畫面上（加粗描邊，不加黑底）；音樂檔輸出黑底字幕影片（開頭顯示歌名）。先「預覽一幀」確認字幕位置，再開始錄製。":
+"把逐字節奏合成成影片：影片檔會在底部加黑條遮原字幕、字幕疊在黑條上；音樂檔輸出黑底字幕影片（開頭顯示歌名）。先「預覽一幀」確認黑條位置，再開始錄製。");
 $("ffmpegCmd1").textContent = buildFfmpegCmd1(W, H, +$("barH").value, +$("barOff").value, $("compBarMode").value);
 $("cmd1Title").textContent = noBar? "影片＋字幕（無黑底直接上字幕）": "影片＋字幕（黑條遮原字幕）";
 $("cmd1Hint").textContent = noBar? "ass 濾鏡把逐字字幕直接疊在影片上（ASS 樣式帶半透明底框與描邊）；-c:a copy 表示聲音直接複製不重編。": "drawbox 在底部畫黑條遮原字幕，ass 濾鏡再把逐字字幕疊上去；-c:a copy 表示聲音直接複製不重編。";
