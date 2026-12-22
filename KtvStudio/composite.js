@@ -10,6 +10,7 @@ var canvas = $("compCanvas"), ctx = canvas.getContext("2d");
 var compLines = null;      // 上傳 ASS 解析結果；null = 用打點紀錄
 var recording = false, recorder = null, recChunks = [], recMime = "", recExt = "webm";
 var recFailed = false, starting = false, recCancelReason = "";
+var recFailKind = "", forceWebmOnce = false;
 var audioCtx = null, audioSrc = null, audioDest = null;
 var rafId = null, lastProgAt = 0, dlUrl = null;
 var widthCache = {};
@@ -372,7 +373,14 @@ setTimeout(onSeeked, 2500);
 /* ---------- 錄製 ---------- */
 var MP4_CANDS = ["video/mp4;codecs=avc1.42E01E,mp4a.40.2","video/mp4"];
 var WEBM_CANDS = ["video/webm;codecs=vp9,opus","video/webm;codecs=vp8,opus","video/webm"];
+function mp4KnownBroken(){
+try{ return localStorage.getItem("ktv_mp4_broken") === "1";}catch(e){ return false;}
+}
+function markMp4Broken(){
+try{ localStorage.setItem("ktv_mp4_broken", "1");}catch(e){}
+}
 function pickMime(want){
+if(want !== "webm" && mp4KnownBroken()) want = "webm";
 var order = want === "webm"? WEBM_CANDS.concat(MP4_CANDS): MP4_CANDS.concat(WEBM_CANDS);
 for(var i=0;i<order.length;i++){
 if(window.MediaRecorder && MediaRecorder.isTypeSupported(order[i])) return order[i];
@@ -380,6 +388,7 @@ if(window.MediaRecorder && MediaRecorder.isTypeSupported(order[i])) return order
 return "";
 }
 function chosenFormat(){
+if(forceWebmOnce) return "webm";
 var el = $("compFormat");
 return el? el.value: "mp4";
 }
@@ -454,6 +463,7 @@ var o = frameOpts(mode);
 var media = window.KTV.getMedia();
 starting = true;
 recFailed = false;
+recFailKind = "";
 recCancelReason = "";
 clearPreviewTimer();
 previewSeq++; previewRestore = null;
@@ -472,10 +482,14 @@ var stream = canvas.captureStream(30);
 var dest = ensureAudio();
 if(dest) dest.stream.getAudioTracks().forEach(function(tr){ stream.addTrack(tr);});
 var wantFmt = chosenFormat();
+forceWebmOnce = false;
 recMime = pickMime(wantFmt);
 recExt = recMime.indexOf("mp4") !== -1? "mp4": "webm";
 if(wantFmt === "mp4" && recExt !== "mp4"){
 showCompMsg("這個瀏覽器不支援 MP4 錄製，改用 WebM 輸出（要 MP4 可用下方 ffmpeg 指令轉檔）。", true);
+}
+else if(wantFmt === "webm" && recExt === "webm" && mp4KnownBroken() && $("compFormat") && $("compFormat").value === "mp4"){
+showCompMsg("這個瀏覽器的 MP4 錄製之前失敗過，已自動改用 WebM 輸出（要 MP4 可用下方 ffmpeg 指令轉檔）。", true);
 }
 try{
 recorder = new MediaRecorder(stream, recMime? {mimeType:recMime, videoBitsPerSecond:8000000}: {videoBitsPerSecond:8000000});
@@ -488,6 +502,7 @@ recorder.ondataavailable = function(e){ if(e.data && e.data.size) recChunks.push
 recorder.onstop = finishRecording;
 recorder.onerror = function(ev){
 recFailed = true;
+recFailKind = "recorder";
 var detail = ev && ev.error && ev.error.message? "（" + ev.error.message + "）": "";
 if(recording){ stopRecording(); }
 else { abortRecording("錄製失敗" + detail + "：瀏覽器錄製中斷，請再試一次，或改用下方 ffmpeg 指令。"); }
@@ -548,9 +563,17 @@ if(recorder) recorder.onstop = null;
 try{ window.KTV.getMedia().removeEventListener("error", onMediaErrorDuringRec);}catch(e){}
 resetRecUI();
 if(recFailed){
+var kind = recFailKind, reason = recCancelReason;
+recFailKind = ""; recCancelReason = "";
+if(kind === "recorder" && recExt === "mp4" && !reason){
+markMp4Broken();
+forceWebmOnce = true;
+showCompMsg("這個瀏覽器的 MP4 錄製中途失敗，已自動改用 WebM 從頭重新錄製…", true);
+setTimeout(startRecording, 300);
+return;
+}
 $("compDlRow").style.display = dlUrl? "": "none";
-showCompMsg((recCancelReason || "錄製失敗：錄製中途被中斷，沒有產生可用的影片。請再試一次，或改用下方 ffmpeg 指令。") + (dlUrl? "上一次的合成影片還可以下載。": ""), true);
-recCancelReason = "";
+showCompMsg((reason || "錄製失敗：錄製中途被中斷，沒有產生可用的影片。請再試一次，或改用下方 ffmpeg 指令。") + (dlUrl? "上一次的合成影片還可以下載。": ""), true);
 return;
 }
 var blob = new Blob(recChunks, {type: recMime || "video/webm"});
