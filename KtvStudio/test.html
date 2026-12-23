@@ -1,0 +1,1119 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<script>
+    document.documentElement.style.visibility = 'hidden';
+    const APP_VER = "1.00z";
+</script>
+
+<script>window.__PREVIEW_EMBED__ = {"style.css":":root{\n--bg:#f2f2f5; --panel:#ffffff; --panel2:#ececf1; --text:#1b1b22; --dim:#5d5d6b;\n--line:#d9d9e2; --accent:#b8860b; --accent-bg:#ffd60a; --accent-text:#1b1b22;\n--stage:#0a0a10; --stage-dim:#8b8f9c; --yellow:#ffd60a; --danger:#c0392b;\n--radius:14px;\n}\n@media (prefers-color-scheme: dark){\n:root{\n--bg:#131318; --panel:#1d1d24; --panel2:#26262f; --text:#f2f2f5; --dim:#a6a6b3;\n--line:#34343f; --accent:#ffd60a; --danger:#ff7a6b;\n}\n}\n*{box-sizing:border-box}\nhtml{-webkit-text-size-adjust:100%}\nbody{\nmargin:0; background:var(--bg); color:var(--text);\nfont-family:\"Noto Sans TC\",\"PingFang TC\",\"Microsoft JhengHei\",system-ui,sans-serif;\npadding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));\n}\nbutton,input,select,textarea{font:inherit;color:inherit}\nbutton{\nmin-height:40px; padding:8px 14px; border:1px solid var(--line); border-radius:10px;\nbackground:var(--panel2); cursor:pointer; font-weight:700;\n}\nbutton:hover{border-color:var(--accent)}\nbutton:disabled{opacity:.45;cursor:not-allowed}\nbutton.primary{background:var(--accent-bg);color:var(--accent-text);border-color:#c9a400}\nbutton.armed{background:var(--danger);color:#fff;border-color:var(--danger)}\nselect{min-height:40px;border:1px solid var(--line);border-radius:10px;background:var(--panel2);padding:6px 8px}\n.wrap{max-width:1180px;margin:0 auto;padding:16px 14px 40px}\n.steps{\ndisplay:flex;flex-wrap:wrap;gap:6px 18px;align-items:center;\nfont-size:15px;color:var(--dim);margin:2px 2px 14px;line-height:1.6;\n}\n.steps b{color:var(--text)}\n.steps span.n{\ndisplay:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;\nborder-radius:50%;background:var(--accent-bg);color:#1b1b22;font-weight:900;font-size:13px;margin-right:6px;vertical-align:-5px;\n}\n.layout{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:16px;align-items:start}\n@media (max-width:860px){\n.layout{display:flex;flex-direction:column}\n.col-side{display:contents}\n.lyrics-panel{order:-2}\n.col-main{order:-1;margin-top:16px}\n.lyric-box{height:calc(128px + 2.8*clamp(17px,3.4vw,24px) + 4.05*clamp(34px,7.2vw,62px));overflow:hidden}\n.ctx-line{height:1.4em;line-height:1.4;overflow:hidden}\n.cur-line{height:calc(4.05em + 14px);overflow:hidden;display:flex;flex-wrap:wrap;align-content:center;justify-content:center}\n.stage-meta{height:58px;overflow:hidden;align-content:center}\n.fname{height:1.5em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}\n}\n.panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:14px}\n.panel +.panel{margin-top:16px}\n.panel h2{font-size:17px;margin:0 0 10px}\n.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}\n.hint{font-size:13px;color:var(--dim);line-height:1.6}\n.msg{\nmin-height:24px;font-size:14px;font-weight:700;color:var(--accent);\nmargin:10px 2px 0;line-height:1.5;\n}\n\n/* 上傳 */\n.drop{\ndisplay:block;border:2px dashed var(--line);border-radius:var(--radius);padding:16px;text-align:center;\nbackground:var(--panel);cursor:pointer;transition:border-color 0.15s,background 0.15s;\n}\n.drop:hover,.drop.over{border-color:var(--accent)}\n.drop.locked{opacity:.55;cursor:not-allowed}\n.drop div.big{font-size:17px;font-weight:900}\n.drop div.fname{margin-top:6px;font-size:14px;color:var(--dim);word-break:break-all}\n.drop input{display:none}\n\n/* 舞台 */\n.stage{\nbackground:var(--stage);border-radius:var(--radius);overflow:hidden;margin-top:16px;\nborder:1px solid #26262f;\n}\n.stage video{width:100%;max-height:340px;display:block;background:#000}\n.audio-ph{\ndisplay:none;padding:34px 16px 10px;text-align:center;color:var(--stage-dim);\n}\n.audio-ph div.note{font-size:52px;line-height:1;color:var(--yellow)}\n.audio-ph div.aname{margin-top:10px;font-size:15px;word-break:break-all;color:#cfd2dc}\n.lyric-box{padding:18px 14px 22px;text-align:center;min-height:196px;display:flex;flex-direction:column;justify-content:center;gap:10px}\n.ctx-line{\nfont-family:\"Noto Serif TC\",\"Songti TC\",serif;font-weight:700;\nfont-size:clamp(17px,3.4vw,24px);color:var(--stage-dim);letter-spacing:.14em;min-height:1.4em;\n}\n.ctx-line span.done{color:rgba(255,214,10,.55)}\n.cur-line{\nfont-family:\"Noto Serif TC\",\"Songti TC\",serif;font-weight:900;\nfont-size:clamp(34px,7.2vw,62px);line-height:1.35;letter-spacing:.1em;color:#fff;\nword-break:break-all;\n}\n.cur-line span.u{color:#767c8c;padding-bottom:2px;display:inline-block}\n.cur-line span.u.done{color:var(--yellow)}\n.cur-line span.u.stale{color:rgba(255,214,10,.35)}\n.cur-line span.u.now{color:#fff;border-bottom:6px solid var(--yellow);background:rgba(255,214,10,0.16);border-radius:6px}\n.cur-line span.u.now.pressing{color:var(--yellow);border-bottom-width:8px}\n.stage-meta{\ndisplay:flex;flex-wrap:wrap;gap:4px 16px;justify-content:center;\ncolor:var(--stage-dim);font-size:13px;padding:0 12px 14px;\n}\n.stage-meta b{color:#e8eaf0}\n.progress{height:6px;background:#23232c}\n.progress > div{height:100%;width:0;background:var(--yellow);transition:width 0.2s}\n\n/* 播放控制 */\n.transport{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}\n.transport span.time{font-variant-numeric:tabular-nums;font-weight:700;font-size:15px;white-space:nowrap}\n.transport input[type=range]{flex:1 1 160px;min-height:40px;accent-color:#c9a400}\n\n/* 節拍大按鈕 */\n.beat{\nwidth:100%;margin-top:14px;min-height:104px;border-radius:18px;\nbackground:#17171f;color:#fff;border:3px solid var(--yellow);\nfont-size:26px;font-weight:900;letter-spacing:.06em;\ntouch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;\ndisplay:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:14px;\n}\n.beat small{font-size:14px;font-weight:500;color:#b9bdc9;letter-spacing:0}\n.beat.pressing{background:var(--yellow);color:#14141a}\n.beat.pressing small{color:#4a3f00}\n.beat:disabled{opacity:.5}\n.keybar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}\n.keycap{\ndisplay:inline-block;padding:3px 12px;border-radius:8px;font-weight:900;\nbackground:var(--panel2);border:1px solid var(--line);border-bottom-width:3px;\n}\n\n/* 歌詞輸入 */\ntextarea{\nwidth:100%;min-height:150px;resize:vertical;border:1px solid var(--line);border-radius:10px;\nbackground:var(--bg);padding:10px 12px;line-height:1.8;font-size:16px;\n}\n/* 句子清單 */\n.sent-list{max-height:420px;overflow-y:auto;border:1px solid var(--line);border-radius:10px}\n.sent{\ndisplay:flex;gap:10px;align-items:center;padding:9px 10px;border-bottom:1px solid var(--line);\n}\n.sent:last-child{border-bottom:none}\n.sent.current{background:var(--panel2)}\n.sent span.no{font-weight:900;color:var(--dim);min-width:2em;text-align:right;font-variant-numeric:tabular-nums}\n.sent span.txt{\nflex:1;min-width:0;font-family:\"Noto Serif TC\",\"Songti TC\",serif;font-weight:700;\nfont-size:18px;letter-spacing:.08em;word-break:break-all;line-height:1.5;\n}\n.sent span.txt span.done{color:var(--accent)}\n.sent span.txt span.stale{opacity:.4}\n.sent span.txt span.todo{color:var(--dim)}\n.sent span.info{font-size:12px;color:var(--dim);white-space:nowrap;font-variant-numeric:tabular-nums}\n.sent button{min-height:38px;padding:6px 10px;font-size:14px;white-space:nowrap}\n@media (max-width:520px){\n.sent{flex-wrap:wrap}\n.sent span.info{order:3;width:100%;padding-left:calc(2em + 10px)}\n}\ndetails{margin-top:12px}\nsummary{cursor:pointer;font-weight:700;min-height:36px;display:flex;align-items:center}\npre.ass{\nwhite-space:pre-wrap;word-break:break-all;background:var(--bg);border:1px solid var(--line);\nborder-radius:10px;padding:10px;font-size:12.5px;line-height:1.6;max-height:300px;overflow:auto;\n}\n.statline{font-size:14px;color:var(--dim);line-height:1.7}\n.statline b{color:var(--text)}\n\n/* 合成與 ffmpeg */\n.comp-panel{margin-top:16px}\n.comp-panel canvas{width:100%;height:auto;background:#000;border:1px solid var(--line);border-radius:10px;margin-top:10px;display:block}\n.comp-panel input[type=text]{min-height:40px;border:1px solid var(--line);border-radius:10px;background:var(--panel2);padding:6px 10px;min-width:min(320px,70vw)}\n.comp-panel input[type=range]{accent-color:#c9a400;min-height:40px;vertical-align:middle}\n.dl-link{display:inline-flex;align-items:center;min-height:40px;padding:8px 14px;border:1px solid #c9a400;border-radius:10px;background:var(--accent-bg);color:var(--accent-text);font-weight:700;text-decoration:none}\n.panel h3{font-size:15px;margin:14px 0 6px}\npre.cmd{white-space:pre-wrap;word-break:break-all;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px;font-size:12.5px;line-height:1.6}\n.param-list{margin:6px 0 0;padding-left:20px;font-size:13.5px;line-height:1.7;color:var(--dim)}\n.param-list b{color:var(--text)}\n\n/* KtvStudio 標題與警告 */\n.app-title{font-size:26px;font-weight:900;margin:0 0 12px}\n.comp-panel h2{font-size:22px}\n.warn{font-size:16.5px;font-weight:700;color:var(--danger);line-height:1.6;margin:8px 2px 0}\n\n/* 工作區與步驟編號 */\n.zone-title{font-size:22px;font-weight:900;margin:18px 2px 10px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}\n.zone-badge{background:var(--text);color:var(--panel);border-radius:999px;padding:2px 12px;font-size:15px;font-weight:800}\n.step-num{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;background:#ffd60a;color:#5b4a00;font-weight:900;font-size:14px;vertical-align:-4px;border:1.5px solid #8a6d00}\n.comp-panel h2.zone-title{margin-top:0}\n\n/* 步驟完成打勾 */\n.step-num.done,.steps span.n.done{background:#34c759;color:#fff;border-color:#1e7e34}\n","script.js":"(function(){\n\"use strict\";\n\nvar ANTHEM = [\n\"三民主義，吾黨所宗，\",\n\"以建民國，以進大同。\",\n\"咨爾多士，為民前鋒，\",\n\"夙夜匪懈，主義是從。\",\n\"矢勤矢勇，必信必忠，\",\n\"一心一德，貫徹始終。\"\n].join(\"\\n\");\n\nvar $ = function(id){ return document.getElementById(id);};\nvar media = $(\"media\"), fileInput = $(\"fileInput\"), dropZone = $(\"dropZone\");\nvar lyricsInput = $(\"lyricsInput\"), msgEl = $(\"msg\");\n\nvar lines = []; // [{text, units:[{text,start,end}]}]\nvar cursor = {line:0, ch:0};\nvar finished = false;\nvar pressing = false, pressStart = 0, pressSource = null;\nvar beatCode = \"ControlRight\";\nvar binding = false;\nvar pendingClearFrom = null; // 從某句重記：第一次按下時清除該句之後\nvar mediaName = \"\", objectUrl = null, hasMedia = false;\nvar step4Done = false;\nfunction updateStepBadges(rec, total){\nvar done = {\n\"1\": hasMedia,\n\"2\": lines.length > 0,\n\"3\": total > 0 && rec === total,\n\"4\": step4Done\n};\ndocument.querySelectorAll(\"[data-step]\").forEach(function(el){\nvar n = el.getAttribute(\"data-step\");\nvar isDone = !!done[n];\nel.classList.toggle(\"done\", isDone);\nel.textContent = isDone? \"✓\": n;\n});\n}\ndocument.addEventListener(\"ktv-step4-done\", function(){\nstep4Done = true;\nupdateStepBadges(recordedUnits(), totalUnits());\n});\nvar compRecording = false; // 合成錄製中：播放與打點控制停用，避免打擾錄製\ndocument.addEventListener(\"ktv-recording-changed\", function(e){\ncompRecording = !!(e && e.detail && e.detail.recording);\nif(compRecording && pressing) endPress(pressSource);\nif(compRecording){\n// 錄製開始時取消「設定節拍鍵」與兩段確認的待確認狀態，避免錄製中被按鍵吃掉、或錄製後誤觸\nif(binding){ binding = false; var bb = $(\"bindBtn\"); bb.classList.remove(\"armed\"); bb.textContent = \"設定節拍鍵\"; }\ndocument.querySelectorAll('[data-armed=\"1\"]').forEach(function(b){\nb.dataset.armed = \"\"; if(b.dataset.label) b.textContent = b.dataset.label; b.classList.remove(\"armed\");\n});\n}\nrender();\n});\nvar lastRenderedLine = -1;\nvar msgTimer = null;\n\n/* ---------- 小工具 ---------- */\nfunction esc(s){\nreturn String(s).replace(/&/g,\"&amp;\").replace(/</g,\"&lt;\").replace(/>/g,\"&gt;\")\n.replace(/\"/g,\"&quot;\");\n}\nfunction pad2(n){ return (n<10?\"0\":\"\")+n;}\nfunction fmtClock(t){\nif(!isFinite(t) || t<0) t = 0;\nvar m = Math.floor(t/60), s = t - m*60;\nreturn m + \":\" + pad2(Math.floor(s)) + \".\" + pad2(Math.floor((s%1)*100));\n}\nfunction fmtShort(t){\nif(!isFinite(t) || t<0) t = 0;\nreturn Math.floor(t/60) + \":\" + pad2(Math.floor(t%60));\n}\nfunction fmtASS(t){\nvar cs = Math.max(0, Math.round(t*100));\nvar h = Math.floor(cs/360000); cs -= h*360000;\nvar m = Math.floor(cs/6000); cs -= m*6000;\nvar s = Math.floor(cs/100); cs -= s*100;\nreturn h + \":\" + pad2(m) + \":\" + pad2(s) + \".\" + pad2(cs);\n}\nfunction showMsg(text, sticky){\nmsgEl.textContent = text;\nif(msgTimer) clearTimeout(msgTimer);\nif(!sticky) msgTimer = setTimeout(function(){ msgEl.textContent = \"\";}, 6000);\n}\nfunction keyLabel(code){\nvar map = {\nControlRight:\"右邊 Ctrl\", ControlLeft:\"左邊 Ctrl\",\nShiftRight:\"右邊 Shift\", ShiftLeft:\"左邊 Shift\",\nAltRight:\"右邊 Alt\", AltLeft:\"左邊 Alt\",\nMetaRight:\"右邊 Command/Win\", MetaLeft:\"左邊 Command/Win\",\nSpace:\"空白鍵\", Enter:\"Enter\", NumpadEnter:\"數字鍵盤 Enter\",\nBackspace:\"Backspace\", Tab:\"Tab\", CapsLock:\"Caps Lock\",\nArrowUp:\"↑\", ArrowDown:\"↓\", ArrowLeft:\"←\", ArrowRight:\"→\",\nSemicolon:\";\", Quote:\"'\", Comma:\",\", Period:\".\", Slash:\"/\",\nBackslash:\"\\\\\", BracketLeft:\"[\", BracketRight:\"]\", Minus:\"-\", Equal:\"=\", Backquote:\"`\"\n};\nif(map[code]) return map[code];\nif(/^Key[A-Z]$/.test(code)) return code.slice(3);\nif(/^Digit[0-9]$/.test(code)) return code.slice(5);\nif(/^Numpad[0-9]$/.test(code)) return \"數字鍵盤 \" + code.slice(6);\nreturn code;\n}\n\n/* ---------- 歌詞解析 ---------- */\nvar PUNCT = /[\\s，。、；：？！·…—「」『』（）()\\[\\]《》〈〉\"'“”‘’.,;:!?~～\\-]/;\nfunction tokenize(text){\nvar units = [], prefix = \"\";\nvar chars = Array.from(text.trim());\nchars.forEach(function(ch){\nif(PUNCT.test(ch)){\nif(units.length) units[units.length-1].text += ch;\nelse prefix += ch;\n}else{\nunits.push({text: prefix + ch, start:null, end:null});\nprefix = \"\";\n}\n});\nif(prefix && units.length) units[units.length-1].text += prefix;\nreturn units;\n}\nfunction parseLyrics(text){\nreturn text.split(/\\r?\\n/).map(function(s){ return s.trim();})\n.filter(function(s){ return s.length > 0;})\n.map(function(s){ return {text:s, units:tokenize(s)};})\n.filter(function(l){ return l.units.length > 0;});\n}\nfunction totalUnits(){\nreturn lines.reduce(function(a,l){ return a + l.units.length;}, 0);\n}\nfunction recordedUnits(){\nvar n = 0;\nlines.forEach(function(l){ l.units.forEach(function(u){ if(u.start!= null) n++;});});\nreturn n;\n}\nfunction lineRecorded(l){\nreturn l.units.filter(function(u){ return u.start!= null;}).length;\n}\nfunction curUnit(){\nif(finished ||!lines.length) return null;\nvar l = lines[cursor.line];\nreturn l? (l.units[cursor.ch] || null): null;\n}\nfunction resetCursorToFirstUnrecorded(){\nfor(var i=0;i<lines.length;i++){\nfor(var j=0;j<lines[i].units.length;j++){\nif(lines[i].units[j].start == null){\ncursor = {line:i, ch:j}; finished = false; return;\n}\n}\n}\nif(lines.length){\ncursor = {line:lines.length-1, ch:lines[lines.length-1].units.length-1};\nfinished = true;\n}else{ cursor = {line:0,ch:0}; finished = false;}\n}\n\n/* ---------- 畫面 ---------- */\nfunction unitClass(lineIdx, chIdx, u){\nvar stale = pendingClearFrom!= null && lineIdx >= pendingClearFrom && u.start!= null;\nif(!finished && lineIdx === cursor.line && chIdx === cursor.ch)\nreturn \"u now\" + (pressing? \" pressing\": \"\");\nif(u.start!= null) return \"u \" + (stale? \"stale\": \"done\");\nreturn \"u\";\n}\nfunction lineHTML(lineIdx, mini){\nvar l = lines[lineIdx];\nif(!l) return \"\";\nreturn l.units.map(function(u, j){\nvar cls;\nif(mini){\nvar stale = pendingClearFrom!= null && lineIdx >= pendingClearFrom && u.start!= null;\ncls = u.start!= null? (stale? \"stale\": \"done\"): \"todo\";\n}else{\ncls = unitClass(lineIdx, j, u);\n}\nreturn '<span class=\"' + cls + '\">' + esc(u.text) + \"</span>\";\n}).join(\"\");\n}\n/* 手機長句自動縮字：舞台高度固定（大按鈕不移位），句子太長時縮小字體塞進固定行數，避免尾巴被裁掉 */\nfunction fitFontSize(textLen, width, base, min, maxLines, factor){\nfactor = factor || 1.12;\nif(!textLen || !width) return base;\nvar size = Math.min(base, Math.floor(width*maxLines/(textLen*factor)) + 2);\nif(size < min) size = min;\nwhile(size > min){\nvar perLine = Math.max(1, Math.floor(width/(size*factor)));\nif(Math.ceil(textLen/perLine) <= maxLines) break;\nsize--;\n}\nreturn size;\n}\nfunction stageTextLen(lineIdx){\nvar l = lines[lineIdx];\nif(!l) return 0;\nreturn l.units.reduce(function(n, u){ return n + u.text.length; }, 0);\n}\nfunction fitStageText(){\nvar curEl = $(\"curLine\"), prevEl = $(\"prevLine\"), nextEl = $(\"nextLine\");\nvar mobile = window.matchMedia && window.matchMedia(\"(max-width:860px)\").matches;\nif(!mobile){\ncurEl.style.fontSize = \"\"; prevEl.style.fontSize = \"\"; nextEl.style.fontSize = \"\";\nreturn;\n}\nvar width = curEl.clientWidth || Math.max(200, window.innerWidth - 56);\nvar curBase = Math.min(62, Math.max(34, window.innerWidth*0.072));\nvar curLen = stageTextLen(cursor.line) || (curEl.textContent || \"\").length;\nvar size = fitFontSize(curLen, width, curBase, 12, 3, 1.12);\ncurEl.style.fontSize = size + \"px\";\nwhile(curEl.scrollHeight > curEl.clientHeight + 1 && size > 12){\nsize--; curEl.style.fontSize = size + \"px\";\n}\nvar ctxBase = Math.min(24, Math.max(17, window.innerWidth*0.034));\n[[prevEl, cursor.line-1], [nextEl, cursor.line+1]].forEach(function(pair){\nvar el = pair[0], len = stageTextLen(pair[1]);\nif(!len){ el.style.fontSize = \"\"; return; }\nvar s = fitFontSize(len, width, ctxBase, 12, 1, 1.16);\nel.style.fontSize = s + \"px\";\nwhile(el.scrollHeight > el.clientHeight + 1 && s > 12){\ns--; el.style.fontSize = s + \"px\";\n}\n});\n}\nfunction render(){\n// 舞台\nvar cur = lines[cursor.line];\n$(\"prevLine\").innerHTML = cursor.line > 0? lineHTML(cursor.line-1, true): \"\";\n$(\"nextLine\").innerHTML = cursor.line < lines.length-1? lineHTML(cursor.line+1, true): \"\";\n$(\"curLine\").innerHTML = cur? lineHTML(cursor.line, false): \"（尚無歌詞）\";\n\nvar total = totalUnits(), rec = recordedUnits();\nif(finished){\n$(\"posInfo\").innerHTML = \"<b>全部記完了</b>\";\n}else if(cur){\n$(\"posInfo\").innerHTML = \"第 <b>\" + (cursor.line+1) + \" / \" + lines.length + \"</b> 句・第 <b>\" +\n(cursor.ch+1) + \" / \" + cur.units.length + \"</b> 字\";\n}else{\n$(\"posInfo\").textContent = \"\";\n}\n$(\"countInfo\").innerHTML = \"已記 <b>\" + rec + \" / \" + total + \"</b> 字\";\n$(\"progressBar\").style.width = (total? (rec/total*100): 0) + \"%\";\n\n// 節拍鍵顯示\n$(\"keyCap\").textContent = keyLabel(beatCode);\nif(!pressing){\n$(\"beatMain\").textContent = finished? \"全部記完了\": \"按住唱這一字\";\n$(\"beatSub\").textContent = \"節拍鍵：\" + keyLabel(beatCode) + \"，或按住這個大按鈕；放開自動跳下一字\";\n}\n$(\"beatBtn\").classList.toggle(\"pressing\", pressing);\n$(\"undoBtn\").disabled = compRecording || pressing || (rec === 0 &&!finished);\n\n// 句子清單\nvar list = $(\"sentList\");\nvar keepScroll = list.scrollTop;\nlist.innerHTML = lines.map(function(l, i){\nvar r = lineRecorded(l);\nvar first = null;\nl.units.forEach(function(u){ if(first == null && u.start!= null) first = u.start;});\nvar info = r === 0? \"未記\":\n(r === l.units.length? \"已記完\": \"已記 \" + r + \"/\" + l.units.length + \" 字\") +\n(first!= null? \"・\" + fmtClock(first) + \" 起\": \"\");\nreturn '<div class=\"sent' + (i === cursor.line &&!finished? \" current\": \"\") + '\" data-line=\"' + i + '\">' +\n'<span class=\"no\">' + (i+1) + \"</span>\" +\n'<span class=\"txt\">' + lineHTML(i, true) + \"</span>\" +\n'<span class=\"info\">' + esc(info) + \"</span>\" +\n'<button type=\"button\" data-jump=\"' + i + '\"' + (compRecording? \" disabled\": \"\") + '>從此句記</button></div>';\n}).join(\"\") || '<div class=\"sent\"><span class=\"info\">尚無歌詞</span></div>';\nlist.scrollTop = keepScroll;\nif(cursor.line!== lastRenderedLine){\nlastRenderedLine = cursor.line;\nvar row = list.querySelector('[data-line=\"' + cursor.line + '\"]');\nif(row && row.getBoundingClientRect && list.getBoundingClientRect){\nvar lr = list.getBoundingClientRect(), rr = row.getBoundingClientRect();\nif(rr.top < lr.top) list.scrollTop -= (lr.top - rr.top);\nelse if(rr.bottom > lr.bottom) list.scrollTop += (rr.bottom - lr.bottom);\n}\n}\n\n// 匯出狀態\nvar fullLines = lines.filter(function(l){ return lineRecorded(l) === l.units.length;}).length;\nvar partial = lines.filter(function(l){\nvar r = lineRecorded(l); return r > 0 && r < l.units.length;\n}).length;\nvar none = lines.length - fullLines - partial;\n$(\"exportStat\").innerHTML = \"已記 <b>\" + rec + \" / \" + total + \"</b> 字・完整 <b>\" + fullLines +\n\" / \" + lines.length + \"</b> 句\" +\n(partial? \"・<b>\" + partial + \"</b> 句只記一半\": \"\") +\n(none? \"・<b>\" + none + \"</b> 句未記（匯出 ASS 時不會出現）\": \"\") +\n(total > 0 && rec === total? \"・<b>全部記完了 ✓</b> 可以匯出或直接合成影片\": \"\");\nupdateStepBadges(rec, total);\nvar lyricsBlank = lyricsInput.value.trim() === \"\";\n$(\"applyBtn\").disabled = compRecording || lyricsBlank;\n$(\"clearLyricsBtn\").disabled = compRecording || lyricsBlank;\n$(\"assBtn\").disabled = rec === 0;\n$(\"copyAssBtn\").disabled = rec === 0;\n// 合成錄製中停用播放與打點控制（匯出 ASS/節奏檔不影響錄製，保持可用）\n$(\"playBtn\").disabled = compRecording;\n$(\"backBtn\").disabled = compRecording;\n$(\"fwdBtn\").disabled = compRecording;\n$(\"seek\").disabled = compRecording;\n$(\"rateSel\").disabled = compRecording;\n$(\"beatBtn\").disabled = compRecording;\n$(\"bindBtn\").disabled = compRecording;\nlyricsInput.disabled = compRecording;\n$(\"anthemBtn\").disabled = compRecording;\n$(\"clearBtn\").disabled = compRecording;\n$(\"importBtn\").disabled = compRecording;\nfileInput.disabled = compRecording;\ndropZone.classList.toggle(\"locked\", compRecording);\n$(\"assPreview\").textContent = buildASS();\nfitStageText();\n}\n\n/* ---------- 記錄 ---------- */\nfunction clearFrom(lineIdx){\nstep4Done = false;\nfor(var i=lineIdx;i<lines.length;i++)\nlines[i].units.forEach(function(u){ u.start = null; u.end = null;});\n}\nfunction advance(){\nvar l = lines[cursor.line];\nif(cursor.ch < l.units.length - 1){ cursor.ch++;}\nelse if(cursor.line < lines.length - 1){ cursor.line++; cursor.ch = 0;}\nelse finished = true;\n}\nfunction startPress(source){\nif(compRecording){ showMsg(\"合成錄製中：打點暫停，先停止合成再繼續打點。\"); return;}\nif(pressing || binding) return;\nif(!lines.length){ showMsg(\"先貼歌詞並按「套用歌詞」，或按「載入國歌歌詞」。\"); return;}\nif(finished){ showMsg(\"全部記完了。要重記某句，按句子清單的「從此句記」。\"); return;}\nif(!hasMedia){ showMsg(\"先上傳音樂或影片檔，才能照播放時間記錄。\"); return;}\nif(pendingClearFrom!= null){\nclearFrom(pendingClearFrom);\npendingClearFrom = null;\n}\nif(media.paused || media.ended){\nvar p = media.play();\nif(p && p.catch) p.catch(function(){});\n}\npressing = true;\npressSource = source;\npressStart = media.currentTime;\n$(\"beatMain\").textContent = \"唱中…\";\nrender();\n}\nfunction endPress(source){\nif(!pressing) return;\nif(source && pressSource && source!== pressSource) return;\npressing = false;\npressSource = null;\nvar end = media.currentTime;\nif(end < pressStart) end = pressStart;\nif(end - pressStart < 0.03) end = pressStart + 0.03;\nvar u = curUnit();\nif(u){ u.start = pressStart; u.end = end; step4Done = false;}\nadvance();\nif(finished) showMsg(\"全部記完了！可以下載 ASS 了。\");\nrender();\n}\nfunction undo(){\nif(compRecording){ showMsg(\"合成錄製中：打點暫停，先停止合成再繼續打點。\"); return;}\nif(pressing) return;\npendingClearFrom = null;\nif(finished){\nfinished = false;\ncursor = {line:lines.length-1, ch:lines[lines.length-1].units.length-1};\n}else if(cursor.ch > 0){\ncursor.ch--;\n}else if(cursor.line > 0){\ncursor.line--;\ncursor.ch = lines[cursor.line].units.length - 1;\n}else{\nshowMsg(\"已經在第一個字了。\");\nreturn;\n}\nvar u = curUnit();\nif(u){ u.start = null; u.end = null; step4Done = false;}\nrender();\n}\nfunction jumpToLine(i){\nif(compRecording) return;\nif(pressing) return;\nif(!lines[i]) return;\ncursor = {line:i, ch:0};\nfinished = false;\npendingClearFrom = i;\nvar target = null;\nlines[i].units.forEach(function(u){ if(target == null && u.start!= null) target = u.start;});\nif(target == null){\nfor(var k=i-1;k>=0 && target == null;k--){\nvar us = lines[k].units;\nfor(var j=us.length-1;j>=0;j--){\nif(us[j].end!= null){ target = us[j].end; break;}\n}\n}\n}\nif(hasMedia && target!= null){\nmedia.currentTime = Math.max(0, target - 2);\nvar p = media.play();\nif(p && p.catch) p.catch(function(){});\nshowMsg(\"從第 \" + (i+1) + \" 句重記：音樂已跳到該句前約 2 秒。第一次按下節拍鍵時，該句之後的舊紀錄會被覆蓋。\", true);\n}else if(hasMedia){\nshowMsg(\"從第 \" + (i+1) + \" 句開始記（這一句還沒有舊時間，音樂位置不動）。\", true);\n}else{\nshowMsg(\"已移到第 \" + (i+1) + \" 句。先上傳音樂或影片檔再開始記。\", true);\n}\nlastRenderedLine = -1;\nrender();\n}\n\n/* ---------- ASS / JSON ---------- */\nfunction assEscape(s){\nreturn s.replace(/\\\\/g,\"＼\").replace(/\\{/g,\"｛\").replace(/\\}/g,\"｝\");\n}\nfunction buildASS(){\nvar title = mediaName? mediaName.replace(/\\.[^.]+$/,\"\"): \"KTV字幕工作室\";\nvar out = [];\nout.push(\"[Script Info]\");\nout.push(\"Title: \" + title);\nout.push(\"ScriptType: v4.00+\");\nout.push(\"PlayResX: 638\");\nout.push(\"PlayResY: 360\");\nout.push(\"WrapStyle: 2\");\nout.push(\"ScaledBorderAndShadow: yes\");\nout.push(\"\");\nout.push(\"[V4+ Styles]\");\nout.push(\"Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding\");\nout.push(\"Style: KTV,Noto Serif CJK TC,54,&H0000FFFF,&H00FFFFFF,&H00000000,&H96000000,-1,0,0,0,145,100,6,0,3,2,0,2,0,0,22,1\");\nout.push(\"\");\nout.push(\"[Events]\");\nout.push(\"Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text\");\nlines.forEach(function(l){\nvar rec = l.units.filter(function(u){ return u.start!= null;});\nif(!rec.length) return;\nvar start = rec[0].start, end = rec[rec.length-1].end;\nif(end <= start) end = start + 0.1;\nvar text = \"\", cursorT = start;\nl.units.forEach(function(u){\nif(u.start == null){\ntext += \"{\\\\k0}\" + assEscape(u.text);\nreturn;\n}\nvar gap = u.start - cursorT;\nif(gap > 0.005) text += \"{\\\\k\" + Math.max(1, Math.round(gap*100)) + \"}\";\nvar dur = Math.max(1, Math.round((u.end - u.start) * 100));\ntext += \"{\\\\k\" + dur + \"}\" + assEscape(u.text);\ncursorT = u.end;\n});\nout.push(\"Dialogue: 0,\" + fmtASS(start) + \",\" + fmtASS(end) + \",KTV,,0,0,0,,\" + text);\n});\nreturn out.join(\"\\r\\n\") + \"\\r\\n\";\n}\nfunction buildJSON(){\nreturn JSON.stringify({\napp: \"KTV字幕工作室\",\nversion: 1,\nmediaFileName: mediaName || null,\nbeatKey: beatCode,\nexportedAt: new Date().toISOString(),\nlines: lines.map(function(l){\nreturn {\ntext: l.text,\nunits: l.units.map(function(u){\nreturn {\ntext: u.text,\nstart: u.start == null? null: Math.round(u.start*1000)/1000,\nend: u.end == null? null: Math.round(u.end*1000)/1000\n};\n})\n};\n})\n}, null, 2);\n}\nfunction download(filename, content, type){\nvar blob = new Blob([content], {type:type});\nvar url = URL.createObjectURL(blob);\nvar a = document.createElement(\"a\");\na.href = url; a.download = filename;\ndocument.body.appendChild(a);\na.click();\na.remove();\nsetTimeout(function(){ URL.revokeObjectURL(url);}, 4000);\n}\nfunction baseName(){\nreturn mediaName? mediaName.replace(/\\.[^.]+$/,\"\"): \"ktv-節奏\";\n}\n\n/* ---------- 檔案 ---------- */\nfunction loadFile(file){\nif(!file) return;\nif(compRecording){ showMsg(\"合成錄製中：先停止合成再換檔案。\", true); return;}\nif(objectUrl) URL.revokeObjectURL(objectUrl);\nobjectUrl = URL.createObjectURL(file);\nmediaName = file.name;\nhasMedia = true;\nstep4Done = false;\ndocument.dispatchEvent(new Event(\"ktv-media-changed\"));\nmedia.src = objectUrl;\nmedia.load();\nvar isVideo = /^video\\//.test(file.type) || /\\.(mp4|webm|mov|m4v|mkv)$/i.test(file.name);\nmedia.style.display = isVideo? \"block\": \"none\";\n$(\"audioPh\").style.display = isVideo? \"none\": \"block\";\n$(\"audioName\").textContent = file.name;\n$(\"fileName\").textContent = file.name;\nshowMsg(\"已載入「\" + file.name + \"」。按播放，跟著唱按住節拍鍵。\");\nrender();\n}\nfileInput.addEventListener(\"change\", function(){\nloadFile(fileInput.files[0]);\nfileInput.value = \"\";\n});\n[\"dragenter\",\"dragover\"].forEach(function(ev){\ndocument.addEventListener(ev, function(e){\ne.preventDefault();\nif(!compRecording) dropZone.classList.add(\"over\");\n});\n});\n[\"dragleave\",\"drop\"].forEach(function(ev){\ndocument.addEventListener(ev, function(e){\ne.preventDefault();\ndropZone.classList.remove(\"over\");\n});\n});\ndocument.addEventListener(\"drop\", function(e){\nvar f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];\nif(f) loadFile(f);\n});\n\n/* ---------- 播放控制 ---------- */\nvar seek = $(\"seek\"), scrubbing = false;\n$(\"playBtn\").addEventListener(\"click\", function(){\nif(compRecording) return;\nif(!hasMedia){ showMsg(\"先上傳音樂或影片檔。\"); return;}\nif(media.paused || media.ended){\nvar p = media.play();\nif(p && p.catch) p.catch(function(){});\n}else media.pause();\n});\n$(\"backBtn\").addEventListener(\"click\", function(){\nif(compRecording) return;\nif(hasMedia) media.currentTime = Math.max(0, media.currentTime - 2);\n});\n$(\"fwdBtn\").addEventListener(\"click\", function(){\nif(compRecording) return;\nif(hasMedia && isFinite(media.duration))\nmedia.currentTime = Math.min(media.duration, media.currentTime + 2);\n});\n$(\"rateSel\").addEventListener(\"change\", function(){\nif(compRecording) return;\nmedia.playbackRate = parseFloat(this.value) || 1;\n});\nseek.addEventListener(\"pointerdown\", function(){ scrubbing = true;});\nseek.addEventListener(\"pointerup\", function(){ scrubbing = false;});\nseek.addEventListener(\"input\", function(){\nif(compRecording) return;\nif(hasMedia) media.currentTime = parseFloat(seek.value) || 0;\n});\nmedia.addEventListener(\"loadedmetadata\", function(){\nseek.max = isFinite(media.duration)? media.duration: 0;\n$(\"tDur\").textContent = fmtShort(media.duration);\nmedia.playbackRate = parseFloat($(\"rateSel\").value) || 1;\n});\nmedia.addEventListener(\"play\", function(){\n$(\"playLabel\").textContent = \"❚❚ 暫停\";\nif(!compRecording && window.matchMedia && window.matchMedia(\"(max-width:860px)\").matches){\nvar bb = $(\"beatBtn\");\nif(bb && bb.scrollIntoView) bb.scrollIntoView({behavior:\"smooth\", block:\"end\"});\n}\n});\nmedia.addEventListener(\"pause\", function(){ $(\"playLabel\").textContent = \"▶ 播放\";});\nmedia.addEventListener(\"ended\", function(){\n$(\"playLabel\").textContent = \"▶ 播放\";\nif(pressing) endPress(pressSource);\n});\nsetInterval(function(){\nif(!hasMedia) return;\n$(\"tCur\").textContent = fmtShort(media.currentTime);\n$(\"clockInfo\").textContent = fmtClock(media.currentTime);\nif(!scrubbing) seek.value = media.currentTime;\nif(pressing){\n$(\"beatSub\").textContent = \"這一字已按住 \" +\nMath.max(0, media.currentTime - pressStart).toFixed(2) + \" 秒，放開跳下一字\";\n}\n}, 80);\n\n/* ---------- 節拍鍵 ---------- */\nvar MODIFIERS = [\"ControlLeft\",\"ControlRight\",\"ShiftLeft\",\"ShiftRight\",\n\"AltLeft\",\"AltRight\",\"MetaLeft\",\"MetaRight\"];\nfunction isEditable(e){\nvar t = e.target;\nreturn t && t.closest && t.closest(\"input,textarea,select,[contenteditable]\");\n}\nwindow.addEventListener(\"keydown\", function(e){\nif(binding){\ne.preventDefault();\nbinding = false;\n$(\"bindBtn\").classList.remove(\"armed\");\n$(\"bindBtn\").textContent = \"設定節拍鍵\";\nif(e.code === \"Escape\"){\nshowMsg(\"取消設定，節拍鍵仍是「\" + keyLabel(beatCode) + \"」。\");\n}else{\nbeatCode = e.code;\nshowMsg(\"節拍鍵已改為「\" + keyLabel(beatCode) + \"」。\");\n}\nrender();\nreturn;\n}\nif(e.repeat) return;\nif(e.code === beatCode){\nif(isEditable(e)) return;\nif(MODIFIERS.indexOf(beatCode) === -1 && (e.ctrlKey || e.metaKey || e.altKey)) return;\ne.preventDefault();\nstartPress(\"key\");\nreturn;\n}\nif(e.code === \"Backspace\" && beatCode!== \"Backspace\" &&!isEditable(e)){\ne.preventDefault();\nundo();\n}\n});\nwindow.addEventListener(\"keyup\", function(e){\nif(e.code === beatCode && pressing && pressSource === \"key\"){\ne.preventDefault();\nendPress(\"key\");\n}\n});\nwindow.addEventListener(\"blur\", function(){\nif(pressing) endPress(pressSource);\n});\n\nvar beatBtn = $(\"beatBtn\");\nbeatBtn.addEventListener(\"pointerdown\", function(e){\ne.preventDefault();\ntry{ beatBtn.setPointerCapture(e.pointerId);}catch(err){}\nstartPress(\"pointer\");\n});\n[\"pointerup\",\"pointercancel\"].forEach(function(ev){\nbeatBtn.addEventListener(ev, function(e){\ne.preventDefault();\nendPress(\"pointer\");\n});\n});\nbeatBtn.addEventListener(\"contextmenu\", function(e){ e.preventDefault();});\nbeatBtn.addEventListener(\"click\", function(e){ e.preventDefault();});\n\n$(\"bindBtn\").addEventListener(\"click\", function(){\nif(compRecording) return;\nbinding = true;\nthis.classList.add(\"armed\");\nthis.textContent = \"請按任意鍵…（Esc 取消）\";\nthis.blur();\nshowMsg(\"請按你想用的節拍鍵，例如右邊 Ctrl、空白鍵或任意字母鍵。\", true);\n});\n$(\"undoBtn\").addEventListener(\"click\", undo);\n\n/* ---------- 歌詞與清單 ---------- */\nfunction armConfirm(btn, label, action){\nbtn.dataset.label = label;\nif(btn.dataset.armed === \"1\"){\nbtn.dataset.armed = \"\";\nbtn.textContent = label;\nbtn.classList.remove(\"armed\");\naction();\n}else{\nbtn.dataset.armed = \"1\";\nbtn.textContent = \"再按一次確認（會清除已記節奏）\";\nbtn.classList.add(\"armed\");\nsetTimeout(function(){\nif(btn.dataset.armed === \"1\"){\nbtn.dataset.armed = \"\";\nbtn.textContent = label;\nbtn.classList.remove(\"armed\");\n}\n}, 3500);\n}\n}\nfunction applyLyrics(){\nif(compRecording) return;\nstep4Done = false;\nlines = parseLyrics(lyricsInput.value);\ncursor = {line:0, ch:0};\nfinished = false;\npendingClearFrom = null;\nlastRenderedLine = -1;\nrender();\nshowMsg(lines.length\n? \"已套用 \" + lines.length + \" 句、共 \" + totalUnits() + \" 字。播放音樂後按住節拍鍵開始記。\"\n: \"歌詞是空的，請先貼歌詞（一行一句）。\");\n}\n$(\"applyBtn\").addEventListener(\"click\", function(){\nif(recordedUnits() > 0) armConfirm(this, \"套用歌詞\", applyLyrics);\nelse applyLyrics();\n});\nlyricsInput.addEventListener(\"input\", function(){ render();});\n$(\"clearLyricsBtn\").addEventListener(\"click\", function(){\nif(compRecording) return;\nlyricsInput.value = \"\";\nrender();\nlyricsInput.focus();\nshowMsg(\"歌詞欄已清除。貼上新歌詞後按「套用歌詞」；已記的節奏要按「套用歌詞」才會換掉。\");\n});\n$(\"anthemBtn\").addEventListener(\"click\", function(){\nlyricsInput.value = ANTHEM;\nif(recordedUnits() > 0) armConfirm(this, \"載入國歌歌詞\", applyLyrics);\nelse applyLyrics();\n});\n$(\"clearBtn\").addEventListener(\"click\", function(){\nif(compRecording) return;\nvar btn = this;\narmConfirm(btn, \"清除全部紀錄\", function(){\nclearFrom(0);\ncursor = {line:0, ch:0};\nfinished = false;\npendingClearFrom = null;\nlastRenderedLine = -1;\nrender();\nshowMsg(\"已清除全部紀錄，從第一句第一字開始。\");\n});\n});\n$(\"sentList\").addEventListener(\"click\", function(e){\nvar btn = e.target.closest(\"[data-jump]\");\nif(btn) jumpToLine(parseInt(btn.getAttribute(\"data-jump\"), 10));\n});\n\n/* ---------- 匯出 / 匯入 ---------- */\n$(\"gotoCompBtn\").addEventListener(\"click\", function(){\nvar el = document.querySelector(\".comp-panel\");\nif(el && el.scrollIntoView) el.scrollIntoView({behavior:\"smooth\", block:\"start\"});\n});\n$(\"assBtn\").addEventListener(\"click\", function(){\ntry{ download(baseName() + \".ass\", buildASS(), \"text/plain;charset=utf-8\");}\ncatch(e){ showMsg(\"下載失敗，請改用「複製 ASS」，或從下方預覽全選複製。\"); return;}\nstep4Done = true; updateStepBadges(recordedUnits(), totalUnits());\nshowMsg(\"已下載 ASS。未記的句子不會出現在字幕裡。ASS 也能備份紀錄：在合成區選「上傳 ASS」即可回復打點；精確備份（保留節拍鍵設定）請用「匯出節奏檔」。\");\n});\n$(\"jsonBtn\").addEventListener(\"click\", function(){\ndownload(baseName() + \"-節奏.json\", buildJSON(), \"application/json;charset=utf-8\");\nshowMsg(\"已匯出節奏檔，之後可用「匯入節奏檔」接著記。\");\n});\n$(\"copyAssBtn\").addEventListener(\"click\", function(){\nvar text = buildASS();\nfunction done(){ step4Done = true; updateStepBadges(recordedUnits(), totalUnits()); showMsg(\"ASS 已複製到剪貼簿。\");}\nfunction fail(){ showMsg(\"複製失敗，請改用「下載 ASS 字幕」，或從下方預覽全選複製。\");}\nif(navigator.clipboard && navigator.clipboard.writeText){\nnavigator.clipboard.writeText(text).then(done, fail);\n}else{\nvar ta = document.createElement(\"textarea\");\nta.value = text;\ndocument.body.appendChild(ta);\nta.select();\ntry{ document.execCommand(\"copy\")? done(): fail();}\ncatch(err){ fail();}\nta.remove();\n}\n});\n$(\"importBtn\").addEventListener(\"click\", function(){ $(\"importInput\").click();});\n$(\"importInput\").addEventListener(\"change\", function(){\nvar file = this.files[0];\nthis.value = \"\";\nif(!file) return;\nif(compRecording){ showMsg(\"合成錄製中：先停止合成再匯入節奏檔。\"); return;}\nfile.text().then(function(text){\nvar data = JSON.parse(text);\nif(!data ||!Array.isArray(data.lines)) throw new Error(\"格式不對\");\nlines = data.lines.map(function(l){\nvar units;\nif(Array.isArray(l.units) && l.units.length){\nunits = l.units.map(function(u){\nreturn {\ntext: String(u.text || \"\"),\nstart: (typeof u.start === \"number\")? u.start: null,\nend: (typeof u.end === \"number\")? u.end: null\n};\n}).filter(function(u){ return u.text.length > 0;});\n}else{\nunits = tokenize(String(l.text || \"\"));\n}\nreturn {text: String(l.text || units.map(function(u){return u.text;}).join(\"\")), units:units};\n}).filter(function(l){ return l.units.length > 0;});\nif(data.beatKey) beatCode = String(data.beatKey);\nif(data.mediaFileName &&!mediaName) mediaName = String(data.mediaFileName);\nlyricsInput.value = lines.map(function(l){ return l.text;}).join(\"\\n\");\nstep4Done = false;\npendingClearFrom = null;\nlastRenderedLine = -1;\nresetCursorToFirstUnrecorded();\nrender();\nshowMsg(\"已匯入節奏檔：\" + lines.length + \" 句、已記 \" + recordedUnits() + \" / \" +\ntotalUnits() + \" 字\" + (finished? \"（全部記完）\": \"，接著從目前的字繼續記\") + \"。\");\n}).catch(function(){\nshowMsg(\"匯入失敗：這不是有效的節奏檔。\");\n});\n});\n\n\n/* ---------- 對外介面（給 composite.js 合成用） ---------- */\nwindow.KTV = {\nimportLines: function(newLines){\nlines = newLines.map(function(l){\nreturn {text: l.units.map(function(u){ return u.text;}).join(\"\"),\nunits: l.units.map(function(u){ return {text:u.text, start:u.start, end:u.end};})};\n});\nlyricsInput.value = lines.map(function(l){ return l.text;}).join(\"\\n\");\nstep4Done = false;\npendingClearFrom = null;\nlastRenderedLine = -1;\nresetCursorToFirstUnrecorded();\nrender();\nreturn {lines: lines.length, rec: recordedUnits(), total: totalUnits()};\n},\ngetLines: function(){ return lines;},\ngetMedia: function(){ return media;},\ngetMediaName: function(){ return mediaName;},\nhasMedia: function(){ return hasMedia;},\ngetIsVideo: function(){ return media.style.display === \"block\";},\nfitFontSize: fitFontSize,\nfitStageText: fitStageText,\nbaseName: baseName\n};\nwindow.addEventListener(\"resize\", fitStageText);\nif(document.fonts && document.fonts.ready) document.fonts.ready.then(fitStageText);\n\n/* ---------- 初始化：歌詞預設空白，按「載入國歌歌詞」才列出 ---------- */\nlyricsInput.value = \"\";\nlines = [];\nrender();\n})();\n","composite.js":"/* DotKtvAss 合成模組：影片/音樂 + 逐字字幕 -> Canvas + MediaRecorder 即時錄製\n   字幕來源：打點紀錄（window.KTV）或上傳的 ASS 檔（parseASS）。\n   繪製參數比照 ASS 規格：PlayRes 638x360、字級 54、ScaleX 145%、Spacing 6、\n   已唱黃 #ffd60a（&H0000FFFF）、未唱白。 */\n(function(){\n\"use strict\";\n\nvar $ = function(id){ return document.getElementById(id);};\nvar canvas = $(\"compCanvas\"), ctx = canvas.getContext(\"2d\");\nvar compLines = null;      // 上傳 ASS 解析結果；null = 用打點紀錄\nvar recording = false, recorder = null, recChunks = [], recMime = \"\", recExt = \"webm\";\nvar recFailed = false, starting = false, recCancelReason = \"\";\nvar recFailKind = \"\", forceWebmOnce = false, autoRetryUsed = false;\nvar audioCtx = null, audioSrc = null, audioDest = null;\nvar rafId = null, lastProgAt = 0, dlUrl = null;\nvar widthCache = {};\n\nvar FONTS = {\nserif: '\"Noto Serif TC\",\"Songti TC\",\"PMingLiU\",serif',\nsans: '\"Noto Sans TC\",\"PingFang TC\",\"Microsoft JhengHei\",sans-serif',\nkai: '\"DFKai-SB\",\"KaiTi\",\"BiauKai\",serif',\nming: '\"PMingLiU\",\"MingLiU\",\"Noto Serif TC\",serif',\njhenghei: '\"Microsoft JhengHei\",\"Noto Sans TC\",sans-serif'\n};\nvar SCALE_X = 1.45, BASE_FONT = 54, BASE_SPACING = 6, PLAYRES_Y = 360;\nvar YELLOW = \"#ffd60a\", WHITE = \"#ffffff\";\n\n/* ---------- ASS 解析 ---------- */\nfunction parseASSTime(s){\nvar m = /(\\d+):(\\d{1,2}):(\\d{1,2})[.:](\\d{1,3})/.exec(s || \"\");\nif(!m) return 0;\nvar frac = (m[4] + \"000\").slice(0,3);\nreturn (+m[1])*3600 + (+m[2])*60 + (+m[3]) + (+frac)/1000;\n}\nfunction parseASS(text){\nvar playResX = 638, playResY = 360, lines = [];\nString(text || \"\").split(/\\r?\\n/).forEach(function(raw){\nvar line = raw.trim();\nvar mx = /^PlayResX:\\s*(\\d+)/i.exec(line), my = /^PlayResY:\\s*(\\d+)/i.exec(line);\nif(mx) playResX = +mx[1];\nif(my) playResY = +my[1];\nif(!/^Dialogue:/i.test(line)) return;\nvar rest = line.slice(line.indexOf(\":\") + 1);\nvar parts = [], idx = 0;\nfor(var i=0;i<9;i++){\nvar c = rest.indexOf(\",\", idx);\nif(c === -1){ parts = null; break;}\nparts.push(rest.slice(idx, c)); idx = c + 1;\n}\nif(!parts) return;\nvar start = parseASSTime(parts[1]), end = parseASSTime(parts[2]);\nvar body = rest.slice(idx);\nvar units = [], cursorCs = 0, pendingK = null, sawK = false;\nvar re = /\\{([^}]*)\\}|([^{]+)/g, m;\nwhile((m = re.exec(body)) !== null){\nif(m[1] !== undefined){\nvar km = /\\\\[kK]f?(\\d+)/.exec(m[1]);\nif(km){\nif(pendingK !== null) cursorCs += pendingK; // 連續 \\k：前一個是無字間隔\npendingK = +km[1]; sawK = true;\n}\n}else{\nvar t = m[2].replace(/\\\\N/g, \" \").replace(/\\\\n/g, \" \").replace(/\\\\h/g, \" \");\nif(pendingK === null) pendingK = 0;\nvar us = start + cursorCs/100, ue = us + pendingK/100;\nif(t.length) units.push({text:t, start:us, end:ue});\ncursorCs += pendingK;\npendingK = null;\n}\n}\nif(pendingK !== null) cursorCs += pendingK;\nif(!sawK){\nvar plain = body.replace(/\\{[^}]*\\}/g, \"\").replace(/\\\\N/g, \" \").replace(/\\\\n/g, \" \").replace(/\\\\h/g, \" \").trim();\nif(plain) units = [{text:plain, start:start, end:end}];\n}\nunits = units.filter(function(u){ return u.text.length > 0;});\nif(units.length){\nvar ls = units[0].start, le = units[units.length-1].end;\nif(le <= ls) le = end > ls? end: ls + 0.1;\nlines.push({start:ls, end:le, units:units});\n}\n});\nlines.sort(function(a,b){ return a.start - b.start;});\nreturn {playResX:playResX, playResY:playResY, lines:lines};\n}\n\n/* ---------- 逐字進度與版面（純函式，可測） ---------- */\nfunction progressAt(u, t){\nif(t <= u.start) return 0;\nif(t >= u.end) return 1;\nif(u.end <= u.start) return 1;\nreturn (t - u.start) / (u.end - u.start);\n}\nfunction barGeometry(H, pct, offsetPct){\nvar h = Math.floor(H * pct / 100);\nvar off = Math.floor(H * offsetPct / 100);\nreturn {h:h, y:H - h - off};\n}\nfunction layoutLine(units, measure, baseFontSize, canvasW){\nfunction compute(fs){\nvar sp = BASE_SPACING * (fs / BASE_FONT);\nvar widths = units.map(function(u){ return measure(u.text, fs) * SCALE_X;});\nvar total = widths.reduce(function(a,b){ return a+b;}, 0) + sp * Math.max(0, units.length - 1);\nreturn {widths:widths, total:total};\n}\nvar r = compute(baseFontSize), fs = baseFontSize;\nvar maxW = canvasW * 0.96;\nif(r.total > maxW && r.total > 0){\nfs = baseFontSize * maxW / r.total;\nr = compute(fs);\n}\nreturn {fontSize:fs, widths:r.widths, totalW:r.total, x0:(canvasW - r.total)/2, spacing:BASE_SPACING * (fs / BASE_FONT)};\n}\nfunction activeLineAt(lines, t){\nfor(var i=0;i<lines.length;i++){\nif(t >= lines[i].start && t <= lines[i].end) return i;\n}\nreturn -1;\n}\nfunction firstStartOf(lines){\nreturn lines.length && lines[0].units.length? lines[0].units[0].start: 0;\n}\nfunction titleEndOf(lines){\nvar fs = firstStartOf(lines);\nreturn Math.max(3, fs);\n}\n\n/* ---------- 繪製 ---------- */\nfunction measureWith(c, stack){\nreturn function(text, fontSize){\nvar key = stack + \"|\" + fontSize.toFixed(2) + \"|\" + text;\nif(widthCache[key] === undefined){\nc.font = \"900 \" + fontSize + \"px \" + stack;\nwidthCache[key] = c.measureText(text).width;\n}\nreturn widthCache[key];\n};\n}\nfunction drawKaraoke(c, line, t, W, H, subY, stack, strongOutline){\nvar baseFont = BASE_FONT * (H / PLAYRES_Y);\nvar lay = layoutLine(line.units, measureWith(c, stack), baseFont, W);\nvar fs = lay.fontSize, x = lay.x0;\nc.textAlign = \"left\"; c.textBaseline = \"middle\";\nline.units.forEach(function(u, i){\nvar w = lay.widths[i], p = progressAt(u, t);\nc.save();\nc.translate(x, subY); c.scale(SCALE_X, 1);\nc.font = \"900 \" + fs + \"px \" + stack;\nc.lineWidth = strongOutline? Math.max(2, fs/6): Math.max(1, fs/10);\nc.strokeStyle = strongOutline? \"rgba(0,0,0,0.95)\": \"rgba(0,0,0,0.85)\";\nif(strongOutline){ c.shadowColor = \"rgba(0,0,0,0.9)\"; c.shadowBlur = fs/8;}\nc.strokeText(u.text, 0, 0);\nc.fillStyle = WHITE; c.fillText(u.text, 0, 0);\nc.restore();\nif(p > 0){\nc.save();\nc.beginPath();\nc.rect(x, subY - fs*0.75, w * p, fs*1.5);\nc.clip();\nc.translate(x, subY); c.scale(SCALE_X, 1);\nc.font = \"900 \" + fs + \"px \" + stack;\nif(strongOutline){\nc.lineWidth = Math.max(2, fs/6); c.strokeStyle = \"rgba(0,0,0,0.95)\";\nc.shadowColor = \"rgba(0,0,0,0.9)\"; c.shadowBlur = fs/8;\nc.strokeText(u.text, 0, 0);\n}\nc.fillStyle = YELLOW; c.fillText(u.text, 0, 0);\nc.restore();\n}\nx += w + lay.spacing;\n});\n}\nfunction drawTitle(c, W, H, title, stack, yFrac){\nvar fs = Math.round(H * 0.085);\nvar y = H * (yFrac || 0.40);\nc.save();\nc.font = \"900 \" + fs + \"px \" + stack;\nc.textAlign = \"center\"; c.textBaseline = \"middle\";\nc.lineWidth = Math.max(1, fs/12); c.strokeStyle = \"rgba(0,0,0,0.85)\";\nc.strokeText(title, W/2, y);\nc.fillStyle = WHITE; c.fillText(title, W/2, y);\nvar tw = c.measureText(title).width;\nc.fillStyle = YELLOW;\nc.fillRect(W/2 - tw/2, y + fs*0.75, tw, Math.max(2, H*0.006));\nc.restore();\nreturn y;\n}\nfunction drawFrame(c, W, H, t, o){\nvar info = {activeLine:-1, titleShown:false};\nif(o.mode === \"video\" && o.videoEl){\nc.drawImage(o.videoEl, 0, 0, W, H);\nvar bar = barGeometry(H, o.barPct, o.barOffsetPct);\nvar noBar = o.barMode === \"none\";\nvar subY;\nif(noBar){\nsubY = H - Math.floor(H * o.barOffsetPct / 100) - BASE_FONT * (H / PLAYRES_Y) * 0.75;\n}else{\nc.fillStyle = \"#000000\";\nc.fillRect(0, bar.y, W, bar.h);\nsubY = bar.y + bar.h/2;\n}\ninfo.subY = subY;\ninfo.activeLine = activeLineAt(o.lines, t);\nif(info.activeLine >= 0) drawKaraoke(c, o.lines[info.activeLine], t, W, H, subY, o.fontStack, noBar);\n}else{\nc.fillStyle = \"#000000\";\nc.fillRect(0, 0, W, H);\nif(o.title && (o.titleAlways || t < titleEndOf(o.lines))){\ninfo.titleY = drawTitle(c, W, H, o.title, o.fontStack, o.titleAlways? 0.16: 0.40);\ninfo.titleShown = true;\n}\ninfo.activeLine = activeLineAt(o.lines, t);\nif(info.activeLine >= 0){\nvar fs = BASE_FONT * (H / PLAYRES_Y);\nvar y = o.subPos === \"bottom\"? (H - 22*(H/PLAYRES_Y) - fs*0.6): H*0.52;\ndrawKaraoke(c, o.lines[info.activeLine], t, W, H, y, o.fontStack);\n}\n}\nreturn info;\n}\n\n/* ---------- ffmpeg 指令 ---------- */\nfunction buildFfmpegCmd1(W, H, pct, offsetPct, barMode){\nif(barMode === \"black\")\nreturn 'ffmpeg -f lavfi -i color=c=black:s=1280x720:r=30 -i vid.mp4 -vf \"ass=ktv.ass\" -map 0:v -map 1:a -c:v libx264 -pix_fmt yuv420p -c:a aac -shortest out.mp4';\nif(barMode === \"none\")\nreturn 'ffmpeg -i vid.mp4 -vf \"ass=ktv.ass\" -c:v libx264 -pix_fmt yuv420p -c:a copy out.mp4';\nvar bar = barGeometry(H, pct, offsetPct);\nreturn 'ffmpeg -i vid.mp4 -vf \"drawbox=x=0:y=' + bar.y + ':w=' + W + ':h=' + bar.h +\n':color=black:t=fill,ass=ktv.ass\" -c:v libx264 -pix_fmt yuv420p -c:a copy out.mp4';\n}\nvar FFMPEG_CMD2 = 'ffmpeg -f lavfi -i color=c=black:s=1280x720:r=30 -i song.mp3 -vf \"ass=ktv.ass\" -c:v libx264 -pix_fmt yuv420p -c:a aac -shortest out.mp4';\n\n/* ---------- UI 狀態 ---------- */\nvar msgTimer = null;\nfunction showCompMsg(text, sticky){\n$(\"compMsg\").textContent = text;\nif(msgTimer) clearTimeout(msgTimer);\nif(!sticky) msgTimer = setTimeout(function(){ $(\"compMsg\").textContent = \"\";}, 8000);\n}\nfunction currentLines(){\nif(compLines) return compLines;\nif(!window.KTV) return [];\nreturn window.KTV.getLines().map(function(l){\nvar rec = l.units.filter(function(u){ return u.start != null;});\nif(!rec.length) return null;\nreturn {start:rec[0].start, end:rec[rec.length-1].end,\nunits:l.units.filter(function(u){ return u.start != null;})};\n}).filter(Boolean);\n}\nfunction currentMode(){\nif(window.KTV && window.KTV.hasMedia() && window.KTV.getIsVideo()) return \"video\";\nreturn \"music\";\n}\nfunction useBlackBg(){\nreturn currentMode() === \"video\" && $(\"compBg\").value === \"black\";\n}\nfunction effectiveMode(){\nreturn useBlackBg()? \"music\": currentMode();\n}\nfunction fontStack(){\nreturn FONTS[$(\"compFont\").value] || FONTS.serif;\n}\nfunction setupCanvas(){\nvar mode = effectiveMode();\nif(mode === \"video\"){\nvar v = window.KTV.getMedia();\nvar W = v.videoWidth || 640, H = v.videoHeight || 360;\nif(W > 1920){ H = Math.round(H * 1920 / W); W = 1920;}\ncanvas.width = W; canvas.height = H;\n}else{\ncanvas.width = 1280; canvas.height = 720;\n}\nreturn mode;\n}\nfunction frameOpts(mode){\nvar lines = currentLines();\nvar title = $(\"compTitle\").value.trim();\nif(!title && window.KTV) title = window.KTV.baseName();\nreturn {\nmode:mode,\nvideoEl: mode === \"video\"? window.KTV.getMedia(): null,\n// 深複製字幕時間：錄製開始後上方紀錄就算被改，也不影響正在錄的畫面\nlines:lines.map(function(l){\nreturn {start:l.start, end:l.end, units:l.units.map(function(u){\nreturn {text:u.text, start:u.start, end:u.end};\n})};\n}),\nbarPct:+$(\"barH\").value, barOffsetPct:+$(\"barOff\").value,\nbarMode:$(\"compBarMode\").value,\nsubPos:$(\"compSubPos\").value,\ntitle:title,\ntitleAlways:$(\"compTitleAlways\").checked,\nfontStack:fontStack()\n};\n}\nfunction guardReady(){\nif(!window.KTV || !window.KTV.hasMedia()){\nshowCompMsg(\"先在上方上傳音樂或影片檔。\", true); return false;\n}\nvar lines = currentLines();\nif(!lines.length){\nshowCompMsg(compLines? \"上傳的 ASS 沒有可用的字幕句。\": \"還沒有字幕：先打點至少一句，或改用上傳 ASS 檔。\", true);\nreturn false;\n}\nreturn true;\n}\n\n/* ---------- 預覽一幀 ---------- */\nvar previewTimer = null, previewSeq = 0, previewRestore = null;\nfunction clearPreviewTimer(){\nif(previewTimer){ clearTimeout(previewTimer); previewTimer = null;}\n}\nfunction previewFrame(){\nif(recording || starting) return;\nclearPreviewTimer();\npreviewSeq++;\nif(!guardReady()) return;\nif(!ctx){ showCompMsg(\"此瀏覽器不支援 Canvas，無法合成；請改用下方 ffmpeg 指令。\", true); return;}\nvar mode = setupCanvas();\nvar o = frameOpts(mode);\nvar t = firstStartOf(o.lines) + 0.4;\nfunction draw(){\ndrawFrame(ctx, canvas.width, canvas.height, t, o);\nshowCompMsg(mode === \"video\"\n? \"這是 \" + t.toFixed(1) + \" 秒的預覽幀：\" + ($(\"compBarMode\").value === \"none\"? \"確認字幕位置正確、描邊看得清\": \"確認黑條有遮住原字幕、字幕位置正確\") + \"，再按「開始合成錄製」。\" + ($(\"compBarMode\").value === \"none\"? \"字幕距底可用上方滑桿調整後再預覽。\": \"黑條可用上方滑桿調整後再預覽。\")\n: \"這是 \" + t.toFixed(1) + \" 秒的預覽幀：確認歌名與字幕位置後，再按「開始合成錄製」。\", true);\n}\n// 音樂/黑背景的開頭歌名只在開頭出現，第一句字幕幀看不到歌名：先秀歌名幀，再秀字幕幀\nfunction drawMusicPreview(){\nvar tEnd = titleEndOf(o.lines);\nif(o.title && !o.titleAlways && t >= tEnd){\nvar tTitle = Math.min(1, tEnd / 2);\nvar fs0 = firstStartOf(o.lines);\nif(fs0 > 0 && tTitle >= fs0) tTitle = fs0 / 2;\ndrawFrame(ctx, canvas.width, canvas.height, tTitle, o);\nshowCompMsg(\"先顯示歌名幀：歌名只在開頭 \" + tEnd.toFixed(1) + \" 秒內顯示。接著顯示第一句字幕幀…\", true);\npreviewTimer = setTimeout(function(){\npreviewTimer = null;\nif(recording || starting) return;\n// 用當下最新選項畫字幕幀：等待期間改了歌名/位置/字型/字幕來源，預覽要跟著新選項\nvar o2 = frameOpts(mode);\nif(!o2.lines.length) return;\nvar t2 = firstStartOf(o2.lines) + 0.4;\ndrawFrame(ctx, canvas.width, canvas.height, t2, o2);\nshowCompMsg(o2.titleAlways\n? \"這是 \" + t2.toFixed(1) + \" 秒的預覽幀：確認歌名與字幕位置後，再按「開始合成錄製」。\"\n: \"這是 \" + t2.toFixed(1) + \" 秒的字幕預覽幀（歌名幀剛才已顯示，歌名只在開頭出現）。確認字幕位置後，再按「開始合成錄製」。\", true);\n}, 1400);\n}else draw();\n}\nif(mode === \"video\"){\nvar v = window.KTV.getMedia();\n// 連按兩次預覽時保留第一次的位置還原目標；錄製開始後作廢未完成的預覽還原，避免 seek/pause 打擾錄製\nif(!previewRestore) previewRestore = {time: v.currentTime, paused: v.paused};\nvar mySeq = previewSeq;\nvar done = false;\nfunction onSeeked(){\nif(done) return; done = true; v.removeEventListener(\"seeked\", onSeeked);\nif(mySeq !== previewSeq || recording || starting) return;\nvar pr = previewRestore; previewRestore = null;\ndraw();\n// 預覽只是借一幀畫面，畫完把播放位置還原，不打亂打點進度\ntry{ if(Math.abs(v.currentTime - pr.time) > 0.05) v.currentTime = pr.time;}catch(e){}\nif(pr.paused){ try{ v.pause();}catch(e){} }\n}\nv.addEventListener(\"seeked\", onSeeked);\ntry{ v.currentTime = t;}catch(e){ onSeeked();}\nsetTimeout(onSeeked, 2500);\n}else drawMusicPreview();\n}\n\n/* ---------- 錄製 ---------- */\nvar MP4_CANDS = [\"video/mp4;codecs=avc1.42E01E,mp4a.40.2\",\"video/mp4\"];\nvar WEBM_CANDS = [\"video/webm;codecs=vp9,opus\",\"video/webm;codecs=vp8,opus\",\"video/webm\"];\nfunction mp4KnownBroken(){\ntry{ return localStorage.getItem(\"ktv_mp4_broken\") === \"1\";}catch(e){ return false;}\n}\nfunction markMp4Broken(){\ntry{ localStorage.setItem(\"ktv_mp4_broken\", \"1\");}catch(e){}\n}\nfunction retryWebmOnce(msg){\nif(autoRetryUsed) return false;\nautoRetryUsed = true;\nmarkMp4Broken();\nforceWebmOnce = true;\nshowCompMsg(msg, true);\nsetTimeout(function(){ startRecording(true);}, 300);\nreturn true;\n}\nfunction pickMime(want){\n/* MP4 已知會失敗時不再把 MP4 當備援，否則 WebM 不支援的瀏覽器會一直重試 MP4 */\nvar order = mp4KnownBroken()? WEBM_CANDS:\n(want === \"webm\"? WEBM_CANDS.concat(MP4_CANDS): MP4_CANDS.concat(WEBM_CANDS));\nfor(var i=0;i<order.length;i++){\nif(window.MediaRecorder && MediaRecorder.isTypeSupported(order[i])) return order[i];\n}\nreturn \"\";\n}\nfunction chosenFormat(){\nif(forceWebmOnce) return \"webm\";\nvar el = $(\"compFormat\");\nreturn el? el.value: \"mp4\";\n}\nfunction ensureAudio(){\nvar media = window.KTV.getMedia();\nif(!audioCtx){\nvar AC = window.AudioContext || window.webkitAudioContext;\nif(!AC) return null;\naudioCtx = new AC();\naudioSrc = audioCtx.createMediaElementSource(media);\naudioDest = audioCtx.createMediaStreamDestination();\naudioSrc.connect(audioDest);\naudioSrc.connect(audioCtx.destination);\n}\nif(audioCtx.state === \"suspended\") audioCtx.resume();\nreturn audioDest;\n}\nfunction fmtT(t){\nif(!isFinite(t) || t < 0) t = 0;\nreturn Math.floor(t/60) + \":\" + String(Math.floor(t%60)).padStart(2,\"0\");\n}\nfunction setCompControlsDisabled(dis){\n[\"compBg\",\"compBarMode\",\"barH\",\"barOff\",\"compTitle\",\"compTitleAlways\",\"compSubPos\",\"compFormat\",\"compFont\",\"compAssBtn\"].forEach(function(id){\nvar el = $(id); if(el) el.disabled = dis;\n});\ndocument.querySelectorAll('input[name=\"compSrc\"]').forEach(function(r){ r.disabled = dis;});\n}\nfunction dispatchRecordingChanged(on){\nvar ev;\ntry{ ev = new CustomEvent(\"ktv-recording-changed\", {detail:{recording:!!on}});}\ncatch(e){ ev = new Event(\"ktv-recording-changed\"); ev.detail = {recording:!!on};}\ndocument.dispatchEvent(ev);\n}\nfunction resetRecUI(){\nrecording = false; starting = false;\nif(rafId) cancelAnimationFrame(rafId);\n$(\"compRecBtn\").disabled = false;\n$(\"compStopBtn\").disabled = true;\n$(\"compPreviewBtn\").disabled = false;\n$(\"compProg\").textContent = \"\";\nsetCompControlsDisabled(false);\ndispatchRecordingChanged(false);\n}\nfunction abortRecording(msg){\ntry{ window.KTV.getMedia().removeEventListener(\"error\", onMediaErrorDuringRec);}catch(e){}\nresetRecUI();\ntry{ window.KTV.getMedia().pause();}catch(e){}\nif(dlUrl){ $(\"compDlRow\").style.display = \"\"; msg += \"上一次的合成影片還可以下載。\";}\nelse $(\"compDlRow\").style.display = \"none\";\nshowCompMsg(msg, true);\n}\nfunction seekToStart(media){\nreturn new Promise(function(resolve){\nif(!media.ended && media.currentTime < 0.05){ resolve(); return;}\nvar done = false;\nfunction fin(){ if(done) return; done = true; media.removeEventListener(\"seeked\", fin); resolve();}\nmedia.addEventListener(\"seeked\", fin);\ntry{ media.currentTime = 0;}catch(e){ fin(); return;}\nsetTimeout(fin, 1500);\n});\n}\nfunction startRecording(isAutoRetry){\nif(recording || starting) return;\nif(!guardReady()) return;\nif(!ctx){ showCompMsg(\"此瀏覽器不支援 Canvas，無法合成；請改用下方 ffmpeg 指令。\", true); return;}\nif(typeof MediaRecorder === \"undefined\" || !canvas.captureStream){\nshowCompMsg(\"這個瀏覽器不支援即時錄製（MediaRecorder），請改用下方 ffmpeg 指令在電腦合成。\", true);\nreturn;\n}\nvar mode = setupCanvas();\nvar o = frameOpts(mode);\nvar media = window.KTV.getMedia();\nstarting = true;\nif(isAutoRetry !== true) autoRetryUsed = false;\nrecFailed = false;\nrecFailKind = \"\";\nrecCancelReason = \"\";\nclearPreviewTimer();\npreviewSeq++; previewRestore = null;\n$(\"compRecBtn\").disabled = true;\n$(\"compPreviewBtn\").disabled = true;\nsetCompControlsDisabled(true);\ndispatchRecordingChanged(true);\nshowCompMsg(\"準備錄製中：回到開頭並開始播放…\", true);\nseekToStart(media).then(function(){\nvar p;\ntry{ p = media.play();}catch(e){ p = Promise.reject(e);}\nreturn p;\n}).then(function(){\nif(!starting){ try{ media.pause();}catch(e){} return;}\nvar stream = canvas.captureStream(30);\nvar dest = ensureAudio();\nif(dest) dest.stream.getAudioTracks().forEach(function(tr){ stream.addTrack(tr);});\nvar wantFmt = chosenFormat();\nforceWebmOnce = false;\nrecMime = pickMime(wantFmt);\nrecExt = recMime.indexOf(\"mp4\") !== -1? \"mp4\": \"webm\";\nif(!recMime && mp4KnownBroken()){\nabortRecording(\"這個瀏覽器的 MP4 錄製之前失敗過，WebM 錄製也不支援，無法即時錄製；請改用下方 ffmpeg 指令。\");\nreturn;\n}\ntry{\nrecorder = new MediaRecorder(stream, recMime? {mimeType:recMime, videoBitsPerSecond:8000000}: {videoBitsPerSecond:8000000});\n}catch(e){\nif(recExt === \"mp4\"){\nabortRecording(\"錄製啟動失敗：\" + e.message + \"。\");\nif(retryWebmOnce(\"這個瀏覽器的 MP4 錄製啟動失敗，已自動改用 WebM 從頭重新錄製…\")) return;\nshowCompMsg(\"錄製啟動失敗：\" + e.message + \"。可改用下方 ffmpeg 指令。\", true);\nreturn;\n}\nabortRecording(\"錄製啟動失敗：\" + e.message + \"。可改用下方 ffmpeg 指令。\");\nreturn;\n}\nif(recorder.mimeType){ recMime = recorder.mimeType; recExt = recMime.indexOf(\"mp4\") !== -1? \"mp4\": \"webm\";}\nif(wantFmt === \"mp4\" && recExt !== \"mp4\"){\nshowCompMsg(mp4KnownBroken()?\n\"這個瀏覽器的 MP4 錄製之前失敗過，已自動改用 WebM 輸出（要 MP4 可用下方 ffmpeg 指令轉檔）。\":\n\"這個瀏覽器不支援 MP4 錄製，改用 WebM 輸出（要 MP4 可用下方 ffmpeg 指令轉檔）。\", true);\n}\nelse if(wantFmt === \"webm\" && recExt === \"mp4\"){\nshowCompMsg(\"這個瀏覽器不支援 WebM 錄製，改用 MP4 輸出。\", true);\n}\nrecChunks = [];\nrecorder.ondataavailable = function(e){ if(e.data && e.data.size) recChunks.push(e.data);};\nrecorder.onstop = finishRecording;\nrecorder.onerror = function(ev){\nrecFailed = true;\nrecFailKind = \"recorder\";\nvar detail = ev && ev.error && ev.error.message? \"（\" + ev.error.message + \"）\": \"\";\nif(recording){ stopRecording(); }\n/* 已按停止、等 onstop 時出錯：交給 finishRecording 處理，避免重複收尾 */\n};\nmedia.addEventListener(\"error\", onMediaErrorDuringRec);\nstarting = false;\nrecording = true;\n$(\"compStopBtn\").disabled = false;\n$(\"compDlRow\").style.display = \"none\";\nshowCompMsg(\"錄製中（\" + (recExt === \"mp4\"? \"MP4\": \"WebM\") + \"）：即時錄製，影片多長就錄多久。請不要切換分頁或讓螢幕睡著，否則畫面會凍結。\", true);\ntry{ recorder.start(250);}\ncatch(e){\nrecFailed = true;\nrecorder.onstop = null;\nabortRecording(\"錄製啟動失敗\" + (e && e.message? \"（\" + e.message + \"）\": \"\") + \"：請再試一次，或改用下方 ffmpeg 指令。\");\nif(recExt === \"mp4\") retryWebmOnce(\"這個瀏覽器的 MP4 錄製啟動失敗，已自動改用 WebM 從頭重新錄製…\");\nreturn;\n}\nfunction loop(){\nif(!recording) return;\ndrawFrame(ctx, canvas.width, canvas.height, media.currentTime, o);\nvar now = Date.now();\nif(now - lastProgAt > 250){\nlastProgAt = now;\n$(\"compProg\").textContent = \"錄製中 \" + fmtT(media.currentTime) + \" / \" + fmtT(media.duration);\n}\nif(media.ended){ stopRecording(); return;}\nrafId = requestAnimationFrame(loop);\n}\nloop();\n}).catch(function(e){\nif(!starting && !recording) return;\nvar wasStarting = starting;\nrecFailed = true;\nif(recorder && recorder.state !== \"inactive\"){ try{ recorder.stop();}catch(_){} }\nabortRecording(wasStarting\n? \"播放失敗，錄製沒有開始\" + (e && e.message? \"（\" + e.message + \"）\": \"\") + \"：可能是這個檔案的編碼不被瀏覽器支援，請換一個檔案，或改用下方 ffmpeg 指令。\"\n: \"錄製啟動失敗\" + (e && e.message? \"（\" + e.message + \"）\": \"\") + \"：請再試一次，或改用下方 ffmpeg 指令。\");\n});\n}\nfunction onMediaErrorDuringRec(){\nif(!recording) return;\nrecFailed = true;\nstopRecording();\n}\nfunction stopRecording(){\nif(!recording) return;\nrecording = false;\nif(rafId) cancelAnimationFrame(rafId);\ntry{ window.KTV.getMedia().pause();}catch(e){}\nif(recorder && recorder.state !== \"inactive\"){\nvar rec = recorder;\nrec.stop();\nsetTimeout(function(){ if(recorder === rec && rec.onstop){ rec.onstop = null; finishRecording(); } }, 2000);\n}\nelse if(recorder){ recorder.onstop = null; finishRecording(); }\n}\nfunction finishRecording(){\nif(recorder) recorder.onstop = null;\ntry{ window.KTV.getMedia().removeEventListener(\"error\", onMediaErrorDuringRec);}catch(e){}\nresetRecUI();\nif(recFailed){\nvar kind = recFailKind, reason = recCancelReason;\nrecFailKind = \"\"; recCancelReason = \"\";\nif(kind === \"recorder\" && recExt === \"mp4\" && !reason){\nif(retryWebmOnce(\"這個瀏覽器的 MP4 錄製中途失敗，已自動改用 WebM 從頭重新錄製…\")) return;\nmarkMp4Broken();\n}\n$(\"compDlRow\").style.display = dlUrl? \"\": \"none\";\nshowCompMsg((reason || \"錄製失敗：錄製中途被中斷，沒有產生可用的影片。請再試一次，或改用下方 ffmpeg 指令。\") + (dlUrl? \"上一次的合成影片還可以下載。\": \"\"), true);\nreturn;\n}\nvar blob = new Blob(recChunks, {type: recMime || \"video/webm\"});\nif(!blob.size && recExt === \"mp4\"){\nvar mNow = window.KTV.getMedia();\nif(mNow && (mNow.ended || mNow.currentTime > 2)){\nif(retryWebmOnce(\"這個瀏覽器的 MP4 錄製沒有產生影片，已自動改用 WebM 從頭重新錄製…\")) return;\nmarkMp4Broken();\n}\n}\nif(!blob.size){\n$(\"compDlRow\").style.display = dlUrl? \"\": \"none\";\nshowCompMsg(\"錄製失敗：沒有錄到任何畫面資料。請確認檔案能正常播放後再試一次，或改用下方 ffmpeg 指令。\" + (dlUrl? \"上一次的合成影片還可以下載。\": \"\"), true);\nreturn;\n}\nif(dlUrl) URL.revokeObjectURL(dlUrl);\ndlUrl = URL.createObjectURL(blob);\nvar name = (window.KTV? window.KTV.baseName(): \"ktv\") + \"-合成.\" + recExt;\nvar a = $(\"compDl\");\na.href = dlUrl; a.download = name;\na.textContent = \"下載合成影片（\" + name + \"）\";\n$(\"compDlInfo\").textContent = \"大小約 \" + (blob.size < 1048576? Math.max(1, Math.round(blob.size/1024)) + \" KB\": (blob.size/1048576).toFixed(1) + \" MB\");\n$(\"compDlRow\").style.display = \"\";\ndocument.dispatchEvent(new Event(\"ktv-step4-done\"));\nshowCompMsg(\"合成完成！按「下載合成影片」存檔。\");\n}\n\n/* ---------- UI 同步與事件 ---------- */\nfunction syncUI(){\nvar mode = currentMode();\nvar black = useBlackBg();\nvar has = window.KTV && window.KTV.hasMedia();\n$(\"compVideoOpts\").style.display = mode === \"video\"? \"\": \"none\";\n$(\"compBarOpts\").style.display = black? \"none\": \"\";\n$(\"compMusicOpts\").style.display = (mode === \"music\" || black)? \"\": \"none\";\nvar titleWording = $(\"compTitleAlways\").checked? \"歌名一直顯示\": \"開頭顯示歌名\";\n$(\"compTitle\").placeholder = $(\"compTitleAlways\").checked? \"一直顯示的歌名（預設用檔名）\": \"開頭顯示的歌名（預設用檔名）\";\n$(\"compModeInfo\").textContent = !has? \"（尚未上傳媒體）\":\n(black? \"目前模式：影片聲音＋黑底字幕（\" + titleWording + \"）\":\n(mode === \"video\"? ($(\"compBarMode\").value === \"none\"? \"目前模式：影片＋字幕（無黑底直接上字幕）\": \"目前模式：影片＋字幕（黑條遮原字幕）\"): \"目前模式：音樂＋黑底字幕（\" + titleWording + \"）\"));\n$(\"barHVal\").textContent = $(\"barH\").value + \"%\";\n$(\"barOffVal\").textContent = $(\"barOff\").value + \"%\";\nvar W = 638, H = 360;\nif(has && mode === \"video\"){\nvar v = window.KTV.getMedia();\nif(v.videoWidth){ W = v.videoWidth; H = v.videoHeight;}\n}\nvar noBar = $(\"compBarMode\").value === \"none\";\n$(\"compBarHRow\").style.display = noBar? \"none\": \"\";\n$(\"barOffLabel\").textContent = noBar? \"字幕距底\": \"黑條距底\";\n$(\"barOff\").setAttribute(\"aria-label\", noBar? \"字幕距底百分比\": \"黑條距底百分比\");\n$(\"barOffHint\").textContent = noBar? \"字幕離畫面底部的距離，可微調避開原字幕\": \"預設遮底部約 23%，位置可微調避開原字幕\";\ndocument.querySelector('#compBg option[value=\"video\"]').textContent = noBar? \"影片畫面（無黑底字幕）\": \"影片畫面（黑條字幕）\";\n$(\"compIntroHint\").textContent = black? \"把逐字節奏合成成影片：黑背景＋字幕（\" + titleWording + \"，影片檔只用聲音）。先「預覽一幀」確認字幕位置，再開始錄製。\":\n(noBar? \"把逐字節奏合成成影片：影片檔字幕直接疊在畫面上（加粗描邊，不加黑底）；音樂檔輸出黑底字幕影片（\" + titleWording + \"）。先「預覽一幀」確認字幕位置，再開始錄製。\":\n\"把逐字節奏合成成影片：影片檔會在底部加黑條遮原字幕、字幕疊在黑條上；音樂檔輸出黑底字幕影片（\" + titleWording + \"）。先「預覽一幀」確認黑條位置，再開始錄製。\");\n$(\"ffmpegCmd1\").textContent = buildFfmpegCmd1(W, H, +$(\"barH\").value, +$(\"barOff\").value, black? \"black\": $(\"compBarMode\").value);\n$(\"cmd1Title\").textContent = black? \"影片聲音＋黑底字幕（黑背景，只用聲音）\": (noBar? \"影片＋字幕（無黑底直接上字幕）\": \"影片＋字幕（黑條遮原字幕）\");\n$(\"cmd1Hint\").textContent = black? \"color 來源產生 1280×720 黑底畫面，ass 濾鏡疊字幕，聲音取自 vid.mp4（-map 1:a，重新編碼 AAC），-shortest 以影片聲音長度為準。ffmpeg 版字幕在底部（依 ASS 樣式），不含瀏覽器合成的歌名。\": (noBar? \"ass 濾鏡把逐字字幕直接疊在影片上（ASS 樣式帶半透明底框與描邊）；-c:a copy 表示聲音直接複製不重編。\": \"drawbox 在底部畫黑條遮原字幕，ass 濾鏡再把逐字字幕疊上去；-c:a copy 表示聲音直接複製不重編。\");\n$(\"ffmpegCmd1Note\").textContent = black?\n\"黑背景模式：用 vid.mp4 的聲音配黑底字幕，不必先抽 MP3。vid.mp4、ktv.ass、out.mp4 換成你的檔名。\":\n(noBar?\n\"無黑底模式：指令直接把 ASS 字幕燒進影片（ASS 樣式本身帶半透明底框）。vid.mp4、ktv.ass、out.mp4 換成你的檔名。\":\n\"目前以 \" + W + \"×\" + H + \" 計算：黑條 y=\" + barGeometry(H, +$(\"barH\").value, +$(\"barOff\").value).y +\n\"、高=\" + barGeometry(H, +$(\"barH\").value, +$(\"barOff\").value).h + \"（y = 高度 − 黑條高 − 距底）。vid.mp4、ktv.ass、out.mp4 換成你的檔名。\");\n}\nfunction copyText(text, okMsg){\nfunction done(){ showCompMsg(okMsg);}\nfunction fail(){ showCompMsg(\"複製失敗，請手動選取指令複製。\");}\nif(navigator.clipboard && navigator.clipboard.writeText){\nnavigator.clipboard.writeText(text).then(done, fail);\n}else{\nvar ta = document.createElement(\"textarea\");\nta.value = text; document.body.appendChild(ta); ta.select();\ntry{ document.execCommand(\"copy\")? done(): fail();}catch(e){ fail();}\nta.remove();\n}\n}\ndocument.querySelectorAll('input[name=\"compSrc\"]').forEach(function(r){\nr.addEventListener(\"change\", function(){\nvar useAss = document.querySelector('input[name=\"compSrc\"]:checked').value === \"ass\";\n$(\"compAssBtn\").style.display = useAss? \"\": \"none\";\nif(!useAss){ compLines = null; $(\"compSrcInfo\").textContent = \"使用目前的打點紀錄\";}\nelse $(\"compSrcInfo\").textContent = compLines? \"已載入 ASS：\" + compLines.length + \" 句\": \"尚未選擇 ASS 檔\";\n});\n});\n$(\"compAssBtn\").addEventListener(\"click\", function(){ $(\"compAssInput\").click();});\n$(\"compAssInput\").addEventListener(\"change\", function(){\nvar f = this.files[0]; this.value = \"\";\nif(!f) return;\nf.text().then(function(text){\nvar parsed = parseASS(text);\nif(!parsed.lines.length){ showCompMsg(\"這個 ASS 解析不到字幕句，請確認格式。\", true); return;}\ncompLines = parsed.lines;\n$(\"compSrcInfo\").textContent = \"已載入「\" + f.name + \"」：\" + compLines.length + \" 句（PlayRes \" + parsed.playResX + \"×\" + parsed.playResY + \"）\";\nvar restored = \"\";\nif(window.KTV && window.KTV.importLines){\nvar r = window.KTV.importLines(parsed.lines);\nrestored = \"已回復打點紀錄：\" + r.lines + \" 句、已記 \" + r.rec + \" / \" + r.total + \" 字。\";\n}\nshowCompMsg(\"ASS 已載入。\" + restored + \"可先按「預覽一幀」確認位置。\");\n}).catch(function(){ showCompMsg(\"ASS 讀取失敗。\", true);});\n});\n[\"barH\",\"barOff\"].forEach(function(id){ $(id).addEventListener(\"input\", syncUI);});\n$(\"compBg\").addEventListener(\"change\", syncUI);\n$(\"compBarMode\").addEventListener(\"change\", syncUI);\n$(\"compTitleAlways\").addEventListener(\"change\", syncUI);\n$(\"compSubPos\").addEventListener(\"change\", syncUI);\n$(\"compFont\").addEventListener(\"change\", function(){ widthCache = {};});\n$(\"compPreviewBtn\").addEventListener(\"click\", previewFrame);\n$(\"compRecBtn\").addEventListener(\"click\", startRecording);\n$(\"compStopBtn\").addEventListener(\"click\", stopRecording);\ndocument.addEventListener(\"ktv-media-changed\", function(){\nclearPreviewTimer();\npreviewSeq++; previewRestore = null;\nsyncUI();\nvar wasRecording = recording, wasStarting = starting;\nif(dlUrl){ URL.revokeObjectURL(dlUrl); dlUrl = null;}\nrecChunks = [];\n$(\"compDlRow\").style.display = \"none\";\n$(\"compDlInfo\").textContent = \"\";\n$(\"compProg\").textContent = \"\";\nif(ctx){ ctx.fillStyle = \"#000000\"; ctx.fillRect(0, 0, canvas.width, canvas.height);}\nif(wasRecording){\nrecFailed = true;\nrecCancelReason = \"媒體已更換，錄製已取消。請用新檔案重新合成。\";\nstopRecording();\n}else if(wasStarting){\nrecFailed = true;\nabortRecording(\"媒體已更換，錄製已取消。請用新檔案重新合成。\");\n}\n});\n$(\"copyCmd1\").addEventListener(\"click\", function(){ copyText($(\"ffmpegCmd1\").textContent, \"ffmpeg 指令 1 已複製。\");});\n$(\"copyCmd2\").addEventListener(\"click\", function(){ copyText(FFMPEG_CMD2, \"音樂＋黑底字幕的 ffmpeg 指令已複製。\");});\n$(\"ffmpegCmd2\").textContent = FFMPEG_CMD2;\n$(\"compSrcInfo\").textContent = \"使用目前的打點紀錄\";\n// 字型載入完成後清掉寬度快取：載入前用備用字型量到的寬度會讓逐字上色邊界偏移\nif(document.fonts && document.fonts.ready) document.fonts.ready.then(function(){ widthCache = {};});\nsyncUI();\nsetInterval(syncUI, 1000);\n\nwindow.KTVComp = {\nparseASS:parseASS, progressAt:progressAt, barGeometry:barGeometry,\nlayoutLine:layoutLine, activeLineAt:activeLineAt, drawFrame:drawFrame,\nbuildFfmpegCmd1:buildFfmpegCmd1, FFMPEG_CMD2:FFMPEG_CMD2, currentLines:currentLines, pickMime:pickMime\n};\n})();\n","libs/pako.min.js":"/*! pako 2.1.0 https://github.com/nodeca/pako @license (MIT AND Zlib) */\r\n!function(t,e){\"object\"==typeof exports&&\"undefined\"!=typeof module?e(exports):\"function\"==typeof define&&define.amd?define([\"exports\"],e):e((t=\"undefined\"!=typeof globalThis?globalThis:t||self).pako={})}(this,(function(t){\"use strict\";function e(t){let e=t.length;for(;--e>=0;)t[e]=0}const a=256,i=286,n=30,s=15,r=new Uint8Array([0,0,0,0,0,0,0,0,1,1,1,1,2,2,2,2,3,3,3,3,4,4,4,4,5,5,5,5,0]),o=new Uint8Array([0,0,0,0,1,1,2,2,3,3,4,4,5,5,6,6,7,7,8,8,9,9,10,10,11,11,12,12,13,13]),l=new Uint8Array([0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,3,7]),h=new Uint8Array([16,17,18,0,8,7,9,6,10,5,11,4,12,3,13,2,14,1,15]),d=new Array(576);e(d);const _=new Array(60);e(_);const f=new Array(512);e(f);const c=new Array(256);e(c);const u=new Array(29);e(u);const w=new Array(n);function m(t,e,a,i,n){this.static_tree=t,this.extra_bits=e,this.extra_base=a,this.elems=i,this.max_length=n,this.has_stree=t&&t.length}let b,g,p;function k(t,e){this.dyn_tree=t,this.max_code=0,this.stat_desc=e}e(w);const v=t=>t<256?f[t]:f[256+(t>>>7)],y=(t,e)=>{t.pending_buf[t.pending++]=255&e,t.pending_buf[t.pending++]=e>>>8&255},x=(t,e,a)=>{t.bi_valid>16-a?(t.bi_buf|=e<<t.bi_valid&65535,y(t,t.bi_buf),t.bi_buf=e>>16-t.bi_valid,t.bi_valid+=a-16):(t.bi_buf|=e<<t.bi_valid&65535,t.bi_valid+=a)},z=(t,e,a)=>{x(t,a[2*e],a[2*e+1])},A=(t,e)=>{let a=0;do{a|=1&t,t>>>=1,a<<=1}while(--e>0);return a>>>1},E=(t,e,a)=>{const i=new Array(16);let n,r,o=0;for(n=1;n<=s;n++)o=o+a[n-1]<<1,i[n]=o;for(r=0;r<=e;r++){let e=t[2*r+1];0!==e&&(t[2*r]=A(i[e]++,e))}},R=t=>{let e;for(e=0;e<i;e++)t.dyn_ltree[2*e]=0;for(e=0;e<n;e++)t.dyn_dtree[2*e]=0;for(e=0;e<19;e++)t.bl_tree[2*e]=0;t.dyn_ltree[512]=1,t.opt_len=t.static_len=0,t.sym_next=t.matches=0},Z=t=>{t.bi_valid>8?y(t,t.bi_buf):t.bi_valid>0&&(t.pending_buf[t.pending++]=t.bi_buf),t.bi_buf=0,t.bi_valid=0},U=(t,e,a,i)=>{const n=2*e,s=2*a;return t[n]<t[s]||t[n]===t[s]&&i[e]<=i[a]},S=(t,e,a)=>{const i=t.heap[a];let n=a<<1;for(;n<=t.heap_len&&(n<t.heap_len&&U(e,t.heap[n+1],t.heap[n],t.depth)&&n++,!U(e,i,t.heap[n],t.depth));)t.heap[a]=t.heap[n],a=n,n<<=1;t.heap[a]=i},D=(t,e,i)=>{let n,s,l,h,d=0;if(0!==t.sym_next)do{n=255&t.pending_buf[t.sym_buf+d++],n+=(255&t.pending_buf[t.sym_buf+d++])<<8,s=t.pending_buf[t.sym_buf+d++],0===n?z(t,s,e):(l=c[s],z(t,l+a+1,e),h=r[l],0!==h&&(s-=u[l],x(t,s,h)),n--,l=v(n),z(t,l,i),h=o[l],0!==h&&(n-=w[l],x(t,n,h)))}while(d<t.sym_next);z(t,256,e)},T=(t,e)=>{const a=e.dyn_tree,i=e.stat_desc.static_tree,n=e.stat_desc.has_stree,r=e.stat_desc.elems;let o,l,h,d=-1;for(t.heap_len=0,t.heap_max=573,o=0;o<r;o++)0!==a[2*o]?(t.heap[++t.heap_len]=d=o,t.depth[o]=0):a[2*o+1]=0;for(;t.heap_len<2;)h=t.heap[++t.heap_len]=d<2?++d:0,a[2*h]=1,t.depth[h]=0,t.opt_len--,n&&(t.static_len-=i[2*h+1]);for(e.max_code=d,o=t.heap_len>>1;o>=1;o--)S(t,a,o);h=r;do{o=t.heap[1],t.heap[1]=t.heap[t.heap_len--],S(t,a,1),l=t.heap[1],t.heap[--t.heap_max]=o,t.heap[--t.heap_max]=l,a[2*h]=a[2*o]+a[2*l],t.depth[h]=(t.depth[o]>=t.depth[l]?t.depth[o]:t.depth[l])+1,a[2*o+1]=a[2*l+1]=h,t.heap[1]=h++,S(t,a,1)}while(t.heap_len>=2);t.heap[--t.heap_max]=t.heap[1],((t,e)=>{const a=e.dyn_tree,i=e.max_code,n=e.stat_desc.static_tree,r=e.stat_desc.has_stree,o=e.stat_desc.extra_bits,l=e.stat_desc.extra_base,h=e.stat_desc.max_length;let d,_,f,c,u,w,m=0;for(c=0;c<=s;c++)t.bl_count[c]=0;for(a[2*t.heap[t.heap_max]+1]=0,d=t.heap_max+1;d<573;d++)_=t.heap[d],c=a[2*a[2*_+1]+1]+1,c>h&&(c=h,m++),a[2*_+1]=c,_>i||(t.bl_count[c]++,u=0,_>=l&&(u=o[_-l]),w=a[2*_],t.opt_len+=w*(c+u),r&&(t.static_len+=w*(n[2*_+1]+u)));if(0!==m){do{for(c=h-1;0===t.bl_count[c];)c--;t.bl_count[c]--,t.bl_count[c+1]+=2,t.bl_count[h]--,m-=2}while(m>0);for(c=h;0!==c;c--)for(_=t.bl_count[c];0!==_;)f=t.heap[--d],f>i||(a[2*f+1]!==c&&(t.opt_len+=(c-a[2*f+1])*a[2*f],a[2*f+1]=c),_--)}})(t,e),E(a,d,t.bl_count)},O=(t,e,a)=>{let i,n,s=-1,r=e[1],o=0,l=7,h=4;for(0===r&&(l=138,h=3),e[2*(a+1)+1]=65535,i=0;i<=a;i++)n=r,r=e[2*(i+1)+1],++o<l&&n===r||(o<h?t.bl_tree[2*n]+=o:0!==n?(n!==s&&t.bl_tree[2*n]++,t.bl_tree[32]++):o<=10?t.bl_tree[34]++:t.bl_tree[36]++,o=0,s=n,0===r?(l=138,h=3):n===r?(l=6,h=3):(l=7,h=4))},I=(t,e,a)=>{let i,n,s=-1,r=e[1],o=0,l=7,h=4;for(0===r&&(l=138,h=3),i=0;i<=a;i++)if(n=r,r=e[2*(i+1)+1],!(++o<l&&n===r)){if(o<h)do{z(t,n,t.bl_tree)}while(0!=--o);else 0!==n?(n!==s&&(z(t,n,t.bl_tree),o--),z(t,16,t.bl_tree),x(t,o-3,2)):o<=10?(z(t,17,t.bl_tree),x(t,o-3,3)):(z(t,18,t.bl_tree),x(t,o-11,7));o=0,s=n,0===r?(l=138,h=3):n===r?(l=6,h=3):(l=7,h=4)}};let F=!1;const L=(t,e,a,i)=>{x(t,0+(i?1:0),3),Z(t),y(t,a),y(t,~a),a&&t.pending_buf.set(t.window.subarray(e,e+a),t.pending),t.pending+=a};var N=(t,e,i,n)=>{let s,r,o=0;t.level>0?(2===t.strm.data_type&&(t.strm.data_type=(t=>{let e,i=4093624447;for(e=0;e<=31;e++,i>>>=1)if(1&i&&0!==t.dyn_ltree[2*e])return 0;if(0!==t.dyn_ltree[18]||0!==t.dyn_ltree[20]||0!==t.dyn_ltree[26])return 1;for(e=32;e<a;e++)if(0!==t.dyn_ltree[2*e])return 1;return 0})(t)),T(t,t.l_desc),T(t,t.d_desc),o=(t=>{let e;for(O(t,t.dyn_ltree,t.l_desc.max_code),O(t,t.dyn_dtree,t.d_desc.max_code),T(t,t.bl_desc),e=18;e>=3&&0===t.bl_tree[2*h[e]+1];e--);return t.opt_len+=3*(e+1)+5+5+4,e})(t),s=t.opt_len+3+7>>>3,r=t.static_len+3+7>>>3,r<=s&&(s=r)):s=r=i+5,i+4<=s&&-1!==e?L(t,e,i,n):4===t.strategy||r===s?(x(t,2+(n?1:0),3),D(t,d,_)):(x(t,4+(n?1:0),3),((t,e,a,i)=>{let n;for(x(t,e-257,5),x(t,a-1,5),x(t,i-4,4),n=0;n<i;n++)x(t,t.bl_tree[2*h[n]+1],3);I(t,t.dyn_ltree,e-1),I(t,t.dyn_dtree,a-1)})(t,t.l_desc.max_code+1,t.d_desc.max_code+1,o+1),D(t,t.dyn_ltree,t.dyn_dtree)),R(t),n&&Z(t)},B={_tr_init:t=>{F||((()=>{let t,e,a,h,k;const v=new Array(16);for(a=0,h=0;h<28;h++)for(u[h]=a,t=0;t<1<<r[h];t++)c[a++]=h;for(c[a-1]=h,k=0,h=0;h<16;h++)for(w[h]=k,t=0;t<1<<o[h];t++)f[k++]=h;for(k>>=7;h<n;h++)for(w[h]=k<<7,t=0;t<1<<o[h]-7;t++)f[256+k++]=h;for(e=0;e<=s;e++)v[e]=0;for(t=0;t<=143;)d[2*t+1]=8,t++,v[8]++;for(;t<=255;)d[2*t+1]=9,t++,v[9]++;for(;t<=279;)d[2*t+1]=7,t++,v[7]++;for(;t<=287;)d[2*t+1]=8,t++,v[8]++;for(E(d,287,v),t=0;t<n;t++)_[2*t+1]=5,_[2*t]=A(t,5);b=new m(d,r,257,i,s),g=new m(_,o,0,n,s),p=new m(new Array(0),l,0,19,7)})(),F=!0),t.l_desc=new k(t.dyn_ltree,b),t.d_desc=new k(t.dyn_dtree,g),t.bl_desc=new k(t.bl_tree,p),t.bi_buf=0,t.bi_valid=0,R(t)},_tr_stored_block:L,_tr_flush_block:N,_tr_tally:(t,e,i)=>(t.pending_buf[t.sym_buf+t.sym_next++]=e,t.pending_buf[t.sym_buf+t.sym_next++]=e>>8,t.pending_buf[t.sym_buf+t.sym_next++]=i,0===e?t.dyn_ltree[2*i]++:(t.matches++,e--,t.dyn_ltree[2*(c[i]+a+1)]++,t.dyn_dtree[2*v(e)]++),t.sym_next===t.sym_end),_tr_align:t=>{x(t,2,3),z(t,256,d),(t=>{16===t.bi_valid?(y(t,t.bi_buf),t.bi_buf=0,t.bi_valid=0):t.bi_valid>=8&&(t.pending_buf[t.pending++]=255&t.bi_buf,t.bi_buf>>=8,t.bi_valid-=8)})(t)}};var C=(t,e,a,i)=>{let n=65535&t|0,s=t>>>16&65535|0,r=0;for(;0!==a;){r=a>2e3?2e3:a,a-=r;do{n=n+e[i++]|0,s=s+n|0}while(--r);n%=65521,s%=65521}return n|s<<16|0};const M=new Uint32Array((()=>{let t,e=[];for(var a=0;a<256;a++){t=a;for(var i=0;i<8;i++)t=1&t?3988292384^t>>>1:t>>>1;e[a]=t}return e})());var H=(t,e,a,i)=>{const n=M,s=i+a;t^=-1;for(let a=i;a<s;a++)t=t>>>8^n[255&(t^e[a])];return-1^t},j={2:\"need dictionary\",1:\"stream end\",0:\"\",\"-1\":\"file error\",\"-2\":\"stream error\",\"-3\":\"data error\",\"-4\":\"insufficient memory\",\"-5\":\"buffer error\",\"-6\":\"incompatible version\"},K={Z_NO_FLUSH:0,Z_PARTIAL_FLUSH:1,Z_SYNC_FLUSH:2,Z_FULL_FLUSH:3,Z_FINISH:4,Z_BLOCK:5,Z_TREES:6,Z_OK:0,Z_STREAM_END:1,Z_NEED_DICT:2,Z_ERRNO:-1,Z_STREAM_ERROR:-2,Z_DATA_ERROR:-3,Z_MEM_ERROR:-4,Z_BUF_ERROR:-5,Z_NO_COMPRESSION:0,Z_BEST_SPEED:1,Z_BEST_COMPRESSION:9,Z_DEFAULT_COMPRESSION:-1,Z_FILTERED:1,Z_HUFFMAN_ONLY:2,Z_RLE:3,Z_FIXED:4,Z_DEFAULT_STRATEGY:0,Z_BINARY:0,Z_TEXT:1,Z_UNKNOWN:2,Z_DEFLATED:8};const{_tr_init:P,_tr_stored_block:Y,_tr_flush_block:G,_tr_tally:X,_tr_align:W}=B,{Z_NO_FLUSH:q,Z_PARTIAL_FLUSH:J,Z_FULL_FLUSH:Q,Z_FINISH:V,Z_BLOCK:$,Z_OK:tt,Z_STREAM_END:et,Z_STREAM_ERROR:at,Z_DATA_ERROR:it,Z_BUF_ERROR:nt,Z_DEFAULT_COMPRESSION:st,Z_FILTERED:rt,Z_HUFFMAN_ONLY:ot,Z_RLE:lt,Z_FIXED:ht,Z_DEFAULT_STRATEGY:dt,Z_UNKNOWN:_t,Z_DEFLATED:ft}=K,ct=258,ut=262,wt=42,mt=113,bt=666,gt=(t,e)=>(t.msg=j[e],e),pt=t=>2*t-(t>4?9:0),kt=t=>{let e=t.length;for(;--e>=0;)t[e]=0},vt=t=>{let e,a,i,n=t.w_size;e=t.hash_size,i=e;do{a=t.head[--i],t.head[i]=a>=n?a-n:0}while(--e);e=n,i=e;do{a=t.prev[--i],t.prev[i]=a>=n?a-n:0}while(--e)};let yt=(t,e,a)=>(e<<t.hash_shift^a)&t.hash_mask;const xt=t=>{const e=t.state;let a=e.pending;a>t.avail_out&&(a=t.avail_out),0!==a&&(t.output.set(e.pending_buf.subarray(e.pending_out,e.pending_out+a),t.next_out),t.next_out+=a,e.pending_out+=a,t.total_out+=a,t.avail_out-=a,e.pending-=a,0===e.pending&&(e.pending_out=0))},zt=(t,e)=>{G(t,t.block_start>=0?t.block_start:-1,t.strstart-t.block_start,e),t.block_start=t.strstart,xt(t.strm)},At=(t,e)=>{t.pending_buf[t.pending++]=e},Et=(t,e)=>{t.pending_buf[t.pending++]=e>>>8&255,t.pending_buf[t.pending++]=255&e},Rt=(t,e,a,i)=>{let n=t.avail_in;return n>i&&(n=i),0===n?0:(t.avail_in-=n,e.set(t.input.subarray(t.next_in,t.next_in+n),a),1===t.state.wrap?t.adler=C(t.adler,e,n,a):2===t.state.wrap&&(t.adler=H(t.adler,e,n,a)),t.next_in+=n,t.total_in+=n,n)},Zt=(t,e)=>{let a,i,n=t.max_chain_length,s=t.strstart,r=t.prev_length,o=t.nice_match;const l=t.strstart>t.w_size-ut?t.strstart-(t.w_size-ut):0,h=t.window,d=t.w_mask,_=t.prev,f=t.strstart+ct;let c=h[s+r-1],u=h[s+r];t.prev_length>=t.good_match&&(n>>=2),o>t.lookahead&&(o=t.lookahead);do{if(a=e,h[a+r]===u&&h[a+r-1]===c&&h[a]===h[s]&&h[++a]===h[s+1]){s+=2,a++;do{}while(h[++s]===h[++a]&&h[++s]===h[++a]&&h[++s]===h[++a]&&h[++s]===h[++a]&&h[++s]===h[++a]&&h[++s]===h[++a]&&h[++s]===h[++a]&&h[++s]===h[++a]&&s<f);if(i=ct-(f-s),s=f-ct,i>r){if(t.match_start=e,r=i,i>=o)break;c=h[s+r-1],u=h[s+r]}}}while((e=_[e&d])>l&&0!=--n);return r<=t.lookahead?r:t.lookahead},Ut=t=>{const e=t.w_size;let a,i,n;do{if(i=t.window_size-t.lookahead-t.strstart,t.strstart>=e+(e-ut)&&(t.window.set(t.window.subarray(e,e+e-i),0),t.match_start-=e,t.strstart-=e,t.block_start-=e,t.insert>t.strstart&&(t.insert=t.strstart),vt(t),i+=e),0===t.strm.avail_in)break;if(a=Rt(t.strm,t.window,t.strstart+t.lookahead,i),t.lookahead+=a,t.lookahead+t.insert>=3)for(n=t.strstart-t.insert,t.ins_h=t.window[n],t.ins_h=yt(t,t.ins_h,t.window[n+1]);t.insert&&(t.ins_h=yt(t,t.ins_h,t.window[n+3-1]),t.prev[n&t.w_mask]=t.head[t.ins_h],t.head[t.ins_h]=n,n++,t.insert--,!(t.lookahead+t.insert<3)););}while(t.lookahead<ut&&0!==t.strm.avail_in)},St=(t,e)=>{let a,i,n,s=t.pending_buf_size-5>t.w_size?t.w_size:t.pending_buf_size-5,r=0,o=t.strm.avail_in;do{if(a=65535,n=t.bi_valid+42>>3,t.strm.avail_out<n)break;if(n=t.strm.avail_out-n,i=t.strstart-t.block_start,a>i+t.strm.avail_in&&(a=i+t.strm.avail_in),a>n&&(a=n),a<s&&(0===a&&e!==V||e===q||a!==i+t.strm.avail_in))break;r=e===V&&a===i+t.strm.avail_in?1:0,Y(t,0,0,r),t.pending_buf[t.pending-4]=a,t.pending_buf[t.pending-3]=a>>8,t.pending_buf[t.pending-2]=~a,t.pending_buf[t.pending-1]=~a>>8,xt(t.strm),i&&(i>a&&(i=a),t.strm.output.set(t.window.subarray(t.block_start,t.block_start+i),t.strm.next_out),t.strm.next_out+=i,t.strm.avail_out-=i,t.strm.total_out+=i,t.block_start+=i,a-=i),a&&(Rt(t.strm,t.strm.output,t.strm.next_out,a),t.strm.next_out+=a,t.strm.avail_out-=a,t.strm.total_out+=a)}while(0===r);return o-=t.strm.avail_in,o&&(o>=t.w_size?(t.matches=2,t.window.set(t.strm.input.subarray(t.strm.next_in-t.w_size,t.strm.next_in),0),t.strstart=t.w_size,t.insert=t.strstart):(t.window_size-t.strstart<=o&&(t.strstart-=t.w_size,t.window.set(t.window.subarray(t.w_size,t.w_size+t.strstart),0),t.matches<2&&t.matches++,t.insert>t.strstart&&(t.insert=t.strstart)),t.window.set(t.strm.input.subarray(t.strm.next_in-o,t.strm.next_in),t.strstart),t.strstart+=o,t.insert+=o>t.w_size-t.insert?t.w_size-t.insert:o),t.block_start=t.strstart),t.high_water<t.strstart&&(t.high_water=t.strstart),r?4:e!==q&&e!==V&&0===t.strm.avail_in&&t.strstart===t.block_start?2:(n=t.window_size-t.strstart,t.strm.avail_in>n&&t.block_start>=t.w_size&&(t.block_start-=t.w_size,t.strstart-=t.w_size,t.window.set(t.window.subarray(t.w_size,t.w_size+t.strstart),0),t.matches<2&&t.matches++,n+=t.w_size,t.insert>t.strstart&&(t.insert=t.strstart)),n>t.strm.avail_in&&(n=t.strm.avail_in),n&&(Rt(t.strm,t.window,t.strstart,n),t.strstart+=n,t.insert+=n>t.w_size-t.insert?t.w_size-t.insert:n),t.high_water<t.strstart&&(t.high_water=t.strstart),n=t.bi_valid+42>>3,n=t.pending_buf_size-n>65535?65535:t.pending_buf_size-n,s=n>t.w_size?t.w_size:n,i=t.strstart-t.block_start,(i>=s||(i||e===V)&&e!==q&&0===t.strm.avail_in&&i<=n)&&(a=i>n?n:i,r=e===V&&0===t.strm.avail_in&&a===i?1:0,Y(t,t.block_start,a,r),t.block_start+=a,xt(t.strm)),r?3:1)},Dt=(t,e)=>{let a,i;for(;;){if(t.lookahead<ut){if(Ut(t),t.lookahead<ut&&e===q)return 1;if(0===t.lookahead)break}if(a=0,t.lookahead>=3&&(t.ins_h=yt(t,t.ins_h,t.window[t.strstart+3-1]),a=t.prev[t.strstart&t.w_mask]=t.head[t.ins_h],t.head[t.ins_h]=t.strstart),0!==a&&t.strstart-a<=t.w_size-ut&&(t.match_length=Zt(t,a)),t.match_length>=3)if(i=X(t,t.strstart-t.match_start,t.match_length-3),t.lookahead-=t.match_length,t.match_length<=t.max_lazy_match&&t.lookahead>=3){t.match_length--;do{t.strstart++,t.ins_h=yt(t,t.ins_h,t.window[t.strstart+3-1]),a=t.prev[t.strstart&t.w_mask]=t.head[t.ins_h],t.head[t.ins_h]=t.strstart}while(0!=--t.match_length);t.strstart++}else t.strstart+=t.match_length,t.match_length=0,t.ins_h=t.window[t.strstart],t.ins_h=yt(t,t.ins_h,t.window[t.strstart+1]);else i=X(t,0,t.window[t.strstart]),t.lookahead--,t.strstart++;if(i&&(zt(t,!1),0===t.strm.avail_out))return 1}return t.insert=t.strstart<2?t.strstart:2,e===V?(zt(t,!0),0===t.strm.avail_out?3:4):t.sym_next&&(zt(t,!1),0===t.strm.avail_out)?1:2},Tt=(t,e)=>{let a,i,n;for(;;){if(t.lookahead<ut){if(Ut(t),t.lookahead<ut&&e===q)return 1;if(0===t.lookahead)break}if(a=0,t.lookahead>=3&&(t.ins_h=yt(t,t.ins_h,t.window[t.strstart+3-1]),a=t.prev[t.strstart&t.w_mask]=t.head[t.ins_h],t.head[t.ins_h]=t.strstart),t.prev_length=t.match_length,t.prev_match=t.match_start,t.match_length=2,0!==a&&t.prev_length<t.max_lazy_match&&t.strstart-a<=t.w_size-ut&&(t.match_length=Zt(t,a),t.match_length<=5&&(t.strategy===rt||3===t.match_length&&t.strstart-t.match_start>4096)&&(t.match_length=2)),t.prev_length>=3&&t.match_length<=t.prev_length){n=t.strstart+t.lookahead-3,i=X(t,t.strstart-1-t.prev_match,t.prev_length-3),t.lookahead-=t.prev_length-1,t.prev_length-=2;do{++t.strstart<=n&&(t.ins_h=yt(t,t.ins_h,t.window[t.strstart+3-1]),a=t.prev[t.strstart&t.w_mask]=t.head[t.ins_h],t.head[t.ins_h]=t.strstart)}while(0!=--t.prev_length);if(t.match_available=0,t.match_length=2,t.strstart++,i&&(zt(t,!1),0===t.strm.avail_out))return 1}else if(t.match_available){if(i=X(t,0,t.window[t.strstart-1]),i&&zt(t,!1),t.strstart++,t.lookahead--,0===t.strm.avail_out)return 1}else t.match_available=1,t.strstart++,t.lookahead--}return t.match_available&&(i=X(t,0,t.window[t.strstart-1]),t.match_available=0),t.insert=t.strstart<2?t.strstart:2,e===V?(zt(t,!0),0===t.strm.avail_out?3:4):t.sym_next&&(zt(t,!1),0===t.strm.avail_out)?1:2};function Ot(t,e,a,i,n){this.good_length=t,this.max_lazy=e,this.nice_length=a,this.max_chain=i,this.func=n}const It=[new Ot(0,0,0,0,St),new Ot(4,4,8,4,Dt),new Ot(4,5,16,8,Dt),new Ot(4,6,32,32,Dt),new Ot(4,4,16,16,Tt),new Ot(8,16,32,32,Tt),new Ot(8,16,128,128,Tt),new Ot(8,32,128,256,Tt),new Ot(32,128,258,1024,Tt),new Ot(32,258,258,4096,Tt)];function Ft(){this.strm=null,this.status=0,this.pending_buf=null,this.pending_buf_size=0,this.pending_out=0,this.pending=0,this.wrap=0,this.gzhead=null,this.gzindex=0,this.method=ft,this.last_flush=-1,this.w_size=0,this.w_bits=0,this.w_mask=0,this.window=null,this.window_size=0,this.prev=null,this.head=null,this.ins_h=0,this.hash_size=0,this.hash_bits=0,this.hash_mask=0,this.hash_shift=0,this.block_start=0,this.match_length=0,this.prev_match=0,this.match_available=0,this.strstart=0,this.match_start=0,this.lookahead=0,this.prev_length=0,this.max_chain_length=0,this.max_lazy_match=0,this.level=0,this.strategy=0,this.good_match=0,this.nice_match=0,this.dyn_ltree=new Uint16Array(1146),this.dyn_dtree=new Uint16Array(122),this.bl_tree=new Uint16Array(78),kt(this.dyn_ltree),kt(this.dyn_dtree),kt(this.bl_tree),this.l_desc=null,this.d_desc=null,this.bl_desc=null,this.bl_count=new Uint16Array(16),this.heap=new Uint16Array(573),kt(this.heap),this.heap_len=0,this.heap_max=0,this.depth=new Uint16Array(573),kt(this.depth),this.sym_buf=0,this.lit_bufsize=0,this.sym_next=0,this.sym_end=0,this.opt_len=0,this.static_len=0,this.matches=0,this.insert=0,this.bi_buf=0,this.bi_valid=0}const Lt=t=>{if(!t)return 1;const e=t.state;return!e||e.strm!==t||e.status!==wt&&57!==e.status&&69!==e.status&&73!==e.status&&91!==e.status&&103!==e.status&&e.status!==mt&&e.status!==bt?1:0},Nt=t=>{if(Lt(t))return gt(t,at);t.total_in=t.total_out=0,t.data_type=_t;const e=t.state;return e.pending=0,e.pending_out=0,e.wrap<0&&(e.wrap=-e.wrap),e.status=2===e.wrap?57:e.wrap?wt:mt,t.adler=2===e.wrap?0:1,e.last_flush=-2,P(e),tt},Bt=t=>{const e=Nt(t);var a;return e===tt&&((a=t.state).window_size=2*a.w_size,kt(a.head),a.max_lazy_match=It[a.level].max_lazy,a.good_match=It[a.level].good_length,a.nice_match=It[a.level].nice_length,a.max_chain_length=It[a.level].max_chain,a.strstart=0,a.block_start=0,a.lookahead=0,a.insert=0,a.match_length=a.prev_length=2,a.match_available=0,a.ins_h=0),e},Ct=(t,e,a,i,n,s)=>{if(!t)return at;let r=1;if(e===st&&(e=6),i<0?(r=0,i=-i):i>15&&(r=2,i-=16),n<1||n>9||a!==ft||i<8||i>15||e<0||e>9||s<0||s>ht||8===i&&1!==r)return gt(t,at);8===i&&(i=9);const o=new Ft;return t.state=o,o.strm=t,o.status=wt,o.wrap=r,o.gzhead=null,o.w_bits=i,o.w_size=1<<o.w_bits,o.w_mask=o.w_size-1,o.hash_bits=n+7,o.hash_size=1<<o.hash_bits,o.hash_mask=o.hash_size-1,o.hash_shift=~~((o.hash_bits+3-1)/3),o.window=new Uint8Array(2*o.w_size),o.head=new Uint16Array(o.hash_size),o.prev=new Uint16Array(o.w_size),o.lit_bufsize=1<<n+6,o.pending_buf_size=4*o.lit_bufsize,o.pending_buf=new Uint8Array(o.pending_buf_size),o.sym_buf=o.lit_bufsize,o.sym_end=3*(o.lit_bufsize-1),o.level=e,o.strategy=s,o.method=a,Bt(t)};var Mt={deflateInit:(t,e)=>Ct(t,e,ft,15,8,dt),deflateInit2:Ct,deflateReset:Bt,deflateResetKeep:Nt,deflateSetHeader:(t,e)=>Lt(t)||2!==t.state.wrap?at:(t.state.gzhead=e,tt),deflate:(t,e)=>{if(Lt(t)||e>$||e<0)return t?gt(t,at):at;const a=t.state;if(!t.output||0!==t.avail_in&&!t.input||a.status===bt&&e!==V)return gt(t,0===t.avail_out?nt:at);const i=a.last_flush;if(a.last_flush=e,0!==a.pending){if(xt(t),0===t.avail_out)return a.last_flush=-1,tt}else if(0===t.avail_in&&pt(e)<=pt(i)&&e!==V)return gt(t,nt);if(a.status===bt&&0!==t.avail_in)return gt(t,nt);if(a.status===wt&&0===a.wrap&&(a.status=mt),a.status===wt){let e=ft+(a.w_bits-8<<4)<<8,i=-1;if(i=a.strategy>=ot||a.level<2?0:a.level<6?1:6===a.level?2:3,e|=i<<6,0!==a.strstart&&(e|=32),e+=31-e%31,Et(a,e),0!==a.strstart&&(Et(a,t.adler>>>16),Et(a,65535&t.adler)),t.adler=1,a.status=mt,xt(t),0!==a.pending)return a.last_flush=-1,tt}if(57===a.status)if(t.adler=0,At(a,31),At(a,139),At(a,8),a.gzhead)At(a,(a.gzhead.text?1:0)+(a.gzhead.hcrc?2:0)+(a.gzhead.extra?4:0)+(a.gzhead.name?8:0)+(a.gzhead.comment?16:0)),At(a,255&a.gzhead.time),At(a,a.gzhead.time>>8&255),At(a,a.gzhead.time>>16&255),At(a,a.gzhead.time>>24&255),At(a,9===a.level?2:a.strategy>=ot||a.level<2?4:0),At(a,255&a.gzhead.os),a.gzhead.extra&&a.gzhead.extra.length&&(At(a,255&a.gzhead.extra.length),At(a,a.gzhead.extra.length>>8&255)),a.gzhead.hcrc&&(t.adler=H(t.adler,a.pending_buf,a.pending,0)),a.gzindex=0,a.status=69;else if(At(a,0),At(a,0),At(a,0),At(a,0),At(a,0),At(a,9===a.level?2:a.strategy>=ot||a.level<2?4:0),At(a,3),a.status=mt,xt(t),0!==a.pending)return a.last_flush=-1,tt;if(69===a.status){if(a.gzhead.extra){let e=a.pending,i=(65535&a.gzhead.extra.length)-a.gzindex;for(;a.pending+i>a.pending_buf_size;){let n=a.pending_buf_size-a.pending;if(a.pending_buf.set(a.gzhead.extra.subarray(a.gzindex,a.gzindex+n),a.pending),a.pending=a.pending_buf_size,a.gzhead.hcrc&&a.pending>e&&(t.adler=H(t.adler,a.pending_buf,a.pending-e,e)),a.gzindex+=n,xt(t),0!==a.pending)return a.last_flush=-1,tt;e=0,i-=n}let n=new Uint8Array(a.gzhead.extra);a.pending_buf.set(n.subarray(a.gzindex,a.gzindex+i),a.pending),a.pending+=i,a.gzhead.hcrc&&a.pending>e&&(t.adler=H(t.adler,a.pending_buf,a.pending-e,e)),a.gzindex=0}a.status=73}if(73===a.status){if(a.gzhead.name){let e,i=a.pending;do{if(a.pending===a.pending_buf_size){if(a.gzhead.hcrc&&a.pending>i&&(t.adler=H(t.adler,a.pending_buf,a.pending-i,i)),xt(t),0!==a.pending)return a.last_flush=-1,tt;i=0}e=a.gzindex<a.gzhead.name.length?255&a.gzhead.name.charCodeAt(a.gzindex++):0,At(a,e)}while(0!==e);a.gzhead.hcrc&&a.pending>i&&(t.adler=H(t.adler,a.pending_buf,a.pending-i,i)),a.gzindex=0}a.status=91}if(91===a.status){if(a.gzhead.comment){let e,i=a.pending;do{if(a.pending===a.pending_buf_size){if(a.gzhead.hcrc&&a.pending>i&&(t.adler=H(t.adler,a.pending_buf,a.pending-i,i)),xt(t),0!==a.pending)return a.last_flush=-1,tt;i=0}e=a.gzindex<a.gzhead.comment.length?255&a.gzhead.comment.charCodeAt(a.gzindex++):0,At(a,e)}while(0!==e);a.gzhead.hcrc&&a.pending>i&&(t.adler=H(t.adler,a.pending_buf,a.pending-i,i))}a.status=103}if(103===a.status){if(a.gzhead.hcrc){if(a.pending+2>a.pending_buf_size&&(xt(t),0!==a.pending))return a.last_flush=-1,tt;At(a,255&t.adler),At(a,t.adler>>8&255),t.adler=0}if(a.status=mt,xt(t),0!==a.pending)return a.last_flush=-1,tt}if(0!==t.avail_in||0!==a.lookahead||e!==q&&a.status!==bt){let i=0===a.level?St(a,e):a.strategy===ot?((t,e)=>{let a;for(;;){if(0===t.lookahead&&(Ut(t),0===t.lookahead)){if(e===q)return 1;break}if(t.match_length=0,a=X(t,0,t.window[t.strstart]),t.lookahead--,t.strstart++,a&&(zt(t,!1),0===t.strm.avail_out))return 1}return t.insert=0,e===V?(zt(t,!0),0===t.strm.avail_out?3:4):t.sym_next&&(zt(t,!1),0===t.strm.avail_out)?1:2})(a,e):a.strategy===lt?((t,e)=>{let a,i,n,s;const r=t.window;for(;;){if(t.lookahead<=ct){if(Ut(t),t.lookahead<=ct&&e===q)return 1;if(0===t.lookahead)break}if(t.match_length=0,t.lookahead>=3&&t.strstart>0&&(n=t.strstart-1,i=r[n],i===r[++n]&&i===r[++n]&&i===r[++n])){s=t.strstart+ct;do{}while(i===r[++n]&&i===r[++n]&&i===r[++n]&&i===r[++n]&&i===r[++n]&&i===r[++n]&&i===r[++n]&&i===r[++n]&&n<s);t.match_length=ct-(s-n),t.match_length>t.lookahead&&(t.match_length=t.lookahead)}if(t.match_length>=3?(a=X(t,1,t.match_length-3),t.lookahead-=t.match_length,t.strstart+=t.match_length,t.match_length=0):(a=X(t,0,t.window[t.strstart]),t.lookahead--,t.strstart++),a&&(zt(t,!1),0===t.strm.avail_out))return 1}return t.insert=0,e===V?(zt(t,!0),0===t.strm.avail_out?3:4):t.sym_next&&(zt(t,!1),0===t.strm.avail_out)?1:2})(a,e):It[a.level].func(a,e);if(3!==i&&4!==i||(a.status=bt),1===i||3===i)return 0===t.avail_out&&(a.last_flush=-1),tt;if(2===i&&(e===J?W(a):e!==$&&(Y(a,0,0,!1),e===Q&&(kt(a.head),0===a.lookahead&&(a.strstart=0,a.block_start=0,a.insert=0))),xt(t),0===t.avail_out))return a.last_flush=-1,tt}return e!==V?tt:a.wrap<=0?et:(2===a.wrap?(At(a,255&t.adler),At(a,t.adler>>8&255),At(a,t.adler>>16&255),At(a,t.adler>>24&255),At(a,255&t.total_in),At(a,t.total_in>>8&255),At(a,t.total_in>>16&255),At(a,t.total_in>>24&255)):(Et(a,t.adler>>>16),Et(a,65535&t.adler)),xt(t),a.wrap>0&&(a.wrap=-a.wrap),0!==a.pending?tt:et)},deflateEnd:t=>{if(Lt(t))return at;const e=t.state.status;return t.state=null,e===mt?gt(t,it):tt},deflateSetDictionary:(t,e)=>{let a=e.length;if(Lt(t))return at;const i=t.state,n=i.wrap;if(2===n||1===n&&i.status!==wt||i.lookahead)return at;if(1===n&&(t.adler=C(t.adler,e,a,0)),i.wrap=0,a>=i.w_size){0===n&&(kt(i.head),i.strstart=0,i.block_start=0,i.insert=0);let t=new Uint8Array(i.w_size);t.set(e.subarray(a-i.w_size,a),0),e=t,a=i.w_size}const s=t.avail_in,r=t.next_in,o=t.input;for(t.avail_in=a,t.next_in=0,t.input=e,Ut(i);i.lookahead>=3;){let t=i.strstart,e=i.lookahead-2;do{i.ins_h=yt(i,i.ins_h,i.window[t+3-1]),i.prev[t&i.w_mask]=i.head[i.ins_h],i.head[i.ins_h]=t,t++}while(--e);i.strstart=t,i.lookahead=2,Ut(i)}return i.strstart+=i.lookahead,i.block_start=i.strstart,i.insert=i.lookahead,i.lookahead=0,i.match_length=i.prev_length=2,i.match_available=0,t.next_in=r,t.input=o,t.avail_in=s,i.wrap=n,tt},deflateInfo:\"pako deflate (from Nodeca project)\"};const Ht=(t,e)=>Object.prototype.hasOwnProperty.call(t,e);var jt=function(t){const e=Array.prototype.slice.call(arguments,1);for(;e.length;){const a=e.shift();if(a){if(\"object\"!=typeof a)throw new TypeError(a+\"must be non-object\");for(const e in a)Ht(a,e)&&(t[e]=a[e])}}return t},Kt=t=>{let e=0;for(let a=0,i=t.length;a<i;a++)e+=t[a].length;const a=new Uint8Array(e);for(let e=0,i=0,n=t.length;e<n;e++){let n=t[e];a.set(n,i),i+=n.length}return a};let Pt=!0;try{String.fromCharCode.apply(null,new Uint8Array(1))}catch(t){Pt=!1}const Yt=new Uint8Array(256);for(let t=0;t<256;t++)Yt[t]=t>=252?6:t>=248?5:t>=240?4:t>=224?3:t>=192?2:1;Yt[254]=Yt[254]=1;var Gt=t=>{if(\"function\"==typeof TextEncoder&&TextEncoder.prototype.encode)return(new TextEncoder).encode(t);let e,a,i,n,s,r=t.length,o=0;for(n=0;n<r;n++)a=t.charCodeAt(n),55296==(64512&a)&&n+1<r&&(i=t.charCodeAt(n+1),56320==(64512&i)&&(a=65536+(a-55296<<10)+(i-56320),n++)),o+=a<128?1:a<2048?2:a<65536?3:4;for(e=new Uint8Array(o),s=0,n=0;s<o;n++)a=t.charCodeAt(n),55296==(64512&a)&&n+1<r&&(i=t.charCodeAt(n+1),56320==(64512&i)&&(a=65536+(a-55296<<10)+(i-56320),n++)),a<128?e[s++]=a:a<2048?(e[s++]=192|a>>>6,e[s++]=128|63&a):a<65536?(e[s++]=224|a>>>12,e[s++]=128|a>>>6&63,e[s++]=128|63&a):(e[s++]=240|a>>>18,e[s++]=128|a>>>12&63,e[s++]=128|a>>>6&63,e[s++]=128|63&a);return e},Xt=(t,e)=>{const a=e||t.length;if(\"function\"==typeof TextDecoder&&TextDecoder.prototype.decode)return(new TextDecoder).decode(t.subarray(0,e));let i,n;const s=new Array(2*a);for(n=0,i=0;i<a;){let e=t[i++];if(e<128){s[n++]=e;continue}let r=Yt[e];if(r>4)s[n++]=65533,i+=r-1;else{for(e&=2===r?31:3===r?15:7;r>1&&i<a;)e=e<<6|63&t[i++],r--;r>1?s[n++]=65533:e<65536?s[n++]=e:(e-=65536,s[n++]=55296|e>>10&1023,s[n++]=56320|1023&e)}}return((t,e)=>{if(e<65534&&t.subarray&&Pt)return String.fromCharCode.apply(null,t.length===e?t:t.subarray(0,e));let a=\"\";for(let i=0;i<e;i++)a+=String.fromCharCode(t[i]);return a})(s,n)},Wt=(t,e)=>{(e=e||t.length)>t.length&&(e=t.length);let a=e-1;for(;a>=0&&128==(192&t[a]);)a--;return a<0||0===a?e:a+Yt[t[a]]>e?a:e};var qt=function(){this.input=null,this.next_in=0,this.avail_in=0,this.total_in=0,this.output=null,this.next_out=0,this.avail_out=0,this.total_out=0,this.msg=\"\",this.state=null,this.data_type=2,this.adler=0};const Jt=Object.prototype.toString,{Z_NO_FLUSH:Qt,Z_SYNC_FLUSH:Vt,Z_FULL_FLUSH:$t,Z_FINISH:te,Z_OK:ee,Z_STREAM_END:ae,Z_DEFAULT_COMPRESSION:ie,Z_DEFAULT_STRATEGY:ne,Z_DEFLATED:se}=K;function re(t){this.options=jt({level:ie,method:se,chunkSize:16384,windowBits:15,memLevel:8,strategy:ne},t||{});let e=this.options;e.raw&&e.windowBits>0?e.windowBits=-e.windowBits:e.gzip&&e.windowBits>0&&e.windowBits<16&&(e.windowBits+=16),this.err=0,this.msg=\"\",this.ended=!1,this.chunks=[],this.strm=new qt,this.strm.avail_out=0;let a=Mt.deflateInit2(this.strm,e.level,e.method,e.windowBits,e.memLevel,e.strategy);if(a!==ee)throw new Error(j[a]);if(e.header&&Mt.deflateSetHeader(this.strm,e.header),e.dictionary){let t;if(t=\"string\"==typeof e.dictionary?Gt(e.dictionary):\"[object ArrayBuffer]\"===Jt.call(e.dictionary)?new Uint8Array(e.dictionary):e.dictionary,a=Mt.deflateSetDictionary(this.strm,t),a!==ee)throw new Error(j[a]);this._dict_set=!0}}function oe(t,e){const a=new re(e);if(a.push(t,!0),a.err)throw a.msg||j[a.err];return a.result}re.prototype.push=function(t,e){const a=this.strm,i=this.options.chunkSize;let n,s;if(this.ended)return!1;for(s=e===~~e?e:!0===e?te:Qt,\"string\"==typeof t?a.input=Gt(t):\"[object ArrayBuffer]\"===Jt.call(t)?a.input=new Uint8Array(t):a.input=t,a.next_in=0,a.avail_in=a.input.length;;)if(0===a.avail_out&&(a.output=new Uint8Array(i),a.next_out=0,a.avail_out=i),(s===Vt||s===$t)&&a.avail_out<=6)this.onData(a.output.subarray(0,a.next_out)),a.avail_out=0;else{if(n=Mt.deflate(a,s),n===ae)return a.next_out>0&&this.onData(a.output.subarray(0,a.next_out)),n=Mt.deflateEnd(this.strm),this.onEnd(n),this.ended=!0,n===ee;if(0!==a.avail_out){if(s>0&&a.next_out>0)this.onData(a.output.subarray(0,a.next_out)),a.avail_out=0;else if(0===a.avail_in)break}else this.onData(a.output)}return!0},re.prototype.onData=function(t){this.chunks.push(t)},re.prototype.onEnd=function(t){t===ee&&(this.result=Kt(this.chunks)),this.chunks=[],this.err=t,this.msg=this.strm.msg};var le={Deflate:re,deflate:oe,deflateRaw:function(t,e){return(e=e||{}).raw=!0,oe(t,e)},gzip:function(t,e){return(e=e||{}).gzip=!0,oe(t,e)},constants:K};const he=16209;var de=function(t,e){let a,i,n,s,r,o,l,h,d,_,f,c,u,w,m,b,g,p,k,v,y,x,z,A;const E=t.state;a=t.next_in,z=t.input,i=a+(t.avail_in-5),n=t.next_out,A=t.output,s=n-(e-t.avail_out),r=n+(t.avail_out-257),o=E.dmax,l=E.wsize,h=E.whave,d=E.wnext,_=E.window,f=E.hold,c=E.bits,u=E.lencode,w=E.distcode,m=(1<<E.lenbits)-1,b=(1<<E.distbits)-1;t:do{c<15&&(f+=z[a++]<<c,c+=8,f+=z[a++]<<c,c+=8),g=u[f&m];e:for(;;){if(p=g>>>24,f>>>=p,c-=p,p=g>>>16&255,0===p)A[n++]=65535&g;else{if(!(16&p)){if(0==(64&p)){g=u[(65535&g)+(f&(1<<p)-1)];continue e}if(32&p){E.mode=16191;break t}t.msg=\"invalid literal/length code\",E.mode=he;break t}k=65535&g,p&=15,p&&(c<p&&(f+=z[a++]<<c,c+=8),k+=f&(1<<p)-1,f>>>=p,c-=p),c<15&&(f+=z[a++]<<c,c+=8,f+=z[a++]<<c,c+=8),g=w[f&b];a:for(;;){if(p=g>>>24,f>>>=p,c-=p,p=g>>>16&255,!(16&p)){if(0==(64&p)){g=w[(65535&g)+(f&(1<<p)-1)];continue a}t.msg=\"invalid distance code\",E.mode=he;break t}if(v=65535&g,p&=15,c<p&&(f+=z[a++]<<c,c+=8,c<p&&(f+=z[a++]<<c,c+=8)),v+=f&(1<<p)-1,v>o){t.msg=\"invalid distance too far back\",E.mode=he;break t}if(f>>>=p,c-=p,p=n-s,v>p){if(p=v-p,p>h&&E.sane){t.msg=\"invalid distance too far back\",E.mode=he;break t}if(y=0,x=_,0===d){if(y+=l-p,p<k){k-=p;do{A[n++]=_[y++]}while(--p);y=n-v,x=A}}else if(d<p){if(y+=l+d-p,p-=d,p<k){k-=p;do{A[n++]=_[y++]}while(--p);if(y=0,d<k){p=d,k-=p;do{A[n++]=_[y++]}while(--p);y=n-v,x=A}}}else if(y+=d-p,p<k){k-=p;do{A[n++]=_[y++]}while(--p);y=n-v,x=A}for(;k>2;)A[n++]=x[y++],A[n++]=x[y++],A[n++]=x[y++],k-=3;k&&(A[n++]=x[y++],k>1&&(A[n++]=x[y++]))}else{y=n-v;do{A[n++]=A[y++],A[n++]=A[y++],A[n++]=A[y++],k-=3}while(k>2);k&&(A[n++]=A[y++],k>1&&(A[n++]=A[y++]))}break}}break}}while(a<i&&n<r);k=c>>3,a-=k,c-=k<<3,f&=(1<<c)-1,t.next_in=a,t.next_out=n,t.avail_in=a<i?i-a+5:5-(a-i),t.avail_out=n<r?r-n+257:257-(n-r),E.hold=f,E.bits=c};const _e=15,fe=new Uint16Array([3,4,5,6,7,8,9,10,11,13,15,17,19,23,27,31,35,43,51,59,67,83,99,115,131,163,195,227,258,0,0]),ce=new Uint8Array([16,16,16,16,16,16,16,16,17,17,17,17,18,18,18,18,19,19,19,19,20,20,20,20,21,21,21,21,16,72,78]),ue=new Uint16Array([1,2,3,4,5,7,9,13,17,25,33,49,65,97,129,193,257,385,513,769,1025,1537,2049,3073,4097,6145,8193,12289,16385,24577,0,0]),we=new Uint8Array([16,16,16,16,17,17,18,18,19,19,20,20,21,21,22,22,23,23,24,24,25,25,26,26,27,27,28,28,29,29,64,64]);var me=(t,e,a,i,n,s,r,o)=>{const l=o.bits;let h,d,_,f,c,u,w=0,m=0,b=0,g=0,p=0,k=0,v=0,y=0,x=0,z=0,A=null;const E=new Uint16Array(16),R=new Uint16Array(16);let Z,U,S,D=null;for(w=0;w<=_e;w++)E[w]=0;for(m=0;m<i;m++)E[e[a+m]]++;for(p=l,g=_e;g>=1&&0===E[g];g--);if(p>g&&(p=g),0===g)return n[s++]=20971520,n[s++]=20971520,o.bits=1,0;for(b=1;b<g&&0===E[b];b++);for(p<b&&(p=b),y=1,w=1;w<=_e;w++)if(y<<=1,y-=E[w],y<0)return-1;if(y>0&&(0===t||1!==g))return-1;for(R[1]=0,w=1;w<_e;w++)R[w+1]=R[w]+E[w];for(m=0;m<i;m++)0!==e[a+m]&&(r[R[e[a+m]]++]=m);if(0===t?(A=D=r,u=20):1===t?(A=fe,D=ce,u=257):(A=ue,D=we,u=0),z=0,m=0,w=b,c=s,k=p,v=0,_=-1,x=1<<p,f=x-1,1===t&&x>852||2===t&&x>592)return 1;for(;;){Z=w-v,r[m]+1<u?(U=0,S=r[m]):r[m]>=u?(U=D[r[m]-u],S=A[r[m]-u]):(U=96,S=0),h=1<<w-v,d=1<<k,b=d;do{d-=h,n[c+(z>>v)+d]=Z<<24|U<<16|S|0}while(0!==d);for(h=1<<w-1;z&h;)h>>=1;if(0!==h?(z&=h-1,z+=h):z=0,m++,0==--E[w]){if(w===g)break;w=e[a+r[m]]}if(w>p&&(z&f)!==_){for(0===v&&(v=p),c+=b,k=w-v,y=1<<k;k+v<g&&(y-=E[k+v],!(y<=0));)k++,y<<=1;if(x+=1<<k,1===t&&x>852||2===t&&x>592)return 1;_=z&f,n[_]=p<<24|k<<16|c-s|0}}return 0!==z&&(n[c+z]=w-v<<24|64<<16|0),o.bits=p,0};const{Z_FINISH:be,Z_BLOCK:ge,Z_TREES:pe,Z_OK:ke,Z_STREAM_END:ve,Z_NEED_DICT:ye,Z_STREAM_ERROR:xe,Z_DATA_ERROR:ze,Z_MEM_ERROR:Ae,Z_BUF_ERROR:Ee,Z_DEFLATED:Re}=K,Ze=16180,Ue=16190,Se=16191,De=16192,Te=16194,Oe=16199,Ie=16200,Fe=16206,Le=16209,Ne=t=>(t>>>24&255)+(t>>>8&65280)+((65280&t)<<8)+((255&t)<<24);function Be(){this.strm=null,this.mode=0,this.last=!1,this.wrap=0,this.havedict=!1,this.flags=0,this.dmax=0,this.check=0,this.total=0,this.head=null,this.wbits=0,this.wsize=0,this.whave=0,this.wnext=0,this.window=null,this.hold=0,this.bits=0,this.length=0,this.offset=0,this.extra=0,this.lencode=null,this.distcode=null,this.lenbits=0,this.distbits=0,this.ncode=0,this.nlen=0,this.ndist=0,this.have=0,this.next=null,this.lens=new Uint16Array(320),this.work=new Uint16Array(288),this.lendyn=null,this.distdyn=null,this.sane=0,this.back=0,this.was=0}const Ce=t=>{if(!t)return 1;const e=t.state;return!e||e.strm!==t||e.mode<Ze||e.mode>16211?1:0},Me=t=>{if(Ce(t))return xe;const e=t.state;return t.total_in=t.total_out=e.total=0,t.msg=\"\",e.wrap&&(t.adler=1&e.wrap),e.mode=Ze,e.last=0,e.havedict=0,e.flags=-1,e.dmax=32768,e.head=null,e.hold=0,e.bits=0,e.lencode=e.lendyn=new Int32Array(852),e.distcode=e.distdyn=new Int32Array(592),e.sane=1,e.back=-1,ke},He=t=>{if(Ce(t))return xe;const e=t.state;return e.wsize=0,e.whave=0,e.wnext=0,Me(t)},je=(t,e)=>{let a;if(Ce(t))return xe;const i=t.state;return e<0?(a=0,e=-e):(a=5+(e>>4),e<48&&(e&=15)),e&&(e<8||e>15)?xe:(null!==i.window&&i.wbits!==e&&(i.window=null),i.wrap=a,i.wbits=e,He(t))},Ke=(t,e)=>{if(!t)return xe;const a=new Be;t.state=a,a.strm=t,a.window=null,a.mode=Ze;const i=je(t,e);return i!==ke&&(t.state=null),i};let Pe,Ye,Ge=!0;const Xe=t=>{if(Ge){Pe=new Int32Array(512),Ye=new Int32Array(32);let e=0;for(;e<144;)t.lens[e++]=8;for(;e<256;)t.lens[e++]=9;for(;e<280;)t.lens[e++]=7;for(;e<288;)t.lens[e++]=8;for(me(1,t.lens,0,288,Pe,0,t.work,{bits:9}),e=0;e<32;)t.lens[e++]=5;me(2,t.lens,0,32,Ye,0,t.work,{bits:5}),Ge=!1}t.lencode=Pe,t.lenbits=9,t.distcode=Ye,t.distbits=5},We=(t,e,a,i)=>{let n;const s=t.state;return null===s.window&&(s.wsize=1<<s.wbits,s.wnext=0,s.whave=0,s.window=new Uint8Array(s.wsize)),i>=s.wsize?(s.window.set(e.subarray(a-s.wsize,a),0),s.wnext=0,s.whave=s.wsize):(n=s.wsize-s.wnext,n>i&&(n=i),s.window.set(e.subarray(a-i,a-i+n),s.wnext),(i-=n)?(s.window.set(e.subarray(a-i,a),0),s.wnext=i,s.whave=s.wsize):(s.wnext+=n,s.wnext===s.wsize&&(s.wnext=0),s.whave<s.wsize&&(s.whave+=n))),0};var qe={inflateReset:He,inflateReset2:je,inflateResetKeep:Me,inflateInit:t=>Ke(t,15),inflateInit2:Ke,inflate:(t,e)=>{let a,i,n,s,r,o,l,h,d,_,f,c,u,w,m,b,g,p,k,v,y,x,z=0;const A=new Uint8Array(4);let E,R;const Z=new Uint8Array([16,17,18,0,8,7,9,6,10,5,11,4,12,3,13,2,14,1,15]);if(Ce(t)||!t.output||!t.input&&0!==t.avail_in)return xe;a=t.state,a.mode===Se&&(a.mode=De),r=t.next_out,n=t.output,l=t.avail_out,s=t.next_in,i=t.input,o=t.avail_in,h=a.hold,d=a.bits,_=o,f=l,x=ke;t:for(;;)switch(a.mode){case Ze:if(0===a.wrap){a.mode=De;break}for(;d<16;){if(0===o)break t;o--,h+=i[s++]<<d,d+=8}if(2&a.wrap&&35615===h){0===a.wbits&&(a.wbits=15),a.check=0,A[0]=255&h,A[1]=h>>>8&255,a.check=H(a.check,A,2,0),h=0,d=0,a.mode=16181;break}if(a.head&&(a.head.done=!1),!(1&a.wrap)||(((255&h)<<8)+(h>>8))%31){t.msg=\"incorrect header check\",a.mode=Le;break}if((15&h)!==Re){t.msg=\"unknown compression method\",a.mode=Le;break}if(h>>>=4,d-=4,y=8+(15&h),0===a.wbits&&(a.wbits=y),y>15||y>a.wbits){t.msg=\"invalid window size\",a.mode=Le;break}a.dmax=1<<a.wbits,a.flags=0,t.adler=a.check=1,a.mode=512&h?16189:Se,h=0,d=0;break;case 16181:for(;d<16;){if(0===o)break t;o--,h+=i[s++]<<d,d+=8}if(a.flags=h,(255&a.flags)!==Re){t.msg=\"unknown compression method\",a.mode=Le;break}if(57344&a.flags){t.msg=\"unknown header flags set\",a.mode=Le;break}a.head&&(a.head.text=h>>8&1),512&a.flags&&4&a.wrap&&(A[0]=255&h,A[1]=h>>>8&255,a.check=H(a.check,A,2,0)),h=0,d=0,a.mode=16182;case 16182:for(;d<32;){if(0===o)break t;o--,h+=i[s++]<<d,d+=8}a.head&&(a.head.time=h),512&a.flags&&4&a.wrap&&(A[0]=255&h,A[1]=h>>>8&255,A[2]=h>>>16&255,A[3]=h>>>24&255,a.check=H(a.check,A,4,0)),h=0,d=0,a.mode=16183;case 16183:for(;d<16;){if(0===o)break t;o--,h+=i[s++]<<d,d+=8}a.head&&(a.head.xflags=255&h,a.head.os=h>>8),512&a.flags&&4&a.wrap&&(A[0]=255&h,A[1]=h>>>8&255,a.check=H(a.check,A,2,0)),h=0,d=0,a.mode=16184;case 16184:if(1024&a.flags){for(;d<16;){if(0===o)break t;o--,h+=i[s++]<<d,d+=8}a.length=h,a.head&&(a.head.extra_len=h),512&a.flags&&4&a.wrap&&(A[0]=255&h,A[1]=h>>>8&255,a.check=H(a.check,A,2,0)),h=0,d=0}else a.head&&(a.head.extra=null);a.mode=16185;case 16185:if(1024&a.flags&&(c=a.length,c>o&&(c=o),c&&(a.head&&(y=a.head.extra_len-a.length,a.head.extra||(a.head.extra=new Uint8Array(a.head.extra_len)),a.head.extra.set(i.subarray(s,s+c),y)),512&a.flags&&4&a.wrap&&(a.check=H(a.check,i,c,s)),o-=c,s+=c,a.length-=c),a.length))break t;a.length=0,a.mode=16186;case 16186:if(2048&a.flags){if(0===o)break t;c=0;do{y=i[s+c++],a.head&&y&&a.length<65536&&(a.head.name+=String.fromCharCode(y))}while(y&&c<o);if(512&a.flags&&4&a.wrap&&(a.check=H(a.check,i,c,s)),o-=c,s+=c,y)break t}else a.head&&(a.head.name=null);a.length=0,a.mode=16187;case 16187:if(4096&a.flags){if(0===o)break t;c=0;do{y=i[s+c++],a.head&&y&&a.length<65536&&(a.head.comment+=String.fromCharCode(y))}while(y&&c<o);if(512&a.flags&&4&a.wrap&&(a.check=H(a.check,i,c,s)),o-=c,s+=c,y)break t}else a.head&&(a.head.comment=null);a.mode=16188;case 16188:if(512&a.flags){for(;d<16;){if(0===o)break t;o--,h+=i[s++]<<d,d+=8}if(4&a.wrap&&h!==(65535&a.check)){t.msg=\"header crc mismatch\",a.mode=Le;break}h=0,d=0}a.head&&(a.head.hcrc=a.flags>>9&1,a.head.done=!0),t.adler=a.check=0,a.mode=Se;break;case 16189:for(;d<32;){if(0===o)break t;o--,h+=i[s++]<<d,d+=8}t.adler=a.check=Ne(h),h=0,d=0,a.mode=Ue;case Ue:if(0===a.havedict)return t.next_out=r,t.avail_out=l,t.next_in=s,t.avail_in=o,a.hold=h,a.bits=d,ye;t.adler=a.check=1,a.mode=Se;case Se:if(e===ge||e===pe)break t;case De:if(a.last){h>>>=7&d,d-=7&d,a.mode=Fe;break}for(;d<3;){if(0===o)break t;o--,h+=i[s++]<<d,d+=8}switch(a.last=1&h,h>>>=1,d-=1,3&h){case 0:a.mode=16193;break;case 1:if(Xe(a),a.mode=Oe,e===pe){h>>>=2,d-=2;break t}break;case 2:a.mode=16196;break;case 3:t.msg=\"invalid block type\",a.mode=Le}h>>>=2,d-=2;break;case 16193:for(h>>>=7&d,d-=7&d;d<32;){if(0===o)break t;o--,h+=i[s++]<<d,d+=8}if((65535&h)!=(h>>>16^65535)){t.msg=\"invalid stored block lengths\",a.mode=Le;break}if(a.length=65535&h,h=0,d=0,a.mode=Te,e===pe)break t;case Te:a.mode=16195;case 16195:if(c=a.length,c){if(c>o&&(c=o),c>l&&(c=l),0===c)break t;n.set(i.subarray(s,s+c),r),o-=c,s+=c,l-=c,r+=c,a.length-=c;break}a.mode=Se;break;case 16196:for(;d<14;){if(0===o)break t;o--,h+=i[s++]<<d,d+=8}if(a.nlen=257+(31&h),h>>>=5,d-=5,a.ndist=1+(31&h),h>>>=5,d-=5,a.ncode=4+(15&h),h>>>=4,d-=4,a.nlen>286||a.ndist>30){t.msg=\"too many length or distance symbols\",a.mode=Le;break}a.have=0,a.mode=16197;case 16197:for(;a.have<a.ncode;){for(;d<3;){if(0===o)break t;o--,h+=i[s++]<<d,d+=8}a.lens[Z[a.have++]]=7&h,h>>>=3,d-=3}for(;a.have<19;)a.lens[Z[a.have++]]=0;if(a.lencode=a.lendyn,a.lenbits=7,E={bits:a.lenbits},x=me(0,a.lens,0,19,a.lencode,0,a.work,E),a.lenbits=E.bits,x){t.msg=\"invalid code lengths set\",a.mode=Le;break}a.have=0,a.mode=16198;case 16198:for(;a.have<a.nlen+a.ndist;){for(;z=a.lencode[h&(1<<a.lenbits)-1],m=z>>>24,b=z>>>16&255,g=65535&z,!(m<=d);){if(0===o)break t;o--,h+=i[s++]<<d,d+=8}if(g<16)h>>>=m,d-=m,a.lens[a.have++]=g;else{if(16===g){for(R=m+2;d<R;){if(0===o)break t;o--,h+=i[s++]<<d,d+=8}if(h>>>=m,d-=m,0===a.have){t.msg=\"invalid bit length repeat\",a.mode=Le;break}y=a.lens[a.have-1],c=3+(3&h),h>>>=2,d-=2}else if(17===g){for(R=m+3;d<R;){if(0===o)break t;o--,h+=i[s++]<<d,d+=8}h>>>=m,d-=m,y=0,c=3+(7&h),h>>>=3,d-=3}else{for(R=m+7;d<R;){if(0===o)break t;o--,h+=i[s++]<<d,d+=8}h>>>=m,d-=m,y=0,c=11+(127&h),h>>>=7,d-=7}if(a.have+c>a.nlen+a.ndist){t.msg=\"invalid bit length repeat\",a.mode=Le;break}for(;c--;)a.lens[a.have++]=y}}if(a.mode===Le)break;if(0===a.lens[256]){t.msg=\"invalid code -- missing end-of-block\",a.mode=Le;break}if(a.lenbits=9,E={bits:a.lenbits},x=me(1,a.lens,0,a.nlen,a.lencode,0,a.work,E),a.lenbits=E.bits,x){t.msg=\"invalid literal/lengths set\",a.mode=Le;break}if(a.distbits=6,a.distcode=a.distdyn,E={bits:a.distbits},x=me(2,a.lens,a.nlen,a.ndist,a.distcode,0,a.work,E),a.distbits=E.bits,x){t.msg=\"invalid distances set\",a.mode=Le;break}if(a.mode=Oe,e===pe)break t;case Oe:a.mode=Ie;case Ie:if(o>=6&&l>=258){t.next_out=r,t.avail_out=l,t.next_in=s,t.avail_in=o,a.hold=h,a.bits=d,de(t,f),r=t.next_out,n=t.output,l=t.avail_out,s=t.next_in,i=t.input,o=t.avail_in,h=a.hold,d=a.bits,a.mode===Se&&(a.back=-1);break}for(a.back=0;z=a.lencode[h&(1<<a.lenbits)-1],m=z>>>24,b=z>>>16&255,g=65535&z,!(m<=d);){if(0===o)break t;o--,h+=i[s++]<<d,d+=8}if(b&&0==(240&b)){for(p=m,k=b,v=g;z=a.lencode[v+((h&(1<<p+k)-1)>>p)],m=z>>>24,b=z>>>16&255,g=65535&z,!(p+m<=d);){if(0===o)break t;o--,h+=i[s++]<<d,d+=8}h>>>=p,d-=p,a.back+=p}if(h>>>=m,d-=m,a.back+=m,a.length=g,0===b){a.mode=16205;break}if(32&b){a.back=-1,a.mode=Se;break}if(64&b){t.msg=\"invalid literal/length code\",a.mode=Le;break}a.extra=15&b,a.mode=16201;case 16201:if(a.extra){for(R=a.extra;d<R;){if(0===o)break t;o--,h+=i[s++]<<d,d+=8}a.length+=h&(1<<a.extra)-1,h>>>=a.extra,d-=a.extra,a.back+=a.extra}a.was=a.length,a.mode=16202;case 16202:for(;z=a.distcode[h&(1<<a.distbits)-1],m=z>>>24,b=z>>>16&255,g=65535&z,!(m<=d);){if(0===o)break t;o--,h+=i[s++]<<d,d+=8}if(0==(240&b)){for(p=m,k=b,v=g;z=a.distcode[v+((h&(1<<p+k)-1)>>p)],m=z>>>24,b=z>>>16&255,g=65535&z,!(p+m<=d);){if(0===o)break t;o--,h+=i[s++]<<d,d+=8}h>>>=p,d-=p,a.back+=p}if(h>>>=m,d-=m,a.back+=m,64&b){t.msg=\"invalid distance code\",a.mode=Le;break}a.offset=g,a.extra=15&b,a.mode=16203;case 16203:if(a.extra){for(R=a.extra;d<R;){if(0===o)break t;o--,h+=i[s++]<<d,d+=8}a.offset+=h&(1<<a.extra)-1,h>>>=a.extra,d-=a.extra,a.back+=a.extra}if(a.offset>a.dmax){t.msg=\"invalid distance too far back\",a.mode=Le;break}a.mode=16204;case 16204:if(0===l)break t;if(c=f-l,a.offset>c){if(c=a.offset-c,c>a.whave&&a.sane){t.msg=\"invalid distance too far back\",a.mode=Le;break}c>a.wnext?(c-=a.wnext,u=a.wsize-c):u=a.wnext-c,c>a.length&&(c=a.length),w=a.window}else w=n,u=r-a.offset,c=a.length;c>l&&(c=l),l-=c,a.length-=c;do{n[r++]=w[u++]}while(--c);0===a.length&&(a.mode=Ie);break;case 16205:if(0===l)break t;n[r++]=a.length,l--,a.mode=Ie;break;case Fe:if(a.wrap){for(;d<32;){if(0===o)break t;o--,h|=i[s++]<<d,d+=8}if(f-=l,t.total_out+=f,a.total+=f,4&a.wrap&&f&&(t.adler=a.check=a.flags?H(a.check,n,f,r-f):C(a.check,n,f,r-f)),f=l,4&a.wrap&&(a.flags?h:Ne(h))!==a.check){t.msg=\"incorrect data check\",a.mode=Le;break}h=0,d=0}a.mode=16207;case 16207:if(a.wrap&&a.flags){for(;d<32;){if(0===o)break t;o--,h+=i[s++]<<d,d+=8}if(4&a.wrap&&h!==(4294967295&a.total)){t.msg=\"incorrect length check\",a.mode=Le;break}h=0,d=0}a.mode=16208;case 16208:x=ve;break t;case Le:x=ze;break t;case 16210:return Ae;default:return xe}return t.next_out=r,t.avail_out=l,t.next_in=s,t.avail_in=o,a.hold=h,a.bits=d,(a.wsize||f!==t.avail_out&&a.mode<Le&&(a.mode<Fe||e!==be))&&We(t,t.output,t.next_out,f-t.avail_out),_-=t.avail_in,f-=t.avail_out,t.total_in+=_,t.total_out+=f,a.total+=f,4&a.wrap&&f&&(t.adler=a.check=a.flags?H(a.check,n,f,t.next_out-f):C(a.check,n,f,t.next_out-f)),t.data_type=a.bits+(a.last?64:0)+(a.mode===Se?128:0)+(a.mode===Oe||a.mode===Te?256:0),(0===_&&0===f||e===be)&&x===ke&&(x=Ee),x},inflateEnd:t=>{if(Ce(t))return xe;let e=t.state;return e.window&&(e.window=null),t.state=null,ke},inflateGetHeader:(t,e)=>{if(Ce(t))return xe;const a=t.state;return 0==(2&a.wrap)?xe:(a.head=e,e.done=!1,ke)},inflateSetDictionary:(t,e)=>{const a=e.length;let i,n,s;return Ce(t)?xe:(i=t.state,0!==i.wrap&&i.mode!==Ue?xe:i.mode===Ue&&(n=1,n=C(n,e,a,0),n!==i.check)?ze:(s=We(t,e,a,a),s?(i.mode=16210,Ae):(i.havedict=1,ke)))},inflateInfo:\"pako inflate (from Nodeca project)\"};var Je=function(){this.text=0,this.time=0,this.xflags=0,this.os=0,this.extra=null,this.extra_len=0,this.name=\"\",this.comment=\"\",this.hcrc=0,this.done=!1};const Qe=Object.prototype.toString,{Z_NO_FLUSH:Ve,Z_FINISH:$e,Z_OK:ta,Z_STREAM_END:ea,Z_NEED_DICT:aa,Z_STREAM_ERROR:ia,Z_DATA_ERROR:na,Z_MEM_ERROR:sa}=K;function ra(t){this.options=jt({chunkSize:65536,windowBits:15,to:\"\"},t||{});const e=this.options;e.raw&&e.windowBits>=0&&e.windowBits<16&&(e.windowBits=-e.windowBits,0===e.windowBits&&(e.windowBits=-15)),!(e.windowBits>=0&&e.windowBits<16)||t&&t.windowBits||(e.windowBits+=32),e.windowBits>15&&e.windowBits<48&&0==(15&e.windowBits)&&(e.windowBits|=15),this.err=0,this.msg=\"\",this.ended=!1,this.chunks=[],this.strm=new qt,this.strm.avail_out=0;let a=qe.inflateInit2(this.strm,e.windowBits);if(a!==ta)throw new Error(j[a]);if(this.header=new Je,qe.inflateGetHeader(this.strm,this.header),e.dictionary&&(\"string\"==typeof e.dictionary?e.dictionary=Gt(e.dictionary):\"[object ArrayBuffer]\"===Qe.call(e.dictionary)&&(e.dictionary=new Uint8Array(e.dictionary)),e.raw&&(a=qe.inflateSetDictionary(this.strm,e.dictionary),a!==ta)))throw new Error(j[a])}function oa(t,e){const a=new ra(e);if(a.push(t),a.err)throw a.msg||j[a.err];return a.result}ra.prototype.push=function(t,e){const a=this.strm,i=this.options.chunkSize,n=this.options.dictionary;let s,r,o;if(this.ended)return!1;for(r=e===~~e?e:!0===e?$e:Ve,\"[object ArrayBuffer]\"===Qe.call(t)?a.input=new Uint8Array(t):a.input=t,a.next_in=0,a.avail_in=a.input.length;;){for(0===a.avail_out&&(a.output=new Uint8Array(i),a.next_out=0,a.avail_out=i),s=qe.inflate(a,r),s===aa&&n&&(s=qe.inflateSetDictionary(a,n),s===ta?s=qe.inflate(a,r):s===na&&(s=aa));a.avail_in>0&&s===ea&&a.state.wrap>0&&0!==t[a.next_in];)qe.inflateReset(a),s=qe.inflate(a,r);switch(s){case ia:case na:case aa:case sa:return this.onEnd(s),this.ended=!0,!1}if(o=a.avail_out,a.next_out&&(0===a.avail_out||s===ea))if(\"string\"===this.options.to){let t=Wt(a.output,a.next_out),e=a.next_out-t,n=Xt(a.output,t);a.next_out=e,a.avail_out=i-e,e&&a.output.set(a.output.subarray(t,t+e),0),this.onData(n)}else this.onData(a.output.length===a.next_out?a.output:a.output.subarray(0,a.next_out));if(s!==ta||0!==o){if(s===ea)return s=qe.inflateEnd(this.strm),this.onEnd(s),this.ended=!0,!0;if(0===a.avail_in)break}}return!0},ra.prototype.onData=function(t){this.chunks.push(t)},ra.prototype.onEnd=function(t){t===ta&&(\"string\"===this.options.to?this.result=this.chunks.join(\"\"):this.result=Kt(this.chunks)),this.chunks=[],this.err=t,this.msg=this.strm.msg};var la={Inflate:ra,inflate:oa,inflateRaw:function(t,e){return(e=e||{}).raw=!0,oa(t,e)},ungzip:oa,constants:K};const{Deflate:ha,deflate:da,deflateRaw:_a,gzip:fa}=le,{Inflate:ca,inflate:ua,inflateRaw:wa,ungzip:ma}=la;var ba=ha,ga=da,pa=_a,ka=fa,va=ca,ya=ua,xa=wa,za=ma,Aa=K,Ea={Deflate:ba,deflate:ga,deflateRaw:pa,gzip:ka,Inflate:va,inflate:ya,inflateRaw:xa,ungzip:za,constants:Aa};t.Deflate=ba,t.Inflate=va,t.constants=Aa,t.default=Ea,t.deflate=ga,t.deflateRaw=pa,t.gzip=ka,t.inflate=ya,t.inflateRaw=xa,t.ungzip=za,Object.defineProperty(t,\"__esModule\",{value:!0})}));\r\n"};</script>
+<script>var resources = {
+    styles: [
+        "style.css"
+    ],
+
+    scripts: [
+        "script.js",
+        "composite.js"
+    ]
+};
+</script>
+<script>/**
+ * preview-engine.js — 預覽用整合引擎（由 build-preview-engine.js 自動產生，請勿手改）
+ * 整合來源: loader_engine.js@ada21f7b044afb94 loadapp.js@af536a3578308180 counter.js@0a6df91c23e4064b plugins.js@f37852bf9276b1d2
+ * 任一來源檔變更後，make-preview.js 會自動重新整合本檔。
+ */
+/**
+ * Charles Nextime - 資源載入引擎 (loader_engine.js)
+ */
+
+// --- 全局 Log 系統 (最早初始化，供所有後續模組使用) ---
+window._LOGS = [];
+(function() {
+    const MAX_LOG = 200;
+    const fmtTS = () => new Date().toLocaleTimeString('zh-TW', { hour12: false });
+    const msg = (args) => args.map(a => typeof a === 'object' ? JSON.stringify(a) : String(a)).join(' ');
+
+    window.L = (...args) => {
+        const ts = fmtTS();
+        const m = msg(args);
+        window._LOGS.push({ t: Date.now(), l: 'L', m });
+        if (window._LOGS.length > MAX_LOG) window._LOGS.shift();
+        console.log(`[${ts}]`, ...args);
+    };
+
+    window.LE = (...args) => {
+        const ts = fmtTS();
+        const m = msg(args);
+        window._LOGS.push({ t: Date.now(), l: 'E', m });
+        if (window._LOGS.length > MAX_LOG) window._LOGS.shift();
+        console.error(`[${ts}]`, ...args);
+    };
+})();
+
+// --- 壓縮降級輔助 (原生失敗時動態載入 pako) ---
+window._loadPako = () => {
+    if (typeof pako !== 'undefined') return Promise.resolve();
+    return new Promise((resolve, reject) => {
+        const s = document.createElement('script');
+        s.src = 'https://cdnjs.cloudflare.com/ajax/libs/pako/2.1.0/pako.min.js';
+        s.onload = resolve;
+        s.onerror = () => {
+            const isRoot = typeof APP_ROOT !== 'undefined' && APP_ROOT === 1;
+            const prefix = isRoot ? 'libs/' : '../libs/';
+            if (window.__pvInjectEmbedded && window.__pvInjectEmbedded(prefix + 'pako.min.js')) { resolve(); return; }
+            const fb = document.createElement('script');
+            fb.src = prefix + 'pako.min.js';
+            fb.async = false;
+            fb.onload = resolve;
+            fb.onerror = () => reject(new Error('pako 載入失敗（CDN + 本地均無法讀取）'));
+            document.head.appendChild(fb);
+        };
+        document.head.appendChild(s);
+    });
+};
+
+// --- 集中系統狀態 ---
+window.APP_ENV = (function() {
+    const rawMode = typeof APP_JSX !== 'undefined' ? String(APP_JSX).toLowerCase() : 'vanilla';
+    const isEsbuild = ['es', 'esbuild', '1'].includes(rawMode);
+
+    return {
+        isEsbuild: isEsbuild,
+        version: typeof APP_VER !== 'undefined' ? APP_VER : '1.00a'
+    };
+})();
+
+// --- 版本參數集中化 (R6) ---
+window.getVersionedUrl = function(url) {
+    const separator = url.includes('?') ? '&' : '?';
+    return `${url}${separator}ver=${window.APP_ENV.version}`;
+};
+
+function reveal(isTimeout) {
+    // 只有當「是因為超時觸發」且「事實上已經載入完成」時，才攔截不處理
+    if (isTimeout && typeof window.loaderFinished !== 'undefined') return;
+
+    // 清除計時器（如果是手動呼叫）
+    if (window.overallTimeoutId) {
+        clearTimeout(window.overallTimeoutId);
+        window.overallTimeoutId = null;
+    }
+
+    const statusEl = document.getElementById('status');
+    
+    if (isTimeout) {
+        // 真正的超時情況
+        console.warn("[Engine] 載入資源超時，已強行顯示頁面。");
+        if (statusEl) statusEl.innerHTML = "<span style='color:red; font-weight:bold;'>[Engine] 系統載入稍慢，部分功能可能尚未就緒。</span>";
+    } else if (typeof window.loaderFinished === 'undefined') {
+        L("[Engine] 偵測到載入異常，提前開放介面。");
+        if (statusEl) statusEl.innerHTML = "";
+    } else {
+        // 正常路徑：完全沈默
+        if (statusEl) statusEl.innerHTML = "";
+    }
+
+    // 確保遮罩移除，主體顯示
+    const screen = document.getElementById('loading-screen');
+    if (screen) {
+        screen.style.opacity = '0';
+        setTimeout(() => { screen.style.display = 'none'; }, 500);
+    }
+    const root = document.getElementById('root');
+    if (root) root.style.visibility = 'visible';
+    
+    // 強制讓 HTML 可見 (應對某些舊專案設定)
+    document.documentElement.style.visibility = 'visible';
+}
+
+// 輔助函式：建立 Script 標籤並返回 Promise (R5: reject 傳 Error 物件)
+window.__pvInjectEmbedded = function(path) {
+    var map = window.__PREVIEW_EMBED__;
+    if (!map) return false;
+    var clean = String(path).replace(/\?.*$/, '');
+    var content = map[clean];
+    if (content == null) content = map[clean.replace(/^\.\.\//, '')];
+    if (content == null) return false;
+    var s = document.createElement('script');
+    s.textContent = content;
+    document.head.appendChild(s);
+    return true;
+};
+
+function loadScript(src) {
+    if (window.__pvInjectEmbedded(src)) return Promise.resolve(src);
+    return new Promise((resolve, reject) => {
+        const script = document.createElement('script');
+        script.src = src;
+        script.onload = () => resolve(src);
+        script.onerror = () => reject(new Error(`Script load failed: ${src}`));
+        document.head.appendChild(script);
+    });
+}
+
+async function startLoading() {
+    const version = window.APP_ENV.version;
+    const isRoot = (typeof APP_ROOT !== 'undefined' && APP_ROOT === 1);
+    const pathPrefix = isRoot ? "" : "../";
+    
+    // 設定 6 秒全域超時保險，將 ID 掛在 window 以便跨實體清除
+    window.overallTimeoutId = setTimeout(() => reveal(true), 6000);
+
+    if (window.__PREVIEW_EMBED__) {
+        try {
+            if (window.updateLoading) window.updateLoading(5, '讀取系統配置...');
+            window.__pv_counter();
+            window.__pv_plugins();
+            if (window.updateLoading) window.updateLoading(60, '啟動應用程式載入器...');
+            window.__pv_loadapp();
+            const statusEl = document.getElementById('status');
+            if (statusEl) statusEl.innerHTML = "";
+            if (typeof startLazyLoading === 'function') startLazyLoading();
+        } catch (error) {
+            LE("[Engine] 預覽模式啟動錯誤:", error);
+            reveal(false);
+        }
+        return;
+    }
+
+    try {
+        // --- 第一步：載入核心配置 ---
+        if (window.updateLoading) window.updateLoading(5, '讀取系統配置...');
+        // config.js 永遠相對於頁面（專案目錄），不加 pathPrefix；共用庫才需 ../ 到主倉根目錄
+        await loadScript(window.getVersionedUrl(`config.js`));
+
+        // --- 第二步：並行載入通用插件 ---
+        const commonAssets = [
+            window.getVersionedUrl(`${pathPrefix}counter.js`),
+            window.getVersionedUrl(`${pathPrefix}plugins.js`)
+        ];
+        
+        const results = await Promise.allSettled(commonAssets.map(src => loadScript(src)));
+        results.forEach(r => {
+            if (r.status === 'rejected') LE(`[Engine] 共用插件載入失敗: ${r.reason?.message || r.reason}`);
+        });
+        if (window.updateLoading) window.updateLoading(20, '準備核心插件...');
+        
+        // --- 第三步：載入主程式 loadapp.js ---
+        if (window.updateLoading) window.updateLoading(60, '啟動應用程式載入器...');
+        await loadScript(window.getVersionedUrl(`${pathPrefix}loadapp.js`));
+
+        // --- loadapp.js 已載入，資源載入階段開始 ---
+        // 不清除 overallTimeoutId，保留 6 秒全域超時保險覆蓋資源載入
+        // reveal(true) 內部會檢查 window.loaderFinished，正常完成時不會重複處理
+
+        // 強致清理一次 status (應對極速載入時的殘留)
+        const statusEl = document.getElementById('status');
+        if (statusEl) statusEl.innerHTML = "";
+
+        // 不再檢查 APP_JSX 旗標，全權交給 plugins.js 判斷是否有 lazy 庫需要載入
+        if (typeof startLazyLoading === 'function') {
+            startLazyLoading();
+        }
+
+    } catch (error) {
+        // R5: 錯誤分類處理
+        const msg = error?.message || String(error);
+        const isConfigMissing = msg.includes('config.js');
+        const isNetworkError = msg.includes('Failed to fetch') || msg.includes('NetworkError') || msg.includes('ERR_');
+        const isScriptError = msg.includes('Script load failed');
+        
+        if (isConfigMissing) {
+            // 配置遺失 → 顯示錯誤頁提示
+            LE("[Engine] 核心配置遺失:", error);
+            const statusEl = document.getElementById('status');
+            if (statusEl) statusEl.innerHTML = "<span style='color:red; font-weight:bold;'>[Engine] 找不到 config.js，請確認專案結構完整。</span>";
+            reveal(false);
+        } else if (isNetworkError) {
+            // 網路失敗 → 記錄並 reveal
+            LE("[Engine] 網路載入失敗:", error);
+            reveal(false);
+        } else if (isScriptError) {
+            // 腳本錯誤 → 記錄並提前揭露（避免卡在 loading screen 6 秒）
+            LE("[Engine] 腳本載入錯誤，嘗試繼續:", error);
+            reveal(false);
+        } else {
+            // 其他未預期錯誤
+            LE("[Engine] 載入過程中發生關鍵錯誤:", error);
+            reveal(false);
+        }
+    }
+}
+
+// 等待 DOM 就緒再啟動，修復 file:/// 下 <body> 尚未解析導致 #loading-screen 找不到的問題
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', startLoading);
+} else {
+    startLoading();
+}
+
+// ===== counter.js（預覽整合：改為 startLoading 時呼叫）=====
+window.__pv_counter = function() {
+/**
+ * Charles Nextime - 全局計數器組件
+ * 支援功能：自動 Footer 生成、30分鐘冷卻、Vercount 統計、Log Viewer
+ */
+
+(function() {
+    // === 1. 樣式注入 ===
+    const style = document.createElement('style');
+    style.textContent = `
+        .cn-auto-footer {
+            text-align: center !important;
+            padding: 10px !important;
+            font: 0.8rem Arial, sans-serif !important;
+            border-top: 1px solid rgba(128,128,128,0.2) !important;
+            margin-top: 40px !important;
+            color: #888 !important;
+            display: block !important;
+            clear: both !important;
+        }
+
+        .cn-auto-footer a,
+        #busuanzi_value_page_pv {
+            color: #00b894 !important;
+            text-decoration: none;
+        }
+
+        .cn-auto-footer a:hover {
+            text-decoration: underline;
+            opacity: 0.8;
+        }
+
+        #busuanzi_container_page_pv {
+            display: none;
+        }
+
+        .cn-clog-eye {
+            cursor: pointer;
+        }
+
+        /* Log Viewer Overlay */
+        #cn-clog-viewer {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.6);
+            z-index: 99999;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+            font: 0.85rem/1.4 'Courier New', monospace;
+        }
+
+        #cn-clog-viewer > div {
+            max-width: 800px;
+            width: 100%;
+            background: #1e1e1e;
+            color: #d4d4d4;
+            border-radius: 8px;
+            display: flex;
+            flex-direction: column;
+            max-height: 90vh;
+        }
+
+        #cn-clog-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 14px;
+            border-bottom: 1px solid #333;
+            font-size: 0.9rem;
+            flex-shrink: 0;
+        }
+
+        #cn-clog-header button {
+            background: #333;
+            color: #d4d4d4;
+            border: none;
+            padding: 4px 12px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            margin-left: 6px;
+        }
+
+        #cn-clog-header button:hover { background: #555; }
+
+        #cn-clog-body {
+            padding: 8px 14px;
+            overflow-y: auto;
+            flex: 1;
+            min-height: 200px;
+        }
+
+        #cn-clog-body > div {
+            padding: 1px 0;
+            white-space: pre-wrap;
+            word-break: break-all;
+        }
+
+        .cn-clog-ts { color: #6a9955; }
+        .cn-clog-lv  { font-weight: bold; }
+        .cn-clog-err .cn-clog-lv { color: #f44747; }
+        .cn-clog-log .cn-clog-lv { color: #569cd6; }
+        .cn-clog-err { background: rgba(244,71,71,0.08); }
+    `;
+
+    document.head.appendChild(style);
+
+    const _escape = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+    // === Log Viewer 控制 ===
+    let _logVisible = false;
+    let _logEl = null;
+
+    const _renderLogs = () => {
+        const body = document.getElementById('cn-clog-body');
+        if (!body) return;
+        body.innerHTML = window._LOGS.map(e => {
+            const ts = new Date(e.t).toLocaleTimeString('zh-TW', { hour12: false });
+            const cls = e.l === 'E' ? 'cn-clog-err' : 'cn-clog-log';
+            return `<div class="${cls}"><span class="cn-clog-ts">[${ts}]</span> <span class="cn-clog-lv">[${e.l}]</span> ${_escape(e.m)}</div>`;
+        }).join('');
+        body.scrollTop = body.scrollHeight;
+        const hdr = document.querySelector('#cn-clog-header span');
+        if (hdr) hdr.textContent = `📋 Logs (${window._LOGS.length})`;
+    };
+
+    const _createLogViewer = () => {
+        _logEl = document.createElement('div');
+        _logEl.id = 'cn-clog-viewer';
+        _logEl.innerHTML = `
+            <div>
+                <div id="cn-clog-header">
+                    <span>📋 Logs (${window._LOGS.length})</span>
+                    <div>
+                        <button id="cn-clog-copy">Copy All</button>
+                        <button id="cn-clog-clear">Clear</button>
+                        <button id="cn-clog-close">✕</button>
+                    </div>
+                </div>
+                <div id="cn-clog-body"></div>
+            </div>
+        `;
+        document.body.appendChild(_logEl);
+
+        _logEl.addEventListener('click', e => { if (e.target === _logEl) _toggleLog(); });
+        document.getElementById('cn-clog-close').addEventListener('click', _toggleLog);
+        document.getElementById('cn-clog-clear').addEventListener('click', () => {
+            window._LOGS = [];
+            _renderLogs();
+        });
+        document.getElementById('cn-clog-copy').addEventListener('click', () => {
+            const text = window._LOGS.map(e => {
+                const ts = new Date(e.t).toLocaleTimeString('zh-TW', { hour12: false });
+                return `[${ts}] [${e.l}] ${e.m}`;
+            }).join('\n');
+            navigator.clipboard.writeText(text).catch(() => {});
+        });
+    };
+
+    const _toggleLog = () => {
+        if (!_logEl) _createLogViewer();
+        _logVisible = !_logVisible;
+        _logEl.style.display = _logVisible ? 'flex' : 'none';
+        if (_logVisible) _renderLogs();
+    };
+
+    // === 輔助函式：安全存取 localStorage (file:// 可能拋出 SecurityError) ===
+    const _safeStorage = {
+        getItem: (key) => {
+            try { return localStorage.getItem(key); } catch { return null; }
+        },
+        setItem: (key, val) => {
+            try { localStorage.setItem(key, val); return true; } catch { return false; }
+        }
+    };
+
+    // === 輔助函式：本地計數器 (file:// fallback) ===
+    const _localCounter = (path, pvSpan, pvContainer) => {
+        const TIME_KEY = `COUNT_TIME_${path}`;
+        const VAL_KEY = `COUNT_VAL_${path}`;
+
+        const lastVisit = _safeStorage.getItem(TIME_KEY);
+        const lastVal = _safeStorage.getItem(VAL_KEY);
+        const now = Date.now();
+
+        if (lastVisit && (now - parseInt(lastVisit, 10) < 1800000)) {
+            pvSpan.innerText = lastVal || "--";
+            pvContainer.style.display = "inline";
+            L(`[Counter] ${path} 本地冷卻中，顯示快取數據。`);
+            return;
+        }
+
+        // 簡單遞增本地計數
+        const newVal = (parseInt(lastVal, 10) || 0) + 1;
+        const storageSuccess = _safeStorage.setItem(VAL_KEY, String(newVal)) && 
+                              _safeStorage.setItem(TIME_KEY, String(now));
+        
+        pvSpan.innerText = String(newVal);
+        pvContainer.style.display = "inline";
+        if (storageSuccess) {
+            L(`[Counter] ${path} 本地計數器啟用，計數：${newVal}`);
+        } else {
+            L(`[Counter] ${path} 本地計數器啟用（localStorage 失敗），計數：${newVal}`);
+        }
+    };
+
+    const init = () => {
+        // --- 2. 處理 Footer 結構 ---
+        let footer = document.querySelector('footer');
+
+        if (!footer) {
+            footer = document.createElement('footer');
+            document.body.appendChild(footer);
+        }
+
+        footer.classList.add('cn-auto-footer');
+
+        const startYear = 2026;
+        const currentYear = new Date().getFullYear();
+        const yearStr = currentYear > startYear ? `${startYear}-${currentYear}` : startYear;
+
+        footer.innerHTML = `
+            <a href="https://w1798.github.io/web/" target="_blank">&copy;${yearStr} Charles Nextime</a>,
+            <a href="https://www.gnu.org/licenses/gpl-3.0.html" target="_blank">GPLv3</a>
+            <span class="cn-clog-eye">👁️</span>
+            <span id="busuanzi_container_page_pv">
+                <span id="busuanzi_value_page_pv">--</span>
+            </span>
+        `;
+
+        // --- 3. 計數器核心邏輯 ---
+        const pvSpan = document.getElementById('busuanzi_value_page_pv');
+        const pvContainer = document.getElementById('busuanzi_container_page_pv');
+        if (!pvSpan) return;
+
+        const path = window.location.pathname.replace(/^\/|\/$/g, "").replace(/\//g, "-") || "home";
+        const isFileProtocol = window.location.protocol === 'file:';
+
+        // file:// 環境：直接使用本地計數器，跳過外部 CDN
+        if (isFileProtocol) {
+            _localCounter(path, pvSpan, pvContainer);
+        } else {
+            // http(s):// 環境：嘗試載入 vercount，失敗時 fallback 到本地快取或隱藏
+            const lastVisit = _safeStorage.getItem(`COUNT_TIME_${path}`);
+            const lastVal = _safeStorage.getItem(`COUNT_VAL_${path}`);
+
+            if (lastVisit && (Date.now() - parseInt(lastVisit, 10) < 1800000)) {
+                pvSpan.innerText = lastVal || "--";
+                pvContainer.style.display = "inline";
+                L(`[Counter] ${path} 冷卻中，顯示快取數據。`);
+            } else {
+                const script = document.createElement('script');
+                script.src = "https://events.vercount.one/js";
+                script.async = true;
+
+                let observerDisconnected = false;
+                const observer = new MutationObserver(() => {
+                    if (observerDisconnected) return;
+                    const newVal = pvSpan.innerText;
+                    if (newVal && newVal !== "--" && newVal !== "") {
+                        _safeStorage.setItem(`COUNT_VAL_${path}`, newVal);
+                        _safeStorage.setItem(`COUNT_TIME_${path}`, String(Date.now()));
+                        pvContainer.style.display = "inline";
+                        observerDisconnected = true;
+                        observer.disconnect();
+                    }
+                });
+
+                observer.observe(pvSpan, { childList: true, characterData: true, subtree: true });
+
+                // 立即失敗偵測：script 載入錯誤時直接觸發 fallback
+                script.onerror = () => {
+                    if (!observerDisconnected) {
+                        observerDisconnected = true;
+                        observer.disconnect();
+                        clearTimeout(fallbackTimer);
+                        const cachedVal = _safeStorage.getItem(`COUNT_VAL_${path}`);
+                        if (cachedVal) {
+                            pvSpan.innerText = cachedVal;
+                            pvContainer.style.display = "inline";
+                            L(`[Counter] ${path} vercount 載入失敗，使用本地快取。`);
+                        } else {
+                            pvContainer.style.display = "none";
+                            L(`[Counter] ${path} vercount 載入失敗且無快取，隱藏計數器。`);
+                        }
+                    }
+                };
+
+                document.head.appendChild(script);
+
+                // 5 秒 fallback：網路極慢或 CDN 回應異常時的保底
+                const fallbackTimer = setTimeout(() => {
+                    if (!observerDisconnected) {
+                        observerDisconnected = true;
+                        observer.disconnect();
+                        const cachedVal = _safeStorage.getItem(`COUNT_VAL_${path}`);
+                        if (cachedVal) {
+                            pvSpan.innerText = cachedVal;
+                            pvContainer.style.display = "inline";
+                            L(`[Counter] ${path} vercount 載入逾時，使用本地快取。`);
+                        } else {
+                            pvContainer.style.display = "none";
+                            L(`[Counter] ${path} vercount 載入逾時且無快取，隱藏計數器。`);
+                        }
+                    }
+                }, 5000);
+
+                const originalDisconnect = observer.disconnect.bind(observer);
+                observer.disconnect = () => {
+                    clearTimeout(fallbackTimer);
+                    originalDisconnect();
+                };
+            }
+        }
+
+        // --- 4. Log Viewer 掛勾 (點 👁️ 開啟) ---
+        const eyeEl = document.querySelector('.cn-clog-eye');
+        if (eyeEl) {
+            eyeEl.addEventListener('click', _toggleLog);
+        }
+    };
+
+    // 使用更穩健的初始化時機確保在 loader_engine 之後
+    // 策略：1. 檢查 loader_engine 是否已完成（透過全域變數）
+    //      2. 如果未完成，監聽 load 事件
+    //      3. 如果文件已完成，使用 setTimeout 確保當前執行上下文結束
+    const initializeCounter = () => {
+        // 檢查 loader_engine 是否設定了完成標誌
+        if (window.loaderFinished === true) {
+            // loader_engine 已完成，直接初始化
+            setTimeout(init, 0);
+        } else {
+            // 監聽 load 事件作為備用機制
+            if (document.readyState === 'complete') {
+                // 文件已完成，但 loader_engine 可能仍在做非同步工作
+                setTimeout(init, 0);
+            } else {
+                // 等待 load 事件（在 loader_engine 的 DOMContentLoaded 之後觸發）
+                window.addEventListener('load', init);
+            }
+        }
+    };
+
+    // 立即註冊初始化
+    initializeCounter();
+})();
+};
+
+// ===== plugins.js（預覽整合）=====
+window.__pv_plugins = function() {
+/**
+ * Charles Nextime - 通用套件載入引擎 (plugins.js)
+ */
+
+(function() {
+    const L = window.L;
+
+    /**
+     * 載入單一庫：插入 script 標籤（async=false），返回 Promise 供 fallback 追蹤
+     * 核心庫（lazy: false）：同步插入不阻塞後續標籤；lazy 庫：可選擇依序
+     */
+    function loadLibrary(lib, isLazy) {
+        const fileName = new URL(lib.url, window.location.href).pathname.split('/').pop();
+        const shouldLoad = (lib.condition !== undefined) ? lib.condition : true;
+        
+        if (!shouldLoad) {
+            L(`[plugins] [略過]: ${fileName} (環境已支援)`);
+            return Promise.resolve();
+        }
+
+        const isRoot = (typeof APP_ROOT !== 'undefined' && APP_ROOT === 1);
+        const defaultPrefix = isRoot ? "libs/" : "../libs/";
+        const fallbackPath = lib.fallback || `${defaultPrefix}${fileName}`;
+
+        // 建立 CDN script（async=false 保證插入順序即執行順序）
+        const cdnScript = document.createElement('script');
+        cdnScript.src = lib.url;
+        cdnScript.async = false;
+
+        let settled = false;
+        const markSettled = () => { settled = true; };
+
+        // 返回 Promise 讓呼叫端可追蹤 fallback 完成，但不阻塞後續插入
+        return new Promise((resolve) => {
+            // 5 秒超時：建立新的 fallback script，不修改原 script.src
+            const timeoutId = setTimeout(() => {
+                if (!settled) {
+                    L(`[plugins] [超時] ${fileName} CDN 掛起，改用本地: ${fallbackPath}`);
+                    markSettled();
+                    loadFallback(fallbackPath, fileName, isLazy).then(resolve);
+                }
+            }, 5000);
+
+            function loadFallback(path, name, lazy) {
+                return new Promise((fbResolve) => {
+                    if (window.__pvInjectEmbedded && window.__pvInjectEmbedded(path)) {
+                        L('[plugins] [成功] ' + (lazy ? '背景' : '核心') + '庫已載入: ' + name + ' (預覽內嵌)');
+                        fbResolve();
+                        return;
+                    }
+                    const fbScript = document.createElement('script');
+                    fbScript.src = path;
+                    fbScript.async = false;
+                    fbScript.onload = () => {
+                        L(`[plugins] [成功] ${lazy ? '背景' : '核心'}庫已載入: ${name} (fallback)`);
+                        fbResolve();
+                    };
+                    fbScript.onerror = () => {
+                        L(`[plugins] [失敗] 核心庫載入失敗: ${name}`);
+                        fbResolve();
+                    };
+                    document.head.appendChild(fbScript);
+                });
+            }
+
+            cdnScript.onload = () => {
+                clearTimeout(timeoutId);
+                if (settled) return;
+                markSettled();
+                L(`[plugins] [成功] ${isLazy ? '背景' : '核心'}庫已載入: ${fileName}`);
+                resolve();
+            };
+            cdnScript.onerror = () => {
+                clearTimeout(timeoutId);
+                if (settled) return;
+                markSettled();
+                L(`[plugins] [失敗] ${fileName} CDN 載入失敗，改用本地: ${fallbackPath}`);
+                loadFallback(fallbackPath, fileName, isLazy).then(resolve);
+            };
+
+            // 關鍵：同步插入 script 標籤，不等待 onload
+            document.head.appendChild(cdnScript);
+        });
+    }
+
+    async function initLibraries(isLazy = false) {
+        // 取得專案定義的 libs（可能為空或未定義）
+        const userLibs = (typeof resources !== 'undefined' && Array.isArray(resources.libs)) ? [...resources.libs] : [];
+        let libraries = [...userLibs];
+
+        // 輔助：檢查 libraries 中是否已有某類庫（URL 含關鍵字）
+        const hasLib = (keyword) => libraries.some(l => {
+            const url = typeof l === 'string' ? l : l.url;
+            return url && url.includes(keyword);
+        });
+
+        // 1. pako：專案 libs 中沒有 pako 時才補預設
+        if (!hasLib('pako')) {
+            libraries.unshift({ 
+                url: "https://cdnjs.cloudflare.com/ajax/libs/pako/2.1.0/pako.min.js", 
+                condition: typeof DecompressionStream === "undefined" 
+            });
+        }
+
+        // 2. React：esbuild 模式下，專案 libs 中沒有 react 庫時才補預設 React 18
+        const { isEsbuild: isEsbuildMode } = window.APP_ENV;
+        if (isEsbuildMode && !hasLib('react')) {
+            const jsxLibs = [
+                { url: "https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js", lazy: false },
+                { url: "https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.3.1/umd/react-dom.production.min.js", lazy: false }
+            ];
+            jsxLibs.forEach(jl => libraries.push(jl));
+        }
+
+        if (libraries.length === 0) return;
+
+        // 核心庫（lazy: false）：同步立即插入所有 script 標籤，不等待載入完成
+        // lazy 庫：維持依序載入（不影響主流程）
+        const coreLibs = [];
+        const lazyLibs = [];
+        
+        for (const item of libraries) {
+            const lib = typeof item === 'string' ? { url: item } : item;
+            const isItemLazy = lib.lazy === true;
+            if (isLazy !== isItemLazy) continue;
+            
+            if (isItemLazy) {
+                lazyLibs.push(lib);
+            } else {
+                coreLibs.push(lib);
+            }
+        }
+
+        // 核心庫：同步插入所有標籤（async=false 保證順序），不 await
+        for (const lib of coreLibs) {
+            loadLibrary(lib, false); // 不 await，立即插入下一個
+        }
+
+        // lazy 庫：依序載入（背景載入，不阻塞主流程）
+        for (const lib of lazyLibs) {
+            await loadLibrary(lib, true);
+        }
+    }
+
+    // 第一階段：載入核心資源
+    initLibraries(false);
+
+    // 提供介面讓外部揭開第二階段
+    window.startLazyLoading = function() {
+        L('[plugins] 啟動背景資源載入...');
+        initLibraries(true);
+    };
+})();
+};
+
+// ===== loadapp.js（預覽整合）=====
+window.__pv_loadapp = function() {
+/**
+ * Charles Nextime - 資源加載核心 (loadapp.js) - 穩定相容版
+ */
+ 
+(function() {
+    const L = window.L, LE = window.LE;
+    // --- 核心 UI 分發器 ---
+    window.updateLoading = function(percent, status) {
+        const bar = document.getElementById('loading-bar');
+        const text = document.getElementById('loading-text');
+        const statusText = document.getElementById('loading-status');
+        const { isEsbuild: isEsbuildMode } = window.APP_ENV;
+        const isJSXProject = isEsbuildMode;
+        
+        let displayPercent = percent;
+        let displayStatus = status || '載入中...';
+
+        if (bar) bar.style.width = displayPercent + '%';
+        if (text) text.innerText = Math.round(displayPercent) + '%';
+        if (statusText) statusText.innerText = displayStatus;
+        
+        // 進度達 100% 時，僅更新 UI 文字；Loading Screen 揭露統一由 loader_engine.reveal() 控制
+        if (percent >= 100) {
+            const statusEl = document.getElementById('status');
+            if (statusEl) statusEl.innerHTML = '';
+        }
+    };
+
+    // 核心注入邏輯 (回歸 Script Tag 以保證相容性)
+    function injectResource(type, item, onComplete) {
+        const url = typeof item === 'string' ? item : item.url;
+        const isCSS = type === 'css';
+        if (window.__PREVIEW_EMBED__) {
+            const content = window.__PREVIEW_EMBED__[url.replace(/\?.*$/, '')];
+            if (content != null) {
+                const el2 = document.createElement(isCSS ? 'style' : 'script');
+                el2.textContent = content;
+                document.head.appendChild(el2);
+                L('[Loader] 已載入 ' + type.toUpperCase() + ': ' + url.split('/').pop() + ' (預覽內嵌)');
+                if (onComplete) onComplete();
+                return;
+            }
+        }
+        const el = document.createElement(isCSS ? 'link' : 'script');
+        const attr = isCSS ? 'href' : 'src';
+        
+        if (isCSS) {
+            el.rel = 'stylesheet';
+        } else {
+            // 核心優化：只有 JS (正常執行腳本) 才需要 async = false
+            el.async = false;
+        }
+
+        // 狀態管理
+        let isDone = false;
+        const done = () => {
+            if (isDone) return;
+            isDone = true;
+            L(`[Loader] 已載入 ${type.toUpperCase()}: ${url.split('/').pop()}`);
+            if (onComplete) onComplete();
+        };
+
+        // 先掛監聽，再設網址，防止本機快取漏掉事件
+        el.onload = done;
+        el.onerror = () => {
+            if (isDone) return;
+            isDone = true;
+            LE(`[Loader] 載入失敗 ${type.toUpperCase()}: ${url.split('/').pop()}`);
+            if (onComplete) onComplete();
+        };
+
+        el[attr] = window.getVersionedUrl(url);
+        document.head.appendChild(el);
+    }
+
+    function loadApp() {
+        L('[Loader] 開始初始化資源');
+
+        if (typeof resources === 'undefined') {
+            LE('[Loader] 找不到 resources 配置');
+            window.updateLoading(100, '讀取配置失敗');
+            if (typeof reveal === 'function') reveal();
+            return;
+        }
+
+        let cssList = resources.styles || [];
+        let scriptList = resources.scripts || [];
+
+        // 動態路徑注入：pro 模式下自動為腳本與樣式加上 dist/ 前綴
+        const isProMode = window.APP_ENV.isEsbuild;
+        if (isProMode) {
+            cssList = cssList.map(url => url.startsWith('dist/') ? url : 'dist/' + url);
+            scriptList = scriptList.map(item => {
+                // 1. 拆解出 url 與 type
+                const isString = typeof item === 'string';
+                const url = isString ? item : item.url;
+                const type = isString ? null : item.type;
+
+                // 2. 核心排除條件：如果是 type 為 'js' 的物件，直接原樣回傳，不加 dist/
+                if (type === 'js') {
+                    return item;
+                }
+
+                // 3. 原有的條件：確保有 url 且開頭不是 dist/ 才會加上前綴
+                if (url && !url.startsWith('dist/')) {
+                    if (isString) return 'dist/' + url;
+                    return { ...item, url: 'dist/' + url };
+                }
+
+                return item;
+            });
+        }
+
+        const totalResources = cssList.length + scriptList.length;
+        let loadedCount = 0;
+
+        const handleComplete = () => {
+            window.loaderFinished = true;
+            L('[Loader] 所有資源確認完成');
+            // 僅設定完成旗標，統一由 loader_engine.reveal() 處理 UI 揭露（避免雙重控制造成閃爍）
+            if (typeof reveal === 'function') reveal();
+        };
+
+        const reportProgress = (url) => {
+            loadedCount++;
+            const { isEsbuild: isEsbuildMode } = window.APP_ENV;
+            const isJSXProject = isEsbuildMode;
+            
+            const progress = 20 + (loadedCount / totalResources) * (isJSXProject ? 60 : 80);
+            const fileName = url.split('/').pop();
+            window.updateLoading(progress, `載入模組: ${fileName}`);
+            
+            if (loadedCount >= totalResources) {
+                handleComplete();
+            }
+        };
+
+        if (totalResources === 0) {
+            handleComplete();
+            return; 
+        }
+        
+        // 分批啟動載入
+        cssList.forEach(item => injectResource('css', item, () => reportProgress(typeof item === 'string' ? item : item.url)));
+        scriptList.forEach(item => injectResource('js', item, () => reportProgress(typeof item === 'string' ? item : item.url)));
+    }
+
+    loadApp();
+})();
+};
+</script>
+
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>KTV字幕工作室</title>
+<link rel="icon" type="image/png" href="data:image/png;base64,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">
+<link rel="apple-touch-icon" sizes="192x192" href="data:image/png;base64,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">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#7c3aed">
+<meta name="apple-mobile-web-app-title" content="KTV字幕">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@700;900&display=swap" rel="stylesheet">
+</head>
+<body>
+<main class="wrap">
+<h1 class="app-title">🎤 KTV字幕工作室</h1>
+<p class="steps">
+<span><span class="n" data-step="1">1</span><b>上傳</b>音樂或影片</span>
+<span><span class="n" data-step="2">2</span><b>貼歌詞</b>，一行一句</span>
+<span><span class="n" data-step="3">3</span>播放後跟著唱，<b>按住節拍鍵</b>唱一字、放開跳下一字</span>
+<span><span class="n" data-step="4">4</span><b>匯出 ASS</b> 逐字上色字幕，或直接合成影片</span>
+</p>
+
+<h2 class="zone-title"><span class="zone-badge">1/2</span> 打節奏</h2>
+<div class="layout">
+<div class="col-main">
+<label class="drop" id="dropZone">
+<input type="file" id="fileInput" accept="audio/*,video/*">
+<div class="big"><span class="step-num" data-step="1">1</span> 點這裡選擇音樂／影片檔</div>
+<div class="hint">也可以把檔案拖進來。檔案只在你的瀏覽器裡播放，不會上傳。</div>
+<div class="fname" id="fileName">尚未選擇檔案</div>
+</label>
+
+<section class="stage" aria-label="目前歌詞">
+<video id="media" playsinline preload="metadata" style="display:none"></video>
+<div class="audio-ph" id="audioPh">
+<div class="note" aria-hidden="true">♪</div>
+<div class="aname" id="audioName"></div>
+</div>
+<div class="lyric-box">
+<div class="ctx-line" id="prevLine"></div>
+<div class="cur-line" id="curLine"></div>
+<div class="ctx-line" id="nextLine"></div>
+</div>
+<div class="stage-meta">
+<span id="posInfo"></span>
+<span id="countInfo"></span>
+<span>播放時間 <b id="clockInfo">0:00.00</b></span>
+</div>
+<div class="progress"><div id="progressBar"></div></div>
+</section>
+
+<div class="transport">
+<button id="playBtn" class="primary" type="button"><span class="step-num" data-step="3">3</span> <span id="playLabel">▶ 播放</span></button>
+<button id="backBtn" type="button" title="倒退 2 秒">−2 秒</button>
+<button id="fwdBtn" type="button" title="前進 2 秒">+2 秒</button>
+<input type="range" id="seek" min="0" max="0" step="0.05" value="0" aria-label="播放進度">
+<span class="time"><span id="tCur">0:00</span> / <span id="tDur">0:00</span></span>
+<label class="hint">速度
+<select id="rateSel" aria-label="播放速度">
+<option value="0.5">0.5×</option>
+<option value="0.75">0.75×</option>
+<option value="1" selected>1×</option>
+<option value="1.25">1.25×</option>
+</select>
+</label>
+</div>
+
+<button class="beat" id="beatBtn" type="button" tabindex="-1" aria-label="節拍按鈕，按住代表正在唱這一字，放開跳下一字">
+<span id="beatMain">按住唱這一字</span>
+<small id="beatSub"></small>
+</button>
+
+<div class="keybar">
+<span>節拍鍵：<span class="keycap" id="keyCap">右邊 Ctrl</span></span>
+<button id="bindBtn" type="button">設定節拍鍵</button>
+<button id="undoBtn" type="button">退一字</button>
+<span class="hint">退一字也可以按 Backspace（打字時除外）。長音就一直按著，短音就快壓。</span>
+</div>
+
+<p class="msg" id="msg" aria-live="polite"></p>
+</div>
+
+<div class="col-side">
+<section class="panel lyrics-panel">
+<h2><span class="step-num" data-step="2">2</span> 歌詞（一行一句）</h2>
+<textarea id="lyricsInput" aria-label="歌詞，一行一句" placeholder="把歌詞貼在這裡，一行一句"></textarea>
+<div class="row" style="margin-top:10px">
+<button id="applyBtn" class="primary" type="button">套用歌詞</button>
+<button id="anthemBtn" type="button">載入國歌歌詞</button>
+<button id="clearLyricsBtn" type="button">清除</button>
+</div>
+<p class="hint">標點和空白會跟著前一個字，不用另外按。套用新歌詞會清除已記的節奏。</p>
+</section>
+
+<section class="panel">
+<h2>句子（可從任一句開始重記）</h2>
+<div class="sent-list" id="sentList"></div>
+<p class="hint">按「從此句記」：音樂會跳到該句開始前約 2 秒並播放；該句之後的舊紀錄會在你第一次按下節拍鍵時覆蓋，之前的保留。</p>
+<div class="row">
+<button id="clearBtn" type="button">清除全部紀錄</button>
+</div>
+</section>
+
+<section class="panel">
+<h2>匯出 ASS 逐字上色字幕 或 直接合成影片</h2>
+<p class="statline" id="exportStat"></p>
+<div class="row" style="margin-top:8px">
+<button id="assBtn" class="primary" type="button"><span class="step-num" data-step="4">4</span> 下載 ASS 字幕</button>
+<button id="copyAssBtn" type="button">複製 ASS</button>
+<button id="jsonBtn" type="button">匯出節奏檔</button>
+<button id="importBtn" type="button">匯入節奏檔</button>
+<button id="gotoCompBtn" type="button">或直接合成影片 ↓</button>
+<input type="file" id="importInput" accept=".json,application/json" style="display:none">
+</div>
+<p class="hint">ASS 樣式：PlayRes 638×360、Noto Serif CJK TC 54 號、逐字 \k 上色（唱到變黃、未唱白色）、BorderStyle 3 半透明底框。紀錄只存在這個頁面，重新整理就會消失——備份可用「匯出節奏檔」，或下載 ASS 後在合成區選「上傳 ASS」回復打點。</p>
+<details>
+<summary>預覽 ASS 內容</summary>
+<pre class="ass" id="assPreview"></pre>
+</details>
+</section>
+</div>
+</div>
+
+<section class="panel comp-panel">
+<h2 class="zone-title"><span class="zone-badge">2/2</span> <span class="step-num" data-step="4">4</span> 合成影片（瀏覽器即時錄製）</h2>
+<p class="hint" id="compIntroHint">把逐字節奏合成成影片：影片檔會在底部加黑條遮原字幕、字幕疊在黑條上；音樂檔輸出黑底字幕影片（開頭顯示歌名）。先「預覽一幀」確認黑條位置，再開始錄製。</p>
+<p class="warn">⚠ 合成是即時錄製：影片多長就錄多久，錄製期間請不要切換分頁或讓螢幕睡著，否則畫面會凍結。錄製期間上方播放、打點與上傳控制會暫時停用，避免打擾錄製。</p>
+<div class="row">
+<span>字幕來源：</span>
+<label><input type="radio" name="compSrc" value="records" checked> 使用打點紀錄</label>
+<label><input type="radio" name="compSrc" value="ass"> 上傳 ASS 檔</label>
+<input type="file" id="compAssInput" accept=".ass,text/plain" style="display:none">
+<button id="compAssBtn" type="button" style="display:none">選擇 ASS 檔</button>
+<span class="hint" id="compSrcInfo"></span><span class="hint">上傳 ASS 會同時回復上方打點紀錄</span>
+</div>
+<p class="hint" id="compModeInfo"></p>
+<div id="compVideoOpts">
+<div class="row"><label>合成背景 <select id="compBg" aria-label="合成背景"><option value="video">影片畫面（黑條字幕）</option><option value="black">黑背景（只用聲音，歌名＋字幕）</option></select></label></div>
+<div id="compBarOpts">
+<div class="row"><label>字幕底 <select id="compBarMode" aria-label="字幕底"><option value="bar">黑條底（遮原字幕）</option><option value="none">無黑底（直接上字幕，字加粗描邊）</option></select></label></div>
+<div class="row" id="compBarHRow"><label>黑條高度 <input type="range" id="barH" min="10" max="40" step="1" value="23" aria-label="黑條高度百分比"> <b id="barHVal">23%</b></label></div>
+<div class="row"><label><span id="barOffLabel">黑條距底</span> <input type="range" id="barOff" min="0" max="20" step="1" value="0" aria-label="黑條距底百分比"> <b id="barOffVal">0%</b></label><span class="hint" id="barOffHint">預設遮底部約 23%，位置可微調避開原字幕</span></div>
+</div>
+</div>
+<div id="compMusicOpts">
+<div class="row"><label>歌名 <input type="text" id="compTitle" placeholder="開頭顯示的歌名（預設用檔名）" aria-label="歌名"></label> <label><input type="checkbox" id="compTitleAlways"> 歌名一直顯示（放上方，不被字幕蓋住）</label>
+<label>字幕位置 <select id="compSubPos" aria-label="字幕位置"><option value="center">中央</option><option value="bottom">底部</option></select></label></div>
+</div>
+<div class="row"><label>輸出格式 <select id="compFormat" aria-label="輸出格式">
+<option value="mp4" selected>MP4（優先）</option>
+<option value="webm">WebM</option>
+</select></label><span class="hint">預設 MP4；若瀏覽器不支援 MP4 錄製，會自動改用 WebM 並提示</span></div>
+<div class="row"><label>字型 <select id="compFont" aria-label="合成字型">
+<option value="serif">Noto Serif TC（襯線）</option>
+<option value="sans">Noto Sans TC（黑體）</option>
+<option value="kai">標楷體</option>
+<option value="ming">新細明體</option>
+<option value="jhenghei">微軟正黑體</option>
+</select></label><span class="hint">合成畫面用（系統字型，逐字寬度固定計算不跳動）；ASS 匯出字型固定 Noto Serif CJK TC</span></div>
+<canvas id="compCanvas" width="640" height="360" aria-label="合成預覽畫面"></canvas>
+<div class="row" style="margin-top:10px">
+<button id="compPreviewBtn" type="button">預覽一幀</button>
+<button id="compRecBtn" class="primary" type="button">開始合成錄製</button>
+<button id="compStopBtn" type="button" disabled>停止</button>
+<span class="hint" id="compProg"></span>
+</div>
+<p class="msg" id="compMsg" aria-live="polite"></p>
+<div class="row" id="compDlRow" style="display:none"><a id="compDl" class="dl-link" href="#" download>下載合成影片</a><span class="hint" id="compDlInfo"></span></div>
+</section>
+
+<section class="panel">
+<h2>ffmpeg 指令（在自己電腦合成，較快）</h2>
+<p class="hint">不想即時錄製的話，把匯出的 ASS 和媒體檔放在一起，在電腦用 ffmpeg 合成（需含 libass 的 ffmpeg，多數版本都有）。ffmpeg 下載點：<a href="https://www.ffmpeg.org/" target="_blank" rel="noopener">https://www.ffmpeg.org/</a></p>
+<h3 id="cmd1Title">影片＋字幕（黑條遮原字幕）</h3>
+<pre class="cmd" id="ffmpegCmd1"></pre>
+<div class="row"><button id="copyCmd1" type="button">複製指令</button><span class="hint" id="ffmpegCmd1Note"></span></div>
+<p class="hint" id="cmd1Hint">drawbox 在底部畫黑條遮原字幕，ass 濾鏡再把逐字字幕疊上去；-c:a copy 表示聲音直接複製不重編。</p>
+<h3>音樂＋黑底字幕</h3>
+<pre class="cmd" id="ffmpegCmd2"></pre>
+<div class="row"><button id="copyCmd2" type="button">複製指令</button></div>
+<p class="hint">color 來源產生 1280×720 黑底畫面（30 fps），ass 濾鏡疊字幕，-shortest 以音樂長度為準。ASS 的 PlayRes 是 638×360，播放器會等比縮放到 1280×720。ffmpeg 版字幕在底部（依 ASS 樣式），不含瀏覽器合成的歌名與中央字幕位置；song.mp3、ktv.ass、out.mp4 換成你的檔名。</p>
+<h3>ASS 樣式參數說明</h3>
+<ul class="param-list">
+<li><b>PlayResX / PlayResY</b>：字幕設計解析度（638×360）；播放器依影片尺寸等比縮放字幕。</li>
+<li><b>Fontname</b>：字型（Noto Serif CJK TC）；電腦沒裝時播放器會自動換字型。</li>
+<li><b>Fontsize</b>：字級（54，以 PlayRes 為單位）。</li>
+<li><b>PrimaryColour</b>：已唱顏色 &amp;H0000FFFF（ASS 顏色是 &amp;HAABBGGRR 順序：透明度、藍、綠、紅；此值=黃色）。</li>
+<li><b>SecondaryColour</b>：未唱顏色 &amp;H00FFFFFF（白色）；逐字 \k 上色就是從 Secondary 變到 Primary。</li>
+<li><b>OutlineColour / BackColour</b>：描邊色（黑）與底框色 &amp;H96000000（半透明黑）。</li>
+<li><b>Bold</b>：-1 = 粗體。</li>
+<li><b>ScaleX / ScaleY</b>：水平/垂直縮放（145 / 100）；ScaleX 145 把字拉寬。</li>
+<li><b>Spacing</b>：字距（6）。</li>
+<li><b>BorderStyle</b>：3 = 不透明底框（用 BackColour 墊底）；1 = 描邊＋陰影。</li>
+<li><b>Outline / Shadow</b>：描邊寬（2）與陰影距離（0）。</li>
+<li><b>Alignment</b>：2 = 底部置中（九宮格位置）。</li>
+<li><b>MarginL / MarginR / MarginV</b>：左右邊距（0）與距底邊距（22）。</li>
+<li><b>WrapStyle</b>：2 = 不自動換行（一句一行）。</li>
+<li><b>\k&lt;百分秒&gt;</b>：逐字上色時間；每個字前面的 \k 數字是該字唱的時間（百分之一秒），字間空的 \k 用來填間隔。</li>
+</ul>
+</section>
+</main>
+
+</body>
+</html>
