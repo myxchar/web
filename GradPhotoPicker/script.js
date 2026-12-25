@@ -8,8 +8,20 @@ syncTopbarHeight();
 window.addEventListener("resize", syncTopbarHeight);
 if(typeof ResizeObserver==="function"){ var tb=document.querySelector(".topbar"); if(tb) new ResizeObserver(syncTopbarHeight).observe(tb); }
 var SUPPORTED = ["jpg","jpeg","png","gif","bmp","webp","tif","tiff","heic","heif","avif"];
-/* 以 showDirectoryPicker 是否存在判斷能否選資料夾讀寫，不靠螢幕寬度 */
-var folderPickerSupported = typeof window.showDirectoryPicker === "function";
+/* 能否整理 = 有 showDirectoryPicker（File System Access API）且不是手機/平板。
+   Android Chrome 已有 showDirectoryPicker，只看 API 會誤判支援、橫幅不出現，
+   但手機選資料夾整理仍受限，Dai 要求手機一進來就看到大字橫幅。
+   手機判斷：userAgentData.mobile 或 UA 含 Android/iPhone/iPad/iPod/Mobile，
+   或 iPad 偽裝 Macintosh 但有觸控（maxTouchPoints>1）。
+   桌面觸控筆電 UA 是 Windows/Macintosh 且 userAgentData.mobile=false，不誤判。 */
+var isMobileDevice = (function(){
+  var ua = (navigator && navigator.userAgent) || "";
+  if(navigator && navigator.userAgentData && navigator.userAgentData.mobile) return true;
+  if(/Android|iPhone|iPad|iPod|Mobile/i.test(ua)) return true;
+  if(/Macintosh/i.test(ua) && navigator && navigator.maxTouchPoints > 1) return true;
+  return false;
+})();
+var folderPickerSupported = typeof window.showDirectoryPicker === "function" && !isMobileDevice;
 var HUES = [174, 24, 262, 96, 338, 205, 46, 140, 300, 12, 190, 70];
 /* 三種模式：personal 證件照、salon 沙龍照（功能相同、進度分開）、group 生活照分組 */
 function isPersonalMode(mode){ return mode === "personal" || mode === "salon"; }
@@ -1907,8 +1919,8 @@ function pickFolderForMode(targetMode){
     reopenRememberedFolder(targetMode);
     return;
   }
-  if(!window.showDirectoryPicker){
-    showBanner("這個瀏覽器不支援選擇資料夾讀寫。請改用 Windows 11 的 Edge 或 Chrome 開啟本頁。", "err");
+  if(!folderPickerSupported){
+    showBanner("手機不能整理照片，請改用 Windows 11 的 Edge 或 Chrome 開啟本頁。", "err");
     return;
   }
   (async function(){
@@ -1941,6 +1953,41 @@ function pickFolderForMode(targetMode){
   })();
 }
 
+/* ---------------- dialog top layer ----------------
+   說明/確認/lightbox 一律 showModal 進 top layer（sticky 工具列不可能蓋住）；
+   若 dialog 已用非 modal 方式開著，先關掉再 showModal。
+   同時以 inline !important 明確置中定位，避免舊 CSS 快取或
+   inset/margin:auto/fit-content 組合讓長內容上緣跑到 sticky 列底下。 */
+function showDialogModal(dlg){
+  if(!dlg) return false;
+  if(dlg.parentNode !== document.body) document.body.appendChild(dlg);
+  else document.body.appendChild(dlg); /* 移到 body 最後，fallback 時也在最上 */
+  var st = dlg.style;
+  st.setProperty("position", "fixed", "important");
+  st.setProperty("top", "50%", "important");
+  st.setProperty("left", "50%", "important");
+  st.setProperty("right", "auto", "important");
+  st.setProperty("bottom", "auto", "important");
+  st.setProperty("transform", "translate(-50%,-50%)", "important");
+  st.setProperty("margin", "0", "important");
+  st.setProperty("z-index", "2147483647", "important");
+  if(dlg.open){
+    try{ dlg.close(); }catch(e){ dlg.removeAttribute("open"); }
+  }
+  try{
+    if(typeof dlg.showModal === "function"){ dlg.showModal(); return true; }
+    throw new Error("showModal not supported");
+  }catch(e){
+    dlg.setAttribute("open", "");
+    return false;
+  }
+}
+function closeDialog(dlg){
+  if(!dlg) return;
+  if(typeof dlg.close === "function" && dlg.open) dlg.close();
+  else dlg.removeAttribute("open");
+}
+
 /* ---------------- confirm dialog ---------------- */
 var confirmResolve = null;
 function askConfirm(title, bodyHTML, okText, cancelText){
@@ -1950,13 +1997,11 @@ function askConfirm(title, bodyHTML, okText, cancelText){
     $("confirmBody").innerHTML = bodyHTML;
     $("confirmOk").textContent = okText || "確認執行";
     $("confirmCancel").textContent = cancelText || "取消";
-    var dlg = $("confirmDialog");
-    if(dlg.showModal) dlg.showModal(); else dlg.setAttribute("open", "");
+    showDialogModal($("confirmDialog"));
   });
 }
 function closeConfirm(result){
-  var dlg = $("confirmDialog");
-  if(dlg.close) dlg.close(); else dlg.removeAttribute("open");
+  closeDialog($("confirmDialog"));
   if(confirmResolve){ var r = confirmResolve; confirmResolve = null; r(result); }
 }
 
@@ -2543,8 +2588,8 @@ function openLightbox(idx, list){
   if(lbList.indexOf(lbIndex) < 0) lbList = [lbIndex];
   showLightbox();
   var dlg = $("lightbox");
-  if(dlg.open) return; /* 已開啟時只換圖，避免重複 showModal */
-  if(dlg.showModal) dlg.showModal(); else dlg.setAttribute("open", "");
+  if(dlg.open && dlg.__modalTop) return; /* 已在 top layer 時只換圖 */
+  dlg.__modalTop = showDialogModal(dlg);
 }
 /* 分組照放大清單：已分配只含同一組、未分配只含未分配，
    上一張／下一張不會跳到別組（跟證件照只在同一座號切換一樣） */
@@ -2572,7 +2617,8 @@ function lbStep(dir){
 }
 function closeLightbox(){
   var dlg = $("lightbox");
-  if(dlg.close) dlg.close(); else dlg.removeAttribute("open");
+  if(dlg) dlg.__modalTop = false;
+  closeDialog(dlg);
 }
 function updateSeatViewingHighlight(){
   document.querySelectorAll("[data-seat-card]").forEach(function(card){
@@ -3692,6 +3738,90 @@ function resetActiveSession(mode){
   applyThumb();
   render();
 }
+/* ---------------- 回初始畫面（點標題，像重開程式） ----------------
+   清除三種模式在記憶體中的載入狀態，回到未選資料夾的簡短說明畫面。
+   不刪除：各資料夾內的進度狀態檔、記住的資料夾（IndexedDB/localStorage）、
+   選項設定、HEIC 解碼快取。下次選同一資料夾可接著做。
+   重置前先把各模式最新進度寫回各自資料夾（進度本來就自動保存，
+   這裡是把 700ms debounce 內尚未寫入的變更先 flush）；
+   任一模式保存失敗時跳確認，取消就不重置，避免遺失未保存進度。 */
+var resettingToHome = false;
+async function flushModeProgressForReset(mode){
+  var f = modeFields(mode);
+  if(!f || !f.dirHandle || !f.photos || !f.photos.length) return true;
+  if(mode === state.mode){
+    if(autosaveTimer){ clearTimeout(autosaveTimer); autosaveTimer = null; }
+    var guard = 0;
+    while(autosaveWriting && guard++ < 200){
+      await new Promise(function(r){ setTimeout(r, 50); });
+    }
+    var ok = await saveStateNow(true);
+    return !!ok && !state.pendingStateDownload;
+  }
+  var saved = await saveModeProgress(mode);
+  return !!saved && !f.pendingStateDownload;
+}
+async function resetToInitialScreen(){
+  if(resettingToHome) return;
+  var anyRunning = state.running || ["personal","salon","group"].some(function(m){
+    var f = modeFields(m); return !!(f && f.running);
+  });
+  if(anyRunning){
+    showBanner("正在輸出／搬移照片中，請等處理完成再回初始畫面，避免中斷檔案操作。", "warn");
+    return;
+  }
+  resettingToHome = true;
+  try{
+    /* 先把目前模式收進 sessions，統一逐模式 flush */
+    var prevSession = sessions[state.mode];
+    if(state.dirHandle || state.photos.length){
+      sessions[state.mode] = captureSession();
+    }
+    var failures = [];
+    var modes = ["personal","salon","group"];
+    for(var i = 0; i < modes.length; i++){
+      var ok = await flushModeProgressForReset(modes[i]);
+      if(!ok) failures.push(modeLabel(modes[i]));
+    }
+    if(failures.length){
+      var proceed = await askConfirm("回初始畫面",
+        "<p><b>" + failures.join("、") + "</b>的最新進度無法自動保存到資料夾" +
+        "（可能沒有讀寫權限或保存失敗）。</p>" +
+        "<p>現在回初始畫面，未保存的變更與待下載的狀態 JSON 備援會消失；" +
+        "資料夾裡最後一次成功保存的進度仍保留，下次選同一資料夾會回到那個狀態。</p>" +
+        "<p>建議先取消，到「選項 → 進度保存」下載狀態 JSON 備援後再回初始畫面。</p>",
+        "仍要回初始畫面（捨棄未保存變更）");
+      if(!proceed){
+        sessions[state.mode] = prevSession;
+        return;
+      }
+    }
+    /* 釋放照片 object URL（含 HEIC 解碼圖），再清三模式 session */
+    modes.forEach(function(m){
+      var f = modeFields(m);
+      if(f && f.photos) f.photos.forEach(function(ph){
+        if(ph.url) URL.revokeObjectURL(ph.url);
+        if(ph.heicUrl) URL.revokeObjectURL(ph.heicUrl);
+      });
+    });
+    sessions = {personal:null, salon:null, group:null};
+    heicQueue = [];
+    if(autosaveTimer){ clearTimeout(autosaveTimer); autosaveTimer = null; }
+    autosaveQueued = false;
+    setDrawer(false);
+    closeHelp();
+    closeLightbox();
+    hideBanner();
+    var log = $("logBox");
+    if(log){ log.innerHTML = ""; log.classList.remove("show"); }
+    var prog = $("progressArea");
+    if(prog) prog.hidden = true;
+    resetActiveSession("personal");
+    window.scrollTo(0, 0);
+  }finally{
+    resettingToHome = false;
+  }
+}
 async function switchToModeSession(mode){
   var target = sessions[mode];
   if(!target || !target.fields.dirHandle) return false;
@@ -3990,10 +4120,53 @@ async function clearBrowserStorage(){
 }
 
 /* ---------------- events ---------------- */
+if($("brandHomeBtn")) $("brandHomeBtn").addEventListener("click", function(){ resetToInitialScreen(); });
 $("pickPersonalBtn").addEventListener("click", function(){ pickFolderForMode("personal"); });
 $("pickSalonBtn").addEventListener("click", function(){ pickFolderForMode("salon"); });
 $("pickGroupBtn").addEventListener("click", function(){ pickFolderForMode("group"); });
 $("optionsBtn").addEventListener("click", function(){ setDrawer(!drawerOpen()); });
+/* ---------------- 詳細說明（? 按鈕） ---------------- */
+function openHelp(){
+  var dlg = $("helpDialog"); if(!dlg) return;
+  var body = dlg.querySelector(".help-body");
+  if(body) body.scrollTop = 0;
+  dlg.scrollTop = 0;
+  showDialogModal(dlg);
+}
+function closeHelp(){
+  closeDialog($("helpDialog"));
+}
+if($("helpBtn")) $("helpBtn").addEventListener("click", openHelp);
+/* 工具列小「？」說明（details.toolbar-help）：開啟時把所在 sticky 工具列
+   整層拉高（.help-open，z-index:90），否則彈出框困在工具列 z-index:30 的
+   stacking context 內，會被後面的組別 chips 列蓋住。toggle 事件不冒泡，
+   用 capture 攔截；同時只開一個，點外面/Esc 關閉。 */
+document.addEventListener("toggle", function(ev){
+  var det = ev.target;
+  if(!det || !det.classList || !det.classList.contains("toolbar-help")) return;
+  if(det.open){
+    document.querySelectorAll("details.toolbar-help[open]").forEach(function(o){
+      if(o !== det) o.removeAttribute("open");
+    });
+  }
+  document.querySelectorAll(".personal-toolbar.help-open,.group-toolbar.help-open").forEach(function(tb){
+    if(!tb.querySelector("details.toolbar-help[open]")) tb.classList.remove("help-open");
+  });
+  var bar = det.closest(".personal-toolbar,.group-toolbar");
+  if(bar) bar.classList.toggle("help-open", !!det.open);
+}, true);
+document.addEventListener("click", function(ev){
+  document.querySelectorAll("details.toolbar-help[open]").forEach(function(o){
+    if(!o.contains(ev.target)) o.removeAttribute("open");
+  });
+});
+document.addEventListener("keydown", function(ev){
+  if(ev.key !== "Escape") return;
+  document.querySelectorAll("details.toolbar-help[open]").forEach(function(o){ o.removeAttribute("open"); });
+});
+if($("helpCloseBtn")) $("helpCloseBtn").addEventListener("click", closeHelp);
+if($("helpCloseBtn2")) $("helpCloseBtn2").addEventListener("click", closeHelp);
+if($("helpDialog")) $("helpDialog").addEventListener("click", function(ev){ if(ev.target === this) closeHelp(); });
 $("optionsCloseBtn").addEventListener("click", function(){ setDrawer(false); });
 function refreshHeicCacheInfo(){
   var el = $("heicCacheInfo"); if(!el) return;

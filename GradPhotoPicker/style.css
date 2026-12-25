@@ -66,9 +66,11 @@
   }
   .topbar .btn{min-height:50px;padding:10px 22px;font-size:1.02rem}
   .topbar .spacer{flex:1}
-  /* 標題是純文字，不是按鈕：無邊框、無底色、不可點，字體加大與按鈕區隔 */
-  /* 標題與按鈕群組明顯分開：留白＋細分隔線，標題純文字、按鈕只留主標題 */
-  .brand{display:flex;flex-direction:column;justify-content:center;line-height:1.2;padding:2px 28px 2px 2px;margin-right:18px;border-right:1px solid var(--line);cursor:default;user-select:none;-webkit-user-select:none;min-width:0}
+  /* 標題是回初始畫面的按鈕（像重開程式）：無邊框、無底色，hover 提示可點 */
+  /* 標題與按鈕群組明顯分開：留白＋細分隔線 */
+  .brand{display:flex;flex-direction:column;justify-content:center;line-height:1.2;padding:2px 28px 2px 2px;margin-right:18px;border:none;border-right:1px solid var(--line);background:transparent;font:inherit;text-align:left;cursor:pointer;color:inherit;min-width:0;appearance:none;-webkit-appearance:none}
+  .brand:hover{opacity:.75}
+  .brand:hover .brand-name{text-decoration:underline}
   .brand .brand-name{font-weight:900;font-size:1.42rem;letter-spacing:.04em;white-space:nowrap}
   .brand .brand-sub{font-weight:700;font-size:.86rem;color:var(--accent);letter-spacing:.06em;white-space:nowrap;margin-top:2px}
   .mode-pick-btn{align-items:center;justify-content:center;line-height:1.25;text-align:center}
@@ -78,12 +80,14 @@
   .save-status.ok{color:var(--ok-ink);border-color:#9fd3ae}
   .save-status.err{color:var(--err-ink);background:var(--err-bg);border-color:#e5a3a3}
   [hidden]{display:none!important}
+  /* 不支援環境（手機等）：頁面最上方大字橫幅，一進來就看到，不用試按鍵或滑到底 */
   .unsupported-banner{
-    background:var(--warn-bg);color:var(--warn-ink);
-    border-bottom:2px solid var(--warn-line);
-    padding:10px 18px;font-weight:800;text-align:center;line-height:1.45;
+    background:#b91c1c;color:#fff;
+    border-bottom:4px solid #7f1d1d;
+    padding:26px 18px;font-weight:900;text-align:center;line-height:1.35;
   }
-  .unsupported-banner span{display:block;font-weight:600;font-size:.92rem}
+  .unsupported-banner .unsupported-title{display:block;font-size:clamp(1.7rem,7vw,2.6rem);letter-spacing:.02em}
+  .unsupported-banner span{display:block;font-weight:700;font-size:1.05rem;margin-top:10px;color:#fee2e2}
   .mode-pick-btn:disabled{flex-direction:column;gap:2px}
   .mode-pick-btn:disabled::after{
     content:"不支援";font-size:.72rem;font-weight:700;line-height:1.5;
@@ -110,15 +114,36 @@
   .note{font-size:.9rem;color:var(--muted);margin:6px 0}
   .empty{
     background:var(--surface);border:1px dashed var(--line);border-radius:var(--radius);
-    padding:28px;box-shadow:var(--shadow);max-width:980px;margin:24px auto;
+    padding:20px 24px;box-shadow:var(--shadow);max-width:980px;margin:16px auto;
   }
   .empty h2{margin:0 0 12px;font-size:1.25rem}
+  .empty .local-note{color:#dc2626;font-size:.92rem;font-weight:800;margin-left:8px}
+  @media (prefers-color-scheme: dark){.empty .local-note{color:#f87171}}
   .empty ol{margin:0 0 14px;padding-left:1.4em}
   .empty li{margin-bottom:8px}
   .empty .modes{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:16px}
   .empty .mode-card{background:var(--surface2);border:1px solid var(--line);border-radius:12px;padding:14px}
   .empty .mode-card h3{margin:0 0 6px;font-size:1.02rem}
   .empty .mode-card p{margin:0;color:var(--muted);font-size:.94rem}
+/* ---------- 簡短說明 + ? 詳細說明 ---------- */
+  .topbar .help-btn{width:50px;min-height:50px;padding:0;border-radius:999px;font-size:1.3rem;font-weight:900;line-height:1;flex:none}
+  .empty .short-intro{margin:0 0 4px;color:var(--muted)}
+  .empty .short-warn{margin:14px 0 0}
+  @media (max-width:640px){.empty .modes{grid-template-columns:1fr}}
+  .help-dialog{width:min(920px,calc(100vw - 28px));max-width:min(920px,calc(100vw - 28px));max-height:min(88dvh,calc(100dvh - 28px));overflow:hidden;padding:0}
+  .help-dialog[open]{display:flex;flex-direction:column}
+  .help-head{position:static;flex:none;display:flex;align-items:center;gap:12px;background:var(--surface);padding:16px 22px 10px;margin:0;border-bottom:1px solid var(--line)}
+  .help-body{overflow-y:auto;min-height:0;padding:16px 22px 6px}
+  .help-dialog .dlg-actions{flex:none;margin:0;padding:12px 22px 18px;border-top:1px solid var(--line);background:var(--surface)}
+  .help-head h2{flex:1;margin:0}
+  .help-body .help-subtitle{margin:0 0 12px;font-size:1.08rem}
+  .help-body ol{margin:0 0 14px;padding-left:1.4em}
+  .help-body li{margin-bottom:8px}
+  .help-body .modes{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:16px}
+  .help-body .mode-card{background:var(--surface2);border:1px solid var(--line);border-radius:12px;padding:14px}
+  .help-body .mode-card h3{margin:0 0 6px;font-size:1.02rem}
+  .help-body .mode-card p{margin:0;color:var(--muted);font-size:.94rem}
+  @media (max-width:640px){.help-body .modes{grid-template-columns:1fr}.topbar .help-btn{width:44px;min-height:44px}}
   /* ---------- options: full-screen categorized grid ---------- */
   .overlay{
     position:fixed;inset:0;z-index:70;background:rgba(10,18,26,.45);display:none;
@@ -344,10 +369,20 @@
   .toolbar-help[open] summary{background:var(--accent-soft);color:var(--accent);border-color:var(--accent)}
   .toolbar-help .help-body{
     position:absolute;top:calc(100% + 8px);left:0;z-index:45;
-    width:min(540px,88vw);background:var(--surface);border:1px solid var(--line);
+    width:min(540px,88vw);max-height:min(70dvh,560px);overflow-y:auto;
+    background:var(--surface);border:1px solid var(--line);
     border-radius:12px;box-shadow:0 10px 30px rgba(15,30,45,.25);
     padding:12px 14px;font-size:.94rem;line-height:1.55;font-weight:500;
   }
+  /* 工具列小「？」說明彈出框被擋根因：彈出框在 sticky 工具列（z-index:30）
+     的 stacking context 內，z-index:45 只在該 context 內有效；後面的組別
+     chips 列同為 sticky z-index:30、DOM 較後，會蓋住彈出框上半。
+     修法：說明開啟時把所在工具列整層拉到 90（高於 topbar 50、底部列 65、
+     drawer 80），彈出框才完整在最上層。:has 為主、JS .help-open 為備援。 */
+  .personal-toolbar:has(.toolbar-help[open]),
+  .group-toolbar:has(.toolbar-help[open]),
+  .personal-toolbar.help-open,
+  .group-toolbar.help-open{z-index:90}
   @media (max-width:640px){.personal-toolbar .pt-meta{white-space:normal}}
   .seat-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(168px,100%),1fr));gap:12px}
   .seat-card{
@@ -487,7 +522,12 @@
   #returnAlbumBtn:hover:not(:disabled){background:#b45309;border-color:#8a3f06}
   #progressArea{max-width:1920px;margin:0 auto 8px}
   #progressArea .note{margin:2px 0 0}
+  /* 所有 dialog（說明/確認/lightbox）最高層：JS 以 showModal 進 top layer，
+     非 modal fallback 靠此 z-index；明確 top/left 50% + transform 置中，
+     不用 inset:0 + margin:auto + height:fit-content（長內容時上緣可能被 sticky 列遮住） */
   dialog{
+    position:fixed;top:50%;left:50%;right:auto;bottom:auto;transform:translate(-50%,-50%);
+    margin:0;z-index:2147483647;height:auto;max-height:calc(100dvh - 28px);overflow-y:auto;
     border:1px solid var(--line);border-radius:16px;background:var(--surface);color:var(--ink);
     max-width:min(640px,calc(100vw - 28px));width:100%;padding:22px;box-shadow:0 12px 40px rgba(0,0,0,.35);
   }
