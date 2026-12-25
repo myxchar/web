@@ -989,7 +989,7 @@ td.sel,th.sel{background:var(--sel)}tbody td{cursor:pointer}.w0{background:#e8f6
 <div id="chartWrap"></div>
 <div class="muted" id="selInfo"></div>
 </section>
-<section class="card"><div class="tableWrap" id="tableWrap"></div></section>
+<section class="card" id="tableCard"><div class="tableWrap" id="tableWrap"></div></section>
 <div id="status"></div>
 </main>
 <dialog id="optionsDialog" aria-label="選項">
@@ -1000,7 +1000,7 @@ td.sel,th.sel{background:var(--sel)}tbody td{cursor:pointer}.w0{background:#e8f6
 <fieldset><legend>顯示欄位</legend><div class="opt-fields" id="optFields"></div></fieldset>
 <div class="opt-row"><label for="optTempUnit">溫度單位</label><select id="optTempUnit"><option value="C">°C</option><option value="F">°F</option></select>
 <label for="optWindUnit">風速單位</label><select id="optWindUnit"><option value="ms">m/s</option><option value="kmh">km/h</option></select></div>
-<div class="opt-row"><span>逐時圖表</span><label><input type="checkbox" id="optChart"> 顯示圖表</label></div>
+<div class="opt-row"><span>逐時圖表</span><label><input type="checkbox" id="optChart"> 顯示圖表</label><span style="font-weight:700">詳細表格</span><label><input type="checkbox" id="optTable"> 顯示表格</label></div>
 <div class="opt-row"><label for="optFontSize">字體大小</label><select id="optFontSize"><option value="s">小</option><option value="m">中</option><option value="l">大</option></select>
 <label for="optTheme">深色模式</label><select id="optTheme"><option value="auto">跟隨系統</option><option value="light">亮色</option><option value="dark">暗色</option></select></div>
 <div class="muted">設定會自動保存在這台裝置的瀏覽器，下次開啟保留。</div>
@@ -1019,7 +1019,7 @@ const HOURLY="temperature_2m,apparent_temperature,precipitation,precipitation_pr
 const ARCHIVE_HOURLY="temperature_2m,apparent_temperature,precipitation,relative_humidity_2m,shortwave_radiation,wind_speed_10m,wind_gusts_10m,wind_direction_10m,weather_code";
 let county="桃園市",town="桃園區",days=[],selDay=2,selHour=new Date().getHours(),loading=false,lastOk=null,lastCur=null;
 const FIELD_DEFS=[["weather","天氣圖示"],["temp","溫度"],["feel","體感"],["rain","降雨量"],["prob","降雨機率"],["humidity","濕度"],["uv","紫外線"],["sun","日照"],["wind","風速"],["gust","陣風"],["dir","風向"]];
-let opts={defaultCounty:"",defaultTown:"",days:7,fields:Object.fromEntries(FIELD_DEFS.map(([k])=>[k,true])),tempUnit:"C",windUnit:"ms",chart:true,fontSize:"m",theme:"auto"};
+let opts={defaultCounty:"",defaultTown:"",days:7,fields:Object.fromEntries(FIELD_DEFS.map(([k])=>[k,true])),tempUnit:"C",windUnit:"ms",chart:true,table:true,fontSize:"m",theme:"auto"};
 try{const o=JSON.parse(localStorage.getItem("weather-options-v1")||"null");if(o&&typeof o==="object"){
  if(typeof o.defaultCounty==="string"&&LOCATIONS[o.defaultCounty])opts.defaultCounty=o.defaultCounty;
  if(typeof o.defaultTown==="string")opts.defaultTown=o.defaultTown;
@@ -1028,6 +1028,7 @@ try{const o=JSON.parse(localStorage.getItem("weather-options-v1")||"null");if(o&
  if(o.tempUnit==="F"||o.tempUnit==="C")opts.tempUnit=o.tempUnit;
  if(o.windUnit==="kmh"||o.windUnit==="ms")opts.windUnit=o.windUnit;
  if(typeof o.chart==="boolean")opts.chart=o.chart;
+ if(typeof o.table==="boolean")opts.table=o.table;
  if(["s","m","l"].includes(o.fontSize))opts.fontSize=o.fontSize;
  if(["auto","light","dark"].includes(o.theme))opts.theme=o.theme;
 }}catch(e){}
@@ -1158,6 +1159,7 @@ function applyOpts(){
  root.style.setProperty("--zoom",{s:"0.9",m:"1",l:"1.15"}[opts.fontSize]);
  root.style.setProperty("--ndays",String(opts.days));
  $("#chartCard").style.display=opts.chart?"":"none";
+ $("#tableCard").style.display=opts.table?"":"none";
  document.querySelectorAll("[data-legend]").forEach(el=>{
   el.style.display=opts.fields[el.dataset.legend]?"":"none";
   const label=el.querySelector(".legend-label");
@@ -1166,7 +1168,7 @@ function applyOpts(){
  $("#windScale").textContent=opts.windUnit==="kmh"?"風速色階：<11 / 11–22 / 22–36 / 36–50 / ≥50 km/h":"風速色階：<3 / 3–6 / 6–10 / 10–14 / ≥14 m/s";
  $("#optDays").value=String(opts.days);
  $("#optTempUnit").value=opts.tempUnit;$("#optWindUnit").value=opts.windUnit;
- $("#optChart").checked=opts.chart;$("#optFontSize").value=opts.fontSize;$("#optTheme").value=opts.theme;
+ $("#optChart").checked=opts.chart;$("#optTable").checked=opts.table;$("#optFontSize").value=opts.fontSize;$("#optTheme").value=opts.theme;
  document.querySelectorAll("#optFields input[type=checkbox]").forEach(cb=>cb.checked=!!opts.fields[cb.value]);
 }
 function fillOptTowns(){
@@ -1198,6 +1200,7 @@ $("#optDays").onchange=e=>{opts.days=+e.target.value;selDay=pastDays();saveOpts(
 $("#optTempUnit").onchange=e=>{opts.tempUnit=e.target.value;saveOpts();rerender()};
 $("#optWindUnit").onchange=e=>{opts.windUnit=e.target.value;saveOpts();rerender()};
 $("#optChart").onchange=e=>{opts.chart=e.target.checked;saveOpts();rerender()};
+$("#optTable").onchange=e=>{opts.table=e.target.checked;saveOpts();rerender()};
 $("#optFontSize").onchange=e=>{opts.fontSize=e.target.value;saveOpts();applyOpts()};
 $("#optTheme").onchange=e=>{opts.theme=e.target.value;saveOpts();applyOpts()};
 window.WeatherOpts={get:()=>opts,applyOpts};
