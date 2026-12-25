@@ -3,10 +3,10 @@
 <head>
 <script>
     document.documentElement.style.visibility = 'hidden';
-    const APP_VER = "1.00d";
+    const APP_VER = "1.0.0";
 </script>
 
-<script src="../loader_engine.js?ver=1.00d"></script>
+<script src="../loader_engine.js?ver=1.0.0"></script>
 
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -18,48 +18,78 @@
 <meta name="apple-mobile-web-app-title" content="天氣預報">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <style>
-:root{color-scheme:light dark;--bg:#f4f7fb;--card:#fff;--text:#17202b;--muted:#667085;--line:#dbe3ee;--accent:#1677ff;--accent2:#ff7a1a;--rain:#2f9eec;--sun:#e6a700;--gust:#8b5cf6;--sel:#fff3d6;--bar:#ffffffee}
-@media(prefers-color-scheme:dark){:root{--bg:#0d1420;--card:#16202f;--text:#edf3fa;--muted:#9fb0c3;--line:#2a3a4f;--sel:#3a2f14;--bar:#16202fee}}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Noto Sans TC","Microsoft JhengHei",sans-serif;padding:12px 12px 92px}
-main{max-width:980px;margin:auto}h1{font-size:24px;margin:2px 0}.sub{color:var(--muted);font-size:13px;margin-bottom:10px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px;margin:10px 0;box-shadow:0 2px 10px #0000000d}
+:root{color-scheme:light dark;--zoom:1;--ndays:7;--bg:#f4f7fb;--card:#fff;--text:#17202b;--muted:#667085;--line:#dbe3ee;--accent:#1677ff;--accent2:#ff7a1a;--rain:#2f9eec;--sun:#e6a700;--gust:#8b5cf6;--sel:#fff3d6;--bar:#ffffffee}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0d1420;--card:#16202f;--text:#edf3fa;--muted:#9fb0c3;--line:#2a3a4f;--sel:#3a2f14;--bar:#16202fee}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#0d1420;--card:#16202f;--text:#edf3fa;--muted:#9fb0c3;--line:#2a3a4f;--sel:#3a2f14;--bar:#16202fee}
+:root[data-theme="light"]{color-scheme:light}
+*{box-sizing:border-box}html,body{overflow-x:hidden;overflow-x:clip;max-width:100%}body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Noto Sans TC","Microsoft JhengHei",sans-serif;padding:12px 12px 92px}
+main{max-width:980px;width:100%;min-width:0;margin:auto;zoom:var(--zoom)}h1{font-size:24px;margin:2px 0}.sub{color:var(--muted);font-size:13px;margin-bottom:10px}
+.card{max-width:100%;min-width:0;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px;margin:10px 0;box-shadow:0 2px 10px #0000000d}
 #now{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center}.nowbig{font-size:22px;font-weight:800}.nowitem{font-size:15px}.muted{color:var(--muted);font-size:13px}
-#dates{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}.date{border:1px solid var(--line);background:var(--card);color:var(--text);border-radius:12px;padding:8px 2px;cursor:pointer;text-align:center;font:inherit}
+#dates{display:grid;grid-template-columns:repeat(var(--ndays),minmax(0,1fr));gap:6px;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:thin;padding:3px 2px;max-width:100%}#dates.many{grid-template-columns:repeat(var(--ndays),minmax(64px,1fr))}.date{min-width:0;overflow:hidden;border:1px solid var(--line);background:var(--card);color:var(--text);border-radius:12px;padding:8px 2px;cursor:pointer;text-align:center;font:inherit}
 .date.sel{border-color:var(--accent);outline:2px solid color-mix(in srgb,var(--accent) 35%,transparent)}.date.today{font-weight:800}.date .ic{font-size:22px}.date small{display:block;color:var(--muted);font-size:11px;line-height:1.35}
 #chartWrap{overflow:hidden}#chart{width:100%;height:auto;display:block;touch-action:pan-y}.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--muted)}
-.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:4px}.tableWrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:4px}.tableWrap{overflow-x:auto;-webkit-overflow-scrolling:touch;max-width:100%}
 table{border-collapse:separate;border-spacing:0;min-width:980px;width:100%;font-size:14px}th,td{border-bottom:1px solid var(--line);border-right:1px solid var(--line);padding:7px 6px;text-align:center;white-space:nowrap}
 th:first-child,td:first-child{position:sticky;left:0;z-index:3;background:var(--card);text-align:left;font-weight:700;box-shadow:3px 0 5px #0002;min-width:118px}
 td.sel,th.sel{background:var(--sel)}tbody td{cursor:pointer}.w0{background:#e8f6ee}.w1{background:#fff4cc}.w2{background:#ffe1b8}.w3{background:#ffc9c9}.w4{background:#f3b8ff}
-@media(prefers-color-scheme:dark){.w0{background:#173626}.w1{background:#3d3412}.w2{background:#4a2d10}.w3{background:#4d1f24}.w4{background:#3d214d}}
-#bottom{position:fixed;left:0;right:0;bottom:0;z-index:10;background:var(--bar);backdrop-filter:blur(10px);border-top:1px solid var(--line);padding:8px 10px calc(8px + env(safe-area-inset-bottom));display:flex;gap:8px;justify-content:center}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]) .w0{background:#173626}:root:not([data-theme="light"]) .w1{background:#3d3412}:root:not([data-theme="light"]) .w2{background:#4a2d10}:root:not([data-theme="light"]) .w3{background:#4d1f24}:root:not([data-theme="light"]) .w4{background:#3d214d}}
+:root[data-theme="dark"] .w0{background:#173626}:root[data-theme="dark"] .w1{background:#3d3412}:root[data-theme="dark"] .w2{background:#4a2d10}:root[data-theme="dark"] .w3{background:#4d1f24}:root[data-theme="dark"] .w4{background:#3d214d}
+#bottom{position:fixed;left:0;right:0;bottom:0;width:100%;max-width:100vw;z-index:10;background:var(--bar);backdrop-filter:blur(10px);border-top:1px solid var(--line);padding:8px 10px calc(8px + env(safe-area-inset-bottom));display:flex;gap:8px;justify-content:center}
 #bottom select,#bottom button{font:inherit;font-size:16px;padding:10px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--text);min-width:0}
-#county{flex:0 1 150px}#town{flex:0 1 170px}#refresh{flex:0 0 auto;background:var(--accent);color:#fff;border-color:var(--accent);font-weight:700;cursor:pointer}
+#county,#town{flex:1 1 0;max-width:220px}#refresh{flex:0 0 auto;background:var(--accent);color:#fff;border-color:var(--accent);font-weight:700;cursor:pointer}
 #status{min-height:20px;color:var(--muted);font-size:13px}.err{color:#d92d20!important}.arrow{display:inline-block}
-@media(max-width:640px){body{padding:8px 8px 88px}h1{font-size:21px}.date{padding:6px 1px}.date .ic{font-size:19px}.date small{font-size:10px}#dates{gap:4px}}
+.toprow{display:flex;justify-content:space-between;align-items:center;gap:10px}
+#optionsBtn{font:inherit;font-size:15px;padding:8px 14px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--text);cursor:pointer;font-weight:700;flex:0 0 auto}
+#optionsDialog{border:1px solid var(--line);background:var(--card);color:var(--text);border-radius:16px;width:min(540px,calc(100vw - 24px));max-width:calc(100vw - 24px);max-height:88dvh;overflow-x:hidden;overflow-y:auto;padding:16px 18px;margin:auto}
+#optionsDialog::backdrop{background:#0008}
+#optionsDialog h2{margin:0 0 10px;font-size:20px}
+.opt-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:12px 0;min-width:0;max-width:100%}
+.opt-row>label,.opt-row>span:first-child{font-weight:700;min-width:88px}
+#optionsDialog select{font:inherit;padding:8px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--text);min-width:0;flex:1 1 120px;max-width:100%}
+#optionsDialog fieldset{border:1px solid var(--line);border-radius:12px;margin:12px 0;padding:10px 12px;min-width:0;max-width:100%}
+#optionsDialog legend{font-weight:700;padding:0 6px}
+.opt-fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.opt-fields label{display:flex;align-items:center;gap:6px;min-width:0;overflow-wrap:anywhere}.opt-fields input{flex:0 0 auto}
+#optionsClose{font:inherit;padding:9px 18px;border-radius:12px;border:1px solid var(--accent);background:var(--accent);color:#fff;font-weight:700;cursor:pointer}
+@media(max-width:640px){body{padding:8px 8px 88px}h1{font-size:21px}.date{padding:6px 1px}.date .ic{font-size:19px}.date small{font-size:10px}#dates{gap:4px}#bottom{padding:8px 8px calc(8px + env(safe-area-inset-bottom))}#bottom select{padding:10px 6px}#refresh{padding:10px 12px}#optionsDialog{padding:14px}.opt-row>label,.opt-row>span:first-child{min-width:72px}.opt-fields{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 </head>
 <body>
 <main>
-<h1>一週天氣預報圖</h1>
+<div class="toprow"><h1>一週天氣預報圖</h1><button id="optionsBtn" type="button">⚙️ 選項</button></div>
 <div class="sub"><span id="place"></span> · 資料源 Open-Meteo · <span id="updated">載入中…</span></div>
 <section class="card" id="now" aria-live="polite"><span class="nowbig">現在</span><span class="muted">載入即時資料…</span></section>
 <nav id="dates" aria-label="日期"></nav>
-<section class="card">
-<div class="legend">
-<span><i class="dot" style="background:var(--accent2)"></i>體感 °C</span>
-<span><i class="dot" style="background:var(--accent)"></i>溫度 °C</span>
-<span><i class="dot" style="background:var(--rain)"></i>降雨 mm</span>
-<span><i class="dot" style="background:var(--sun)"></i>日照 W/m²</span>
-<span><i class="dot" style="background:var(--gust)"></i>陣風 m/s</span>
-<span>風速色階：&lt;3 / 3–6 / 6–10 / 10–14 / ≥14 m/s</span>
+<section class="card" id="chartCard">
+<div class="legend" id="legend">
+<span data-legend="feel"><i class="dot" style="background:var(--accent2)"></i><span class="legend-label">體感 °C</span></span>
+<span data-legend="temp"><i class="dot" style="background:var(--accent)"></i><span class="legend-label">溫度 °C</span></span>
+<span data-legend="rain"><i class="dot" style="background:var(--rain)"></i><span class="legend-label">降雨 mm</span></span>
+<span data-legend="sun"><i class="dot" style="background:var(--sun)"></i><span class="legend-label">日照 W/m²</span></span>
+<span data-legend="gust"><i class="dot" style="background:var(--gust)"></i><span class="legend-label">陣風 m/s</span></span>
+<span id="windScale">風速色階：&lt;3 / 3–6 / 6–10 / 10–14 / ≥14 m/s</span>
 </div>
 <div id="chartWrap"></div>
 <div class="muted" id="selInfo"></div>
 </section>
-<section class="card"><div class="tableWrap" id="tableWrap"></div></section>
+<section class="card" id="tableCard"><div class="tableWrap" id="tableWrap"></div></section>
 <div id="status"></div>
 </main>
+<dialog id="optionsDialog" aria-label="選項">
+<h2>選項</h2>
+<div class="opt-row"><span>預設地點</span><select id="optCounty" aria-label="預設縣市"></select><select id="optTown" aria-label="預設鄉鎮市區"></select></div>
+<div class="muted">設定後每次開啟自動顯示預設地點；選「不設定」則記住上次看的地點。下方地點下拉仍可隨時切換。</div>
+<div class="opt-row"><label for="optDays">顯示天數</label><select id="optDays"><option value="3">3 天</option><option value="5">5 天</option><option value="7">7 天</option><option value="10">10 天</option></select></div>
+<fieldset><legend>顯示欄位</legend><div class="opt-fields" id="optFields"></div></fieldset>
+<div class="opt-row"><label for="optTempUnit">溫度單位</label><select id="optTempUnit"><option value="C">°C</option><option value="F">°F</option></select>
+<label for="optWindUnit">風速單位</label><select id="optWindUnit"><option value="ms">m/s</option><option value="kmh">km/h</option></select></div>
+<div class="opt-row"><span>逐時圖表</span><label><input type="checkbox" id="optChart"> 顯示圖表</label><span style="font-weight:700">詳細表格</span><label><input type="checkbox" id="optTable"> 顯示表格</label></div>
+<div class="opt-row"><label for="optFontSize">字體大小</label><select id="optFontSize"><option value="s">小</option><option value="m">中</option><option value="l">大</option></select>
+<label for="optTheme">深色模式</label><select id="optTheme"><option value="auto">跟隨系統</option><option value="light">亮色</option><option value="dark">暗色</option></select></div>
+<div class="muted">設定會自動保存在這台裝置的瀏覽器，下次開啟保留。</div>
+<div class="opt-row" style="justify-content:flex-end"><button id="optionsClose" type="button">關閉</button></div>
+</dialog>
 <div id="bottom">
 <select id="county" aria-label="縣市"></select>
 <select id="town" aria-label="鄉鎮市區"></select>
@@ -69,10 +99,36 @@ td.sel,th.sel{background:var(--sel)}tbody td{cursor:pointer}.w0{background:#e8f6
 "use strict";
 const LOCATIONS={"基隆市":[["中正區",25.14443,121.7765],["七堵區",25.10971,121.68366],["暖暖區",25.08103,121.74477],["仁愛區",25.12034,121.74296],["中山區",25.15055,121.73237],["安樂區",25.14349,121.70871],["信義區",25.12519,121.77254]],"台北市":[["松山區",25.06,121.55896],["信義區",25.03013,121.57166],["大安區",25.02595,121.54497],["中山區",25.07056,121.54135],["中正區",25.03011,121.5217],["大同區",25.0644,121.51309],["萬華區",25.03012,121.49864],["文山區",24.98865,121.57399],["南港區",25.0361,121.60975],["內湖區",25.08382,121.5924],["士林區",25.1256,121.55087],["北投區",25.14819,121.51784]],"新北市":[["板橋區",25.01169,121.45769],["三重區",25.06361,121.48594],["中和區",24.99131,121.49604],["永和區",25.00632,121.515],["新莊區",25.03593,121.43674],["新店區",24.93049,121.53166],["樹林區",24.97989,121.40108],["鶯歌區",24.9567,121.34655],["三峽區",24.88223,121.4163],["淡水區",25.18952,121.4634],["汐止區",25.0734,121.65469],["瑞芳區",25.09851,121.82361],["土城區",24.96437,121.44573],["蘆洲區",25.08934,121.47171],["五股區",25.09624,121.4332],["泰山區",25.05789,121.40907],["林口區",25.10047,121.35244],["深坑區",24.99771,121.62],["石碇區",24.94727,121.64723],["坪林區",24.91106,121.72423],["三芝區",25.23209,121.51482],["石門區",25.26558,121.56927],["八里區",25.13823,121.41287],["平溪區",25.02616,121.7579],["雙溪區",24.99691,121.8328],["貢寮區",25.02564,121.91908],["金山區",25.2176,121.60559],["萬里區",25.176,121.64441],["烏來區",24.78834,121.5415]],"桃園市":[["桃園區",25.0005,121.29967],["中壢區",24.98002,121.21473],["大溪區",24.86804,121.29636],["楊梅區",24.9183,121.12918],["蘆竹區",25.06102,121.28307],["大園區",25.06508,121.21117],["龜山區",25.02427,121.35694],["八德區",24.94973,121.29133],["龍潭區",24.85074,121.21179],["平鎮區",24.92125,121.21403],["新屋區",24.97272,121.06617],["觀音區",25.02748,121.11423],["復興區",24.7296,121.37548]],"新竹市":[["東區",24.79042,120.99264],["北區",24.82563,120.94626],["香山區",24.77154,120.92247]],"新竹縣":[["竹北市",24.83854,120.99411],["竹東鎮",24.73086,121.07537],["新埔鎮",24.84144,121.09399],["關西鎮",24.78524,121.18662],["湖口鄉",24.88576,121.05171],["新豐鄉",24.90748,120.99473],["芎林鄉",24.76581,121.10465],["橫山鄉",24.70791,121.14698],["北埔鄉",24.67218,121.06428],["寶山鄉",24.73704,120.99917],["峨眉鄉",24.67821,121.01109],["尖石鄉",24.59499,121.28197],["五峰鄉",24.57815,121.13897]],"苗栗縣":[["苗栗市",24.56392,120.81123],["苑裡鎮",24.41147,120.6879],["通霄鎮",24.48609,120.71376],["竹南鎮",24.69924,120.87601],["頭份市",24.67639,120.91895],["後龍鎮",24.61723,120.77899],["卓蘭鎮",24.32538,120.85605],["大湖鄉",24.39379,120.86314],["公館鄉",24.5026,120.85059],["銅鑼鄉",24.45602,120.79921],["南庄鄉",24.56619,121.01749],["頭屋鄉",24.57357,120.88267],["三義鄉",24.38092,120.7702],["西湖鄉",24.54163,120.76142],["造橋鄉",24.62492,120.86957],["三灣鄉",24.63609,120.95257],["獅潭鄉",24.5199,120.92068],["泰安鄉",24.41928,121.0683]],"台中市":[["中區",24.14202,120.68068],["東區",24.13812,120.69657],["南區",24.12042,120.66346],["西區",24.14558,120.66449],["北區",24.15732,120.68095],["西屯區",24.18308,120.62674],["南屯區",24.14158,120.61787],["北屯區",24.18412,120.73614],["豐原區",24.25006,120.73754],["東勢區",24.24964,120.84013],["大甲區",24.37812,120.63602],["清水區",24.2937,120.57725],["沙鹿區",24.23434,120.58376],["梧棲區",24.24994,120.52354],["后里區",24.30974,120.7146],["神岡區",24.26576,120.67343],["潭子區",24.21194,120.71112],["大雅區",24.22702,120.64118],["新社區",24.17782,120.83129],["石岡區",24.26096,120.79255],["外埔區",24.33562,120.66504],["大安區",24.36466,120.59007],["烏日區",24.08406,120.6293],["大肚區",24.1448,120.55428],["龍井區",24.20187,120.52435],["霧峰區",24.04349,120.72007],["太平區",24.11488,120.77338],["大里區",24.096,120.69272],["和平區",24.27605,121.14054]],"彰化縣":[["彰化市",24.07542,120.5694],["鹿港鎮",24.08413,120.4264],["和美鎮",24.11387,120.51121],["線西鄉",24.13771,120.44195],["伸港鄉",24.17063,120.47397],["福興鄉",24.03305,120.42278],["秀水鄉",24.03258,120.50412],["花壇鄉",24.03016,120.55976],["芬園鄉",24.00636,120.62945],["員林市",23.9566,120.5931],["溪湖鎮",23.9518,120.48319],["田中鎮",23.85734,120.59036],["大村鄉",23.99218,120.55869],["埔鹽鄉",23.99212,120.45945],["埔心鄉",23.95287,120.53428],["永靖鄉",23.92149,120.54161],["社頭鄉",23.90546,120.60221],["二水鄉",23.80932,120.62861],["北斗鎮",23.86506,120.53455],["二林鎮",23.91629,120.40422],["田尾鄉",23.90066,120.52233],["埤頭鄉",23.88243,120.46757],["芳苑鄉",23.95794,120.34083],["大城鄉",23.85944,120.29525],["竹塘鄉",23.85068,120.41366],["溪州鄉",23.82734,120.5225]],"南投縣":[["南投市",23.9218,120.67882],["埔里鎮",23.97901,120.96257],["草屯鎮",23.98337,120.7321],["竹山鎮",23.69816,120.71012],["集集鎮",23.83709,120.78529],["名間鄉",23.85117,120.67745],["鹿谷鄉",23.73787,120.78153],["中寮鄉",23.90605,120.78602],["魚池鄉",23.87608,120.92572],["國姓鄉",24.03131,120.86754],["水里鄉",23.79626,120.86227],["信義鄉",23.65557,121.0213],["仁愛鄉",24.02864,121.14441]],"雲林縣":[["斗六市",23.70661,120.56009],["斗南鎮",23.67076,120.48264],["虎尾鎮",23.71671,120.42931],["西螺鎮",23.77952,120.45808],["土庫鎮",23.6912,120.36473],["北港鎮",23.59228,120.29401],["古坑鄉",23.62557,120.61172],["大埤鄉",23.64568,120.42556],["莿桐鄉",23.76983,120.52903],["林內鄉",23.75586,120.61549],["二崙鄉",23.79264,120.39646],["崙背鄉",23.77859,120.33397],["麥寮鄉",23.79139,120.238],["東勢鄉",23.69622,120.25642],["褒忠鄉",23.71622,120.31161],["台西鄉",23.71674,120.19979],["元長鄉",23.64252,120.32796],["四湖鄉",23.64635,120.19384],["口湖鄉",23.57345,120.17133],["水林鄉",23.56171,120.23527]],"嘉義市":[["東區",23.48152,120.47101],["西區",23.47957,120.42488]],"嘉義縣":[["太保市",23.473,120.34394],["朴子市",23.44614,120.25384],["布袋鎮",23.37508,120.1763],["大林鎮",23.59899,120.48079],["民雄鄉",23.54265,120.44428],["溪口鄉",23.59362,120.40103],["新港鄉",23.5459,120.34829],["六腳鄉",23.51027,120.27148],["東石鄉",23.469,120.17399],["義竹鄉",23.34585,120.22394],["鹿草鄉",23.4082,120.30455],["水上鄉",23.4292,120.41474],["中埔鄉",23.40418,120.53654],["竹崎鄉",23.50385,120.59657],["梅山鄉",23.55545,120.63878],["番路鄉",23.42776,120.60752],["大埔鄉",23.28858,120.58965],["阿里山鄉",23.44088,120.75962]],"台南市":[["新營區",23.30163,120.29542],["鹽水區",23.29808,120.2483],["白河區",23.35141,120.45786],["柳營區",23.26896,120.35498],["後壁區",23.36211,120.34852],["東山區",23.27842,120.44416],["麻豆區",23.18257,120.24131],["下營區",23.23114,120.26484],["六甲區",23.22736,120.38003],["官田區",23.19108,120.34799],["大內區",23.14491,120.39881],["佳里區",23.16708,120.1786],["學甲區",23.25229,120.18418],["西港區",23.12501,120.20024],["七股區",23.12308,120.09921],["將軍區",23.20857,120.12701],["北門區",23.27858,120.12565],["新化區",23.03404,120.3358],["善化區",23.14039,120.29883],["新市區",23.08329,120.29239],["安定區",23.09983,120.22962],["山上區",23.09698,120.37102],["玉井區",23.11491,120.46097],["楠西區",23.17895,120.51703],["南化區",23.1152,120.54412],["左鎮區",23.02614,120.4124],["仁德區",22.9414,120.24188],["歸仁區",22.94688,120.29307],["關廟區",22.95586,120.33429],["龍崎區",22.95491,120.38695],["永康區",23.02738,120.25427],["東區",22.98145,120.23002],["南區",22.95574,120.18994],["北區",23.00927,120.20636],["安南區",23.04877,120.15261],["安平區",22.98807,120.16342],["中西區",22.99629,120.18929]],"高雄市":[["鹽埕區",22.62416,120.28462],["鼓山區",22.64812,120.27407],["左營區",22.68501,120.29201],["楠梓區",22.7208,120.30036],["三民區",22.65202,120.31984],["新興區",22.6296,120.30661],["前金區",22.62683,120.29507],["苓雅區",22.62288,120.31919],["前鎮區",22.59239,120.31246],["旗津區",22.58314,120.28797],["小港區",22.54821,120.35257],["鳳山區",22.61388,120.35543],["林園區",22.50525,120.39817],["大寮區",22.59292,120.41114],["大樹區",22.71108,120.4254],["大社區",22.73992,120.37079],["仁武區",22.70129,120.36052],["鳥松區",22.66258,120.37278],["岡山區",22.80515,120.29789],["橋頭區",22.7526,120.30064],["燕巢區",22.78778,120.37078],["田寮區",22.86395,120.39589],["阿蓮區",22.87031,120.32108],["路竹區",22.85735,120.26597],["湖內區",22.89332,120.22591],["茄萣區",22.88251,120.19819],["永安區",22.82194,120.22573],["彌陀區",22.77692,120.24032],["梓官區",22.74795,120.25918],["旗山區",22.86506,120.47545],["美濃區",22.90015,120.56346],["六龜區",23.00881,120.65783],["甲仙區",23.11664,120.62329],["杉林區",22.99704,120.5622],["內門區",22.95664,120.47183],["茂林區",22.92004,120.75237],["桃源區",23.22506,120.85234],["那瑪夏區",23.26341,120.72106]],"屏東縣":[["屏東市",22.66483,120.47999],["潮州鎮",22.53652,120.5568],["東港鎮",22.4614,120.47375],["恆春鎮",21.98458,120.76373],["萬丹鄉",22.58819,120.47696],["長治鄉",22.69465,120.55598],["麟洛鄉",22.64925,120.53019],["九如鄉",22.73177,120.48449],["里港鄉",22.79864,120.50613],["鹽埔鄉",22.74263,120.56939],["高樹鄉",22.81,120.60176],["萬巒鄉",22.58244,120.60183],["內埔鄉",22.65126,120.58881],["竹田鄉",22.58968,120.52787],["新埤鄉",22.48685,120.58462],["枋寮鄉",22.40283,120.59681],["新園鄉",22.51613,120.4497],["崁頂鄉",22.51537,120.50065],["林邊鄉",22.44309,120.51254],["南州鄉",22.48029,120.51743],["佳冬鄉",22.42908,120.54691],["琉球鄉",22.33946,120.3702],["車城鄉",22.07937,120.74257],["滿州鄉",22.04933,120.84401],["枋山鄉",22.25245,120.66487],["三地門鄉",22.79795,120.68652],["霧台鄉",22.76,120.80081],["瑪家鄉",22.67117,120.67992],["泰武鄉",22.60419,120.6918],["來義鄉",22.50167,120.68571],["春日鄉",22.40412,120.69757],["獅子鄉",22.26089,120.73572],["牡丹鄉",22.15555,120.81747]],"宜蘭縣":[["宜蘭市",24.75031,121.75693],["羅東鎮",24.67942,121.77041],["蘇澳鎮",24.55651,121.83632],["頭城鎮",24.90262,121.84305],["礁溪鄉",24.81153,121.73468],["壯圍鄉",24.75188,121.80178],["員山鄉",24.74208,121.66124],["冬山鄉",24.64224,121.76028],["五結鄉",24.68912,121.8061],["三星鄉",24.66781,121.6643],["大同鄉",24.54487,121.51527],["南澳鄉",24.44126,121.66599]],"花蓮縣":[["花蓮市",23.9963,121.6087],["鳳林鎮",23.74289,121.46854],["玉里鎮",23.37168,121.36075],["新城鄉",24.05612,121.61409],["吉安鄉",23.95552,121.56482],["壽豐鄉",23.84486,121.53454],["光復鄉",23.64652,121.43528],["豐濱鄉",23.58538,121.49471],["瑞穗鄉",23.51572,121.40735],["富里鄉",23.19682,121.29809],["秀林鄉",24.12371,121.48085],["萬榮鄉",23.72636,121.31857],["卓溪鄉",23.39028,121.17999]],"台東縣":[["台東市",22.75168,121.11054],["成功鎮",23.12638,121.35408],["關山鎮",23.03777,121.17653],["卑南鄉",22.76501,121.00156],["鹿野鄉",22.95189,121.15708],["池上鄉",23.09257,121.21846],["東河鄉",22.97974,121.25173],["長濱鄉",23.33449,121.42636],["太麻里鄉",22.59136,120.9799],["大武鄉",22.38293,120.89823],["綠島鄉",22.65767,121.49162],["海端鄉",23.11489,121.01757],["延平鄉",22.9035,120.98346],["金峰鄉",22.58172,120.85708],["達仁鄉",22.38456,120.83529],["蘭嶼鄉",22.04719,121.55036]],"澎湖縣":[["馬公市",23.54942,119.59042],["湖西鄉",23.57801,119.64491],["白沙鄉",23.64608,119.58821],["西嶼鄉",23.60547,119.50936],["望安鄉",23.37472,119.50214],["七美鄉",23.20509,119.4271]],"金門縣":[["金城鎮",24.41291,118.31341],["金沙鎮",24.48803,118.42039],["金湖鎮",24.44326,118.41692],["金寧鄉",24.45714,118.32803],["烈嶼鄉",24.42923,118.24079],["烏坵鄉",24.99235,119.45091]],"連江縣":[["南竿鄉",26.15712,119.93402],["北竿鄉",26.21782,119.98878],["莒光鄉",25.9602,119.97418],["東引鄉",26.37047,120.48771]]};
 const $=s=>document.querySelector(s);
-const HOURLY="temperature_2m,apparent_temperature,precipitation,precipitation_probability,shortwave_radiation,wind_speed_10m,wind_gusts_10m,wind_direction_10m,weather_code";
-const ARCHIVE_HOURLY="temperature_2m,apparent_temperature,precipitation,shortwave_radiation,wind_speed_10m,wind_gusts_10m,wind_direction_10m,weather_code";
-let county="桃園市",town="桃園區",days=[],selDay=2,selHour=new Date().getHours(),loading=false,lastOk=null;
+const HOURLY="temperature_2m,apparent_temperature,precipitation,precipitation_probability,relative_humidity_2m,uv_index,shortwave_radiation,wind_speed_10m,wind_gusts_10m,wind_direction_10m,weather_code";
+const ARCHIVE_HOURLY="temperature_2m,apparent_temperature,precipitation,relative_humidity_2m,shortwave_radiation,wind_speed_10m,wind_gusts_10m,wind_direction_10m,weather_code";
+let county="桃園市",town="桃園區",days=[],selDay=2,selHour=new Date().getHours(),loading=false,lastOk=null,lastCur=null;
+const FIELD_DEFS=[["weather","天氣圖示"],["temp","溫度"],["feel","體感"],["rain","降雨量"],["prob","降雨機率"],["humidity","濕度"],["uv","紫外線"],["sun","日照"],["wind","風速"],["gust","陣風"],["dir","風向"]];
+let opts={defaultCounty:"",defaultTown:"",days:7,fields:Object.fromEntries(FIELD_DEFS.map(([k])=>[k,true])),tempUnit:"C",windUnit:"ms",chart:true,table:true,fontSize:"m",theme:"auto"};
+try{const o=JSON.parse(localStorage.getItem("weather-options-v1")||"null");if(o&&typeof o==="object"){
+ if(typeof o.defaultCounty==="string"&&LOCATIONS[o.defaultCounty])opts.defaultCounty=o.defaultCounty;
+ if(typeof o.defaultTown==="string")opts.defaultTown=o.defaultTown;
+ if([3,5,7,10].includes(o.days))opts.days=o.days;
+ if(o.fields&&typeof o.fields==="object")FIELD_DEFS.forEach(([k])=>{if(typeof o.fields[k]==="boolean")opts.fields[k]=o.fields[k]});
+ if(o.tempUnit==="F"||o.tempUnit==="C")opts.tempUnit=o.tempUnit;
+ if(o.windUnit==="kmh"||o.windUnit==="ms")opts.windUnit=o.windUnit;
+ if(typeof o.chart==="boolean")opts.chart=o.chart;
+ if(typeof o.table==="boolean")opts.table=o.table;
+ if(["s","m","l"].includes(o.fontSize))opts.fontSize=o.fontSize;
+ if(["auto","light","dark"].includes(o.theme))opts.theme=o.theme;
+}}catch(e){}
+if(!LOCATIONS[opts.defaultCounty]?.some(x=>x[0]===opts.defaultTown)){opts.defaultCounty="";opts.defaultTown=""}
+function pastDays(){return opts.days===3?0:opts.days===5?1:2}
+function futureDays(){return opts.days-1-pastDays()}
+selDay=pastDays();
+function saveOpts(){try{localStorage.setItem("weather-options-v1",JSON.stringify(opts))}catch(e){}}
+function tUnit(){return opts.tempUnit==="F"?"°F":"°C"}
+function wUnit(){return opts.windUnit==="kmh"?"km/h":"m/s"}
+function convT(v){return v==null?null:opts.tempUnit==="F"?v*9/5+32:v}
+function convW(v){return v==null?null:opts.windUnit==="kmh"?v*3.6:v}
+function fmtT(v,d=1){return fmt(convT(v),d)}
+function fmtW(v,d=1){return fmt(convW(v),d)}
 try{const s=JSON.parse(localStorage.getItem("weather-location-v1")||"null");if(s&&LOCATIONS[s.county]&&LOCATIONS[s.county].some(x=>x[0]===s.town)){county=s.county;town=s.town}}catch(e){}
+if(opts.defaultCounty){county=opts.defaultCounty;town=opts.defaultTown}
 function loc(){return LOCATIONS[county].find(x=>x[0]===town)}
 function save(){try{localStorage.setItem("weather-location-v1",JSON.stringify({county,town}))}catch(e){}}
 function fmt(v,d=1){return v==null||Number.isNaN(v)?"—":Number(v).toFixed(d)}
@@ -87,15 +143,15 @@ async function load(silent){
  if(loading)return;loading=true;$("#refresh").disabled=true;
  if(!silent)$("#status").textContent="更新中…";
  const[,lat,lng]=loc(),today=taipeiToday();
- const fUrl=`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lng}&hourly=${HOURLY}&current=temperature_2m,apparent_temperature,precipitation,wind_speed_10m,wind_gusts_10m,weather_code&timezone=Asia%2FTaipei&past_days=2&forecast_days=5&wind_speed_unit=ms`;
- const aUrl=`https://archive-api.open-meteo.com/v1/archive?latitude=${lat}&longitude=${lng}&hourly=${ARCHIVE_HOURLY}&timezone=Asia%2FTaipei&start_date=${addDays(today,-2)}&end_date=${addDays(today,-1)}&wind_speed_unit=ms`;
+ const fUrl=`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lng}&hourly=${HOURLY}&current=temperature_2m,apparent_temperature,precipitation,relative_humidity_2m,wind_speed_10m,wind_gusts_10m,weather_code&timezone=Asia%2FTaipei&past_days=${pastDays()}&forecast_days=${futureDays()+1}&wind_speed_unit=ms`;
+ const aUrl=pastDays()>0?`https://archive-api.open-meteo.com/v1/archive?latitude=${lat}&longitude=${lng}&hourly=${ARCHIVE_HOURLY}&timezone=Asia%2FTaipei&start_date=${addDays(today,-pastDays())}&end_date=${addDays(today,-1)}&wind_speed_unit=ms`:null;
  try{
-  const[fc,ar]=await Promise.all([getJSON(fUrl),getJSON(aUrl).catch(()=>null)]);
+  const[fc,ar]=await Promise.all([getJSON(fUrl),aUrl?getJSON(aUrl).catch(()=>null):Promise.resolve(null)]);
   const byTime={};
-  const put=(h,src)=>{if(!h)return;h.time.forEach((t,i)=>{byTime[t]={time:t,src,temp:h.temperature_2m?.[i],feel:h.apparent_temperature?.[i],rain:h.precipitation?.[i],prob:h.precipitation_probability?.[i]??null,sun:h.shortwave_radiation?.[i],wind:h.wind_speed_10m?.[i],gust:h.wind_gusts_10m?.[i],dir:h.wind_direction_10m?.[i],code:h.weather_code?.[i]}})};
+  const put=(h,src)=>{if(!h)return;h.time.forEach((t,i)=>{byTime[t]={time:t,src,temp:h.temperature_2m?.[i],feel:h.apparent_temperature?.[i],rain:h.precipitation?.[i],prob:h.precipitation_probability?.[i]??null,humidity:h.relative_humidity_2m?.[i]??null,uv:h.uv_index?.[i]??null,sun:h.shortwave_radiation?.[i],wind:h.wind_speed_10m?.[i],gust:h.wind_gusts_10m?.[i],dir:h.wind_direction_10m?.[i],code:h.weather_code?.[i]}})};
   put(fc.hourly,"forecast");put(ar?.hourly,"archive"); // archive 覆蓋前兩天
   days=[];
-  for(let k=-2;k<=4;k++){const ds=addDays(today,k),hours=[];
+  for(let k=-pastDays();k<=futureDays();k++){const ds=addDays(today,k),hours=[];
    for(let h=0;h<24;h++)hours.push(byTime[`${ds}T${String(h).padStart(2,"0")}:00`]||{time:`${ds}T${String(h).padStart(2,"0")}:00`});
    days.push({date:ds,kind:k<0?(ar?"實測":"過去"):k===0?"今天":"預報",hours});
   }
@@ -108,39 +164,46 @@ async function load(silent){
 function render(cur){
  $("#place").textContent=county+town;
  $("#updated").textContent="更新 "+new Intl.DateTimeFormat("zh-TW",{timeZone:"Asia/Taipei",month:"numeric",day:"numeric",hour:"2-digit",minute:"2-digit",hour12:false}).format(lastOk||new Date());
- if(cur){const raining=cur.precipitation>0;
-  $("#now").innerHTML=`<span class="nowbig">現在 · ${town}</span><span class="nowitem">${icon(cur.weather_code)} ${raining?"下雨中":"目前沒下雨"} · 降雨 ${fmt(cur.precipitation,2)} mm</span><span class="nowitem">氣溫 ${fmt(cur.temperature_2m)}°C / 體感 ${fmt(cur.apparent_temperature)}°C</span><span class="nowitem">風速 ${fmt(cur.wind_speed_10m)} / 陣風 ${fmt(cur.wind_gusts_10m)} m/s</span><span class="muted">資料時間 ${cur.time.replace("T"," ")}</span>`;
+ if(cur)lastCur=cur;
+ if(lastCur){const cur=lastCur,raining=cur.precipitation>0,f=opts.fields,parts=[`<span class="nowbig">現在 · ${town}</span>`];
+  if(f.weather||f.rain)parts.push(`<span class="nowitem">${f.weather?icon(cur.weather_code)+" ":""}${raining?"下雨中":"目前沒下雨"}${f.rain?` · 降雨 ${fmt(cur.precipitation,2)} mm`:""}</span>`);
+  if(f.temp||f.feel)parts.push(`<span class="nowitem">${[f.temp?`氣溫 ${fmtT(cur.temperature_2m)}${tUnit()}`:"",f.feel?`體感 ${fmtT(cur.apparent_temperature)}${tUnit()}`:""].filter(Boolean).join(" / ")}</span>`);
+  if(f.humidity)parts.push(`<span class="nowitem">濕度 ${fmt(cur.relative_humidity_2m,0)}%</span>`);
+  if(f.wind||f.gust)parts.push(`<span class="nowitem">${[f.wind?`風速 ${fmtW(cur.wind_speed_10m)}`:"",f.gust?`陣風 ${fmtW(cur.wind_gusts_10m)}`:""].filter(Boolean).join(" / ")} ${wUnit()}</span>`);
+  parts.push(`<span class="muted">資料時間 ${cur.time.replace("T"," ")}</span>`);
+  $("#now").innerHTML=parts.join("");
  }
  renderDates();renderChart();renderTable(false);
 }
 function renderDates(){
  $("#dates").innerHTML=days.map((d,i)=>{
   const temps=d.hours.map(h=>h.temp).filter(v=>v!=null),rain=d.hours.reduce((s,h)=>s+(h.rain||0),0),gust=Math.max(...d.hours.map(h=>h.gust??-Infinity));
-  return`<button type="button" class="date ${i===selDay?"sel":""} ${d.kind==="今天"?"today":""}" data-day="${i}"><small>週${weekday(d.date)}</small>${d.date.slice(5).replace("-","/")}<div class="ic">${icon(d.hours[12]?.code)}</div><small>${temps.length?fmt(Math.min(...temps),0)+"–"+fmt(Math.max(...temps),0)+"°C":"—"}</small><small>雨 ${fmt(rain)}mm</small><small>陣風 ${Number.isFinite(gust)?fmt(gust):"—"}</small><small>${d.kind}</small></button>`}).join("");
- document.querySelectorAll(".date").forEach(b=>b.onclick=()=>{selDay=+b.dataset.day;selHour=selDay===2?new Date().getHours():12;renderDates();renderChart();renderTable(true)});
+  const f=opts.fields;return`<button type="button" class="date ${i===selDay?"sel":""} ${d.kind==="今天"?"today":""}" data-day="${i}"><small>週${weekday(d.date)}</small>${d.date.slice(5).replace("-","/")}${f.weather?`<div class="ic">${icon(d.hours[12]?.code)}</div>`:""}${f.temp?`<small>${temps.length?fmtT(Math.min(...temps),0)+"–"+fmtT(Math.max(...temps),0)+tUnit():"—"}</small>`:""}${f.rain?`<small>雨 ${fmt(rain)}mm</small>`:""}${f.gust?`<small>陣風 ${Number.isFinite(gust)?fmtW(gust):"—"}</small>`:""}<small>${d.kind}</small></button>`}).join("");
+ document.querySelectorAll(".date").forEach(b=>b.onclick=()=>{selDay=+b.dataset.day;selHour=days[selDay].kind==="今天"?new Date().getHours():12;renderDates();renderChart();renderTable(true)});
 }
 function pathFor(vals,x,y){let p="",pen=false;vals.forEach((v,i)=>{if(v==null){pen=false;return}p+=(pen?"L":"M")+x(i).toFixed(1)+" "+y(v).toFixed(1)+" ";pen=true});return p}
 function renderChart(){
- const d=days[selDay];if(!d)return;const W=760,H=300,L=44,R=16,T=18,B=34,pw=W-L-R,ph=H-T-B;
+ const d=days[selDay];if(!d||!opts.chart)return;const W=760,H=300,L=44,R=16,T=18,B=34,pw=W-L-R,ph=H-T-B;
  const x=i=>L+pw*i/23;
- const temps=d.hours.flatMap(h=>[h.temp,h.feel]).filter(v=>v!=null);
- let tmin=Math.min(...temps,20),tmax=Math.max(...temps,20);if(tmax-tmin<6){tmax+=3;tmin-=3}
+ const temps=d.hours.flatMap(h=>[opts.fields.temp?convT(h.temp):null,opts.fields.feel?convT(h.feel):null]).filter(v=>v!=null);
+ const base=convT(20);let tmin=Math.min(...temps,base),tmax=Math.max(...temps,base);if(tmax-tmin<6){tmax+=3;tmin-=3}
  const yt=v=>T+ph*(tmax-v)/(tmax-tmin);
  const rmax=Math.max(2,...d.hours.map(h=>h.rain||0)),smax=Math.max(100,...d.hours.map(h=>h.sun||0)),gmax=Math.max(5,...d.hours.map(h=>h.gust||0));
  const yb=v=>T+ph*(1-v);
  let s=`<svg id="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="逐時圖">`;
  for(let g=0;g<=4;g++){const v=tmin+(tmax-tmin)*g/4,y=yt(v);s+=`<line x1="${L}" y1="${y}" x2="${W-R}" y2="${y}" stroke="var(--line)"/><text x="${L-5}" y="${y+4}" text-anchor="end" font-size="12" fill="var(--muted)">${fmt(v,0)}°</text>`}
- if(20>=tmin&&20<=tmax)s+=`<line x1="${L}" y1="${yt(20)}" x2="${W-R}" y2="${yt(20)}" stroke="#e5484d" stroke-dasharray="5 5"/>`;
- d.hours.forEach((h,i)=>{if(h.rain!=null){const bh=ph*Math.min(1,h.rain/rmax);s+=`<rect x="${x(i)-9}" y="${T+ph-bh}" width="18" height="${bh}" fill="var(--rain)" opacity=".55" rx="2"/>`}
+ if(base>=tmin&&base<=tmax)s+=`<line x1="${L}" y1="${yt(base)}" x2="${W-R}" y2="${yt(base)}" stroke="#e5484d" stroke-dasharray="5 5"/>`;
+ d.hours.forEach((h,i)=>{if(opts.fields.rain&&h.rain!=null){const bh=ph*Math.min(1,h.rain/rmax);s+=`<rect x="${x(i)-9}" y="${T+ph-bh}" width="18" height="${bh}" fill="var(--rain)" opacity=".55" rx="2"/>`}
   if(i%3===0)s+=`<text x="${x(i)}" y="${H-10}" text-anchor="middle" font-size="12" fill="var(--muted)">${i}時</text>`});
- s+=`<path d="${pathFor(d.hours.map(h=>h.sun==null?null:h.sun/smax),x,yb)}" fill="none" stroke="var(--sun)" stroke-width="2"/>`;
- s+=`<path d="${pathFor(d.hours.map(h=>h.gust==null?null:h.gust/gmax),x,yb)}" fill="none" stroke="var(--gust)" stroke-width="2"/>`;
- s+=`<path d="${pathFor(d.hours.map(h=>h.temp),x,yt)}" fill="none" stroke="var(--accent)" stroke-width="2.5"/>`;
- s+=`<path d="${pathFor(d.hours.map(h=>h.feel),x,yt)}" fill="none" stroke="var(--accent2)" stroke-width="3"/>`;
- s+=`<line x1="${x(selHour)}" y1="${T}" x2="${x(selHour)}" y2="${T+ph}" stroke="var(--text)" stroke-width="1.5"/><circle cx="${x(selHour)}" cy="${yt(d.hours[selHour].feel??d.hours[selHour].temp??tmin)}" r="5" fill="var(--accent2)"/><text x="${x(selHour)}" y="${T-4}" text-anchor="middle" font-size="13" font-weight="700" fill="var(--text)">${selHour}:00</text></svg>`;
+ if(opts.fields.sun)s+=`<path d="${pathFor(d.hours.map(h=>h.sun==null?null:h.sun/smax),x,yb)}" fill="none" stroke="var(--sun)" stroke-width="2"/>`;
+ if(opts.fields.gust)s+=`<path d="${pathFor(d.hours.map(h=>h.gust==null?null:h.gust/gmax),x,yb)}" fill="none" stroke="var(--gust)" stroke-width="2"/>`;
+ if(opts.fields.temp)s+=`<path d="${pathFor(d.hours.map(h=>convT(h.temp)),x,yt)}" fill="none" stroke="var(--accent)" stroke-width="2.5"/>`;
+ if(opts.fields.feel)s+=`<path d="${pathFor(d.hours.map(h=>convT(h.feel)),x,yt)}" fill="none" stroke="var(--accent2)" stroke-width="3"/>`;
+ s+=`<line x1="${x(selHour)}" y1="${T}" x2="${x(selHour)}" y2="${T+ph}" stroke="var(--text)" stroke-width="1.5"/><circle cx="${x(selHour)}" cy="${yt(convT(d.hours[selHour].feel??d.hours[selHour].temp)??tmin)}" r="5" fill="var(--accent2)"/><text x="${x(selHour)}" y="${T-4}" text-anchor="middle" font-size="13" font-weight="700" fill="var(--text)">${selHour}:00</text></svg>`;
  $("#chartWrap").innerHTML=s;
  const h=d.hours[selHour];
- $("#selInfo").textContent=`${d.date} ${selHour}:00（${d.kind}）溫度 ${fmt(h.temp)}°C、體感 ${fmt(h.feel)}°C、降雨 ${fmt(h.rain,2)} mm、降雨機率 ${h.prob==null?"—":fmt(h.prob,0)+"%"}、日照 ${fmt(h.sun,0)} W/m²、風速 ${fmt(h.wind)} m/s、陣風 ${fmt(h.gust)} m/s、風向 ${dirName(h.dir)}`;
+ const f=opts.fields,info=[f.temp?`溫度 ${fmtT(h.temp)}${tUnit()}`:"",f.feel?`體感 ${fmtT(h.feel)}${tUnit()}`:"",f.rain?`降雨 ${fmt(h.rain,2)} mm`:"",f.prob?`降雨機率 ${h.prob==null?"—":fmt(h.prob,0)+"%"}`:"",f.humidity?`濕度 ${fmt(h.humidity,0)}%`:"",f.uv?`紫外線 ${fmt(h.uv)}`:"",f.sun?`日照 ${fmt(h.sun,0)} W/m²`:"",f.wind?`風速 ${fmtW(h.wind)} ${wUnit()}`:"",f.gust?`陣風 ${fmtW(h.gust)} ${wUnit()}`:"",f.dir?`風向 ${dirName(h.dir)}`:""].filter(Boolean);
+ $("#selInfo").textContent=`${d.date} ${selHour}:00（${d.kind}）`+info.join("、");
  const svg=$("#chart");let down=false;
  const pick=e=>{const r=svg.getBoundingClientRect(),px=(e.clientX-r.left)/r.width*W;selHour=Math.max(0,Math.min(23,Math.round((px-L)/pw*23)));renderChart();renderTable(true)};
  svg.addEventListener("pointerdown",e=>{down=true;svg.setPointerCapture(e.pointerId);pick(e)});
@@ -149,12 +212,21 @@ function renderChart(){
 }
 function renderTable(scroll){
  const d=days[selDay];if(!d)return;
+ const f=opts.fields;
  const rows=[
-  ["小時",h=>h.time.slice(11,13)+":00"],["天氣",h=>icon(h.code)],["溫度 °C",h=>fmt(h.temp)],["體感 °C",h=>fmt(h.feel)],
-  ["降雨量 mm",h=>fmt(h.rain,2)],["降雨機率 %",h=>h.prob==null?"—":fmt(h.prob,0)],["日照 W/m²",h=>fmt(h.sun,0)],
-  ["風速 m/s",h=>fmt(h.wind),h=>windClass(h.wind)],["陣風 m/s",h=>fmt(h.gust),h=>windClass(h.gust)],
-  ["風向",h=>h.dir==null?"—":`<span class="arrow" style="transform:rotate(${h.dir+180}deg)">↑</span> ${dirName(h.dir)}`]
- ];
+  ["小時",h=>h.time.slice(11,13)+":00",null,true],
+  ["天氣",h=>icon(h.code),null,f.weather],
+  [`溫度 ${tUnit()}`,h=>fmtT(h.temp),null,f.temp],
+  [`體感 ${tUnit()}`,h=>fmtT(h.feel),null,f.feel],
+  ["降雨量 mm",h=>fmt(h.rain,2),null,f.rain],
+  ["降雨機率 %",h=>h.prob==null?"—":fmt(h.prob,0),null,f.prob],
+  ["濕度 %",h=>fmt(h.humidity,0),null,f.humidity],
+  ["紫外線",h=>fmt(h.uv),null,f.uv],
+  ["日照 W/m²",h=>fmt(h.sun,0),null,f.sun],
+  [`風速 ${wUnit()}`,h=>fmtW(h.wind),h=>windClass(h.wind),f.wind],
+  [`陣風 ${wUnit()}`,h=>fmtW(h.gust),h=>windClass(h.gust),f.gust],
+  ["風向",h=>h.dir==null?"—":`<span class="arrow" style="transform:rotate(${h.dir+180}deg)">↑</span> ${dirName(h.dir)}`,null,f.dir]
+ ].filter(r=>r[3]);
  $("#tableWrap").innerHTML="<table><tbody>"+rows.map(([label,fn,cls])=>"<tr><td>"+label+"</td>"+d.hours.map((h,i)=>`<td data-hour="${i}" class="${i===selHour?"sel":""} ${cls?cls(h):""}">${fn(h)}</td>`).join("")+"</tr>").join("")+"</tbody></table>";
  document.querySelectorAll("#tableWrap td[data-hour]").forEach(td=>td.onclick=()=>{selHour=+td.dataset.hour;renderChart();renderTable(false)});
  if(scroll){const el=document.querySelector(`#tableWrap td[data-hour="${selHour}"]`);el?.scrollIntoView({block:"nearest",inline:"center",behavior:"smooth"})}
@@ -164,7 +236,60 @@ function fillTowns(){$("#town").innerHTML=LOCATIONS[county].map(x=>`<option ${x[
 $("#county").onchange=e=>{county=e.target.value;town=LOCATIONS[county][0][0];fillTowns();save();load(false)};
 $("#town").onchange=e=>{town=e.target.value;save();load(false)};
 $("#refresh").onclick=()=>load(false);
-fillCounties();save();load(false);
+
+function applyOpts(){
+ const root=document.documentElement;
+ if(opts.theme==="auto")root.removeAttribute("data-theme");else root.dataset.theme=opts.theme;
+ root.style.setProperty("--zoom",{s:"0.9",m:"1",l:"1.15"}[opts.fontSize]);
+ root.style.setProperty("--ndays",String(opts.days));
+ $("#dates").classList.toggle("many",opts.days>7);
+ $("#chartCard").style.display=opts.chart?"":"none";
+ $("#tableCard").style.display=opts.table?"":"none";
+ document.querySelectorAll("[data-legend]").forEach(el=>{
+  el.style.display=opts.fields[el.dataset.legend]?"":"none";
+  const label=el.querySelector(".legend-label");
+  if(label)label.textContent={feel:"體感 "+tUnit(),temp:"溫度 "+tUnit(),rain:"降雨 mm",sun:"日照 W/m²",gust:"陣風 "+wUnit()}[el.dataset.legend];
+ });
+ $("#windScale").textContent=opts.windUnit==="kmh"?"風速色階：<11 / 11–22 / 22–36 / 36–50 / ≥50 km/h":"風速色階：<3 / 3–6 / 6–10 / 10–14 / ≥14 m/s";
+ $("#optDays").value=String(opts.days);
+ $("#optTempUnit").value=opts.tempUnit;$("#optWindUnit").value=opts.windUnit;
+ $("#optChart").checked=opts.chart;$("#optTable").checked=opts.table;$("#optFontSize").value=opts.fontSize;$("#optTheme").value=opts.theme;
+ document.querySelectorAll("#optFields input[type=checkbox]").forEach(cb=>cb.checked=!!opts.fields[cb.value]);
+}
+function fillOptTowns(){
+ const sel=$("#optTown");
+ if(!opts.defaultCounty){sel.innerHTML='<option value="">（不設定）</option>';sel.disabled=true;return}
+ sel.disabled=false;
+ sel.innerHTML=LOCATIONS[opts.defaultCounty].map(x=>`<option ${x[0]===opts.defaultTown?"selected":""}>${x[0]}</option>`).join("");
+}
+function fillOptCounties(){
+ $("#optCounty").innerHTML='<option value="">不設定（記住上次）</option>'+Object.keys(LOCATIONS).map(c=>`<option ${c===opts.defaultCounty?"selected":""}>${c}</option>`).join("");
+ fillOptTowns();
+}
+function rerender(){applyOpts();if(days.length)render(lastCur)}
+$("#optFields").innerHTML=FIELD_DEFS.map(([k,label])=>`<label><input type="checkbox" value="${k}"> ${label}</label>`).join("");
+document.querySelectorAll("#optFields input[type=checkbox]").forEach(cb=>cb.onchange=()=>{opts.fields[cb.value]=cb.checked;saveOpts();rerender()});
+$("#optionsBtn").onclick=()=>{const dlg=$("#optionsDialog");fillOptCounties();applyOpts();try{dlg.showModal()}catch(e){dlg.setAttribute("open","")}};
+$("#optionsClose").onclick=()=>{const dlg=$("#optionsDialog");try{dlg.close()}catch(e){dlg.removeAttribute("open")}};
+$("#optCounty").onchange=e=>{
+ opts.defaultCounty=e.target.value;
+ opts.defaultTown=opts.defaultCounty?LOCATIONS[opts.defaultCounty][0][0]:"";
+ saveOpts();fillOptTowns();
+ if(opts.defaultCounty){county=opts.defaultCounty;town=opts.defaultTown;fillCounties();save();load(false)}
+};
+$("#optTown").onchange=e=>{
+ opts.defaultTown=e.target.value;saveOpts();
+ if(opts.defaultCounty){county=opts.defaultCounty;town=opts.defaultTown;fillCounties();save();load(false)}
+};
+$("#optDays").onchange=e=>{opts.days=+e.target.value;selDay=pastDays();saveOpts();applyOpts();load(false)};
+$("#optTempUnit").onchange=e=>{opts.tempUnit=e.target.value;saveOpts();rerender()};
+$("#optWindUnit").onchange=e=>{opts.windUnit=e.target.value;saveOpts();rerender()};
+$("#optChart").onchange=e=>{opts.chart=e.target.checked;saveOpts();rerender()};
+$("#optTable").onchange=e=>{opts.table=e.target.checked;saveOpts();rerender()};
+$("#optFontSize").onchange=e=>{opts.fontSize=e.target.value;saveOpts();applyOpts()};
+$("#optTheme").onchange=e=>{opts.theme=e.target.value;saveOpts();applyOpts()};
+window.WeatherOpts={get:()=>opts,applyOpts};
+fillCounties();fillOptCounties();applyOpts();save();load(false);
 setInterval(()=>load(true),5*60*1000);
 </script>
 </body>
