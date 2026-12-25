@@ -358,6 +358,7 @@
   .personal-toolbar .pt-title{font-size:1.08rem;font-weight:800;white-space:nowrap}
   .personal-toolbar .pt-meta{color:var(--muted);font-weight:600;font-size:.93rem;white-space:nowrap}
   .personal-toolbar .spacer{flex:1}
+  .personal-toolbar .btn.nav-back{margin-left:auto}
   .personal-toolbar .btn{min-height:38px;padding:5px 15px}
   .toolbar-help{position:relative;flex:none}
   .toolbar-help summary{

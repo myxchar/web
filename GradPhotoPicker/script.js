@@ -1219,7 +1219,6 @@ function seatDetailHTML(seg){
       "</article>";
   }).join("");
   return '<div class="personal-toolbar">' +
-    '<button type="button" class="btn nav-back" data-personal-view="seats">← 返回座號清單</button>' +
     '<span class="pt-title">' + pad2(seg.number) + " 號" + (seg.name ? " " + esc(seg.name) : "") + "</span>" +
     '<span class="pt-meta">共 ' + seg.photos.length + " 張・" +
       (pick ? "已選定：" + esc(pick.name) : "尚未選定") + "</span>" +
@@ -1227,6 +1226,7 @@ function seatDetailHTML(seg){
     '<div class="help-body">點照片放大檢視，在大圖按「選定這張」，或直接按縮圖下方按鈕；一人一張，重新選定會覆蓋舊的，選定後自動保存。</div></details>' +
     '<span class="spacer"></span>' +
     (pick ? '<button type="button" class="btn" data-clear-seat-pick="' + seg.from + '">取消選定</button>' : "") +
+    '<button type="button" class="btn nav-back" data-personal-view="seats">← 返回座號清單</button>' +
     "</div>" +
     '<section class="seat-detail"><div class="grid">' + cards + "</div></section>";
 }
@@ -2901,7 +2901,7 @@ function folderButtonTitle(mode, loadedName){
     return "點此一鍵" + (state.mode === mode ? "開啟" : "切回") + label +
       "上次資料夾「" + name + "」（授權一次，進度自動回復）；開啟後再按一次可重選資料夾";
   if(name)
-    return (state.mode === mode ? "目前是" + label + "模式" : "切回" + label + "模式") +
+    return ((state.mode === mode && loadedName) ? "目前是" + label + "模式" : "切回" + label + "模式") +
       "（資料夾「" + name + "」" + (loadedName ? "，進度保留" : "") + "）；" +
       (loadedName ? "切回後再按一次可重選資料夾" : "點此選資料夾");
   return "選" + label + "的資料夾並進入" + label + "模式";
@@ -2913,8 +2913,10 @@ function updateTopbar(){
   ["personal", "salon", "group"].forEach(function(mode){
     var name = state.mode === mode ? state.dirName
       : (sessions[mode] ? sessions[mode].fields.dirName : "");
+    /* 綠色（aria-pressed）只表示「目前模式且已載入資料夾」；
+       初始未選資料夾時 state.mode 雖預設 personal，三顆都不亮 */
     btns[mode].setAttribute("aria-pressed",
-      state.mode === mode ? "true" : "false");
+      (state.mode === mode && state.dirHandle) ? "true" : "false");
     btns[mode].title = folderPickerSupported
       ? folderButtonTitle(mode, name)
       : "已停用：此瀏覽器不支援選資料夾讀寫，請用電腦 Win11 Edge／Chrome 開啟";
