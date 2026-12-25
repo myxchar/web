@@ -535,6 +535,171 @@ function buildFilenameListText(segs){
     return pick ? stripExtension(pick.name) : "";
   }).join("\n");
 }
+function buildWordRosterRows(segs){
+  /* Word 名冊列：座號 01 連續到 max(30, 最大座號)，無空號；
+     姓名取共用名單，照片檔名取該號選定照片原檔名（含副檔名）。
+     空白學生（無姓名）姓名與檔名皆空白；姓名有填但未切分/未選定，檔名空白。 */
+  var list = segs || computeSegments();
+  var byNumber = {};
+  var maxNumber = 30;
+  list.forEach(function(seg){
+    if(seg.number > maxNumber) maxNumber = seg.number;
+    var prev = byNumber[seg.number];
+    if(!prev || (!segPickPhoto(prev) && segPickPhoto(seg))) byNumber[seg.number] = seg;
+  });
+  var rows = [];
+  for(var n = 1; n <= maxNumber; n++){
+    var name = studentNameFor(n);
+    var seg = byNumber[n];
+    var pick = (name && seg) ? segPickPhoto(seg) : null;
+    rows.push({number:n, name:name, filename:pick ? pick.name : ""});
+  }
+  return rows;
+}
+var WORD_ROSTER_COL_WIDTHS = [1134, 1985, 4536]; /* twips：座號約2cm、姓名約3.5cm、照片檔名約8cm（照 Dai 截圖比例，總寬不滿版） */
+function utf8Bytes(str){
+  if(typeof TextEncoder !== "undefined") return new TextEncoder().encode(str);
+  var bin = unescape(encodeURIComponent(str));
+  var out = new Uint8Array(bin.length);
+  for(var i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i) & 0xff;
+  return out;
+}
+var CRC32_TABLE = null;
+function crc32(bytes){
+  if(!CRC32_TABLE){
+    CRC32_TABLE = [];
+    for(var n = 0; n < 256; n++){
+      var c = n;
+      for(var k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+      CRC32_TABLE[n] = c >>> 0;
+    }
+  }
+  var crc = 0xFFFFFFFF;
+  for(var i = 0; i < bytes.length; i++)
+    crc = CRC32_TABLE[(crc ^ bytes[i]) & 0xff] ^ (crc >>> 8);
+  return (crc ^ 0xFFFFFFFF) >>> 0;
+}
+function zipStore(files){
+  /* 最小 ZIP（stored 無壓縮）：files = [{name, data:Uint8Array}]，回傳 Uint8Array */
+  var chunks = [], central = [], offset = 0;
+  function u16(v){ return [v & 0xff, (v >>> 8) & 0xff]; }
+  function u32(v){ return [v & 0xff, (v >>> 8) & 0xff, (v >>> 16) & 0xff, (v >>> 24) & 0xff]; }
+  var dosDate = ((2024 - 1980) << 9) | (1 << 5) | 1, dosTime = 0;
+  files.forEach(function(f){
+    var nameBytes = utf8Bytes(f.name), crc = crc32(f.data), size = f.data.length;
+    var local = [].concat(u32(0x04034b50), u16(20), u16(0x0800), u16(0),
+      u16(dosTime), u16(dosDate), u32(crc), u32(size), u32(size),
+      u16(nameBytes.length), u16(0));
+    chunks.push(new Uint8Array(local), nameBytes, f.data);
+    central.push({nameBytes:nameBytes, crc:crc, size:size, offset:offset});
+    offset += local.length + nameBytes.length + size;
+  });
+  var centralStart = offset;
+  central.forEach(function(c){
+    var head = [].concat(u32(0x02014b50), u16(20), u16(20), u16(0x0800), u16(0),
+      u16(dosTime), u16(dosDate), u32(c.crc), u32(c.size), u32(c.size),
+      u16(c.nameBytes.length), u16(0), u16(0), u16(0), u16(0), u32(0), u32(c.offset));
+    chunks.push(new Uint8Array(head), c.nameBytes);
+    offset += head.length + c.nameBytes.length;
+  });
+  var end = [].concat(u32(0x06054b50), u16(0), u16(0), u16(files.length),
+    u16(files.length), u32(offset - centralStart), u32(centralStart), u16(0));
+  chunks.push(new Uint8Array(end));
+  var total = chunks.reduce(function(s, c){ return s + c.length; }, 0);
+  var out = new Uint8Array(total), pos = 0;
+  chunks.forEach(function(c){ out.set(c, pos); pos += c.length; });
+  return out;
+}
+function wordRosterCellXml(text, width, isHeader){
+  return "<w:tc><w:tcPr><w:tcW w:w=\"" + width + "\" w:type=\"dxa\"/>" +
+    (isHeader ? "<w:shd w:val=\"clear\" w:color=\"auto\" w:fill=\"E7E6E6\"/>" : "") +
+    "<w:vAlign w:val=\"center\"/></w:tcPr>" +
+    "<w:p><w:pPr><w:spacing w:before=\"40\" w:after=\"40\"/></w:pPr>" +
+    "<w:r><w:rPr><w:rFonts w:ascii=\"Microsoft JhengHei\" w:hAnsi=\"Microsoft JhengHei\" " +
+    "w:eastAsia=\"微軟正黑體\" w:cs=\"Microsoft JhengHei\"/>" +
+    (isHeader ? "<w:b/>" : "") +
+    "<w:sz w:val=\"24\"/><w:szCs w:val=\"24\"/></w:rPr>" +
+    "<w:t xml:space=\"preserve\">" + esc(text) + "</w:t></w:r></w:p></w:tc>";
+}
+function decodeClassPrefix(prefix){
+  /* 班級前置詞解碼：純數字時第一位年級、其餘班號（去前導零），61/601→6年1班、612→6年12班；
+     非純數字原樣回傳，空白回傳空字串 */
+  var v = String(prefix == null ? "" : prefix).trim();
+  if(!v) return "";
+  if(/^\d{2,}$/.test(v)){
+    var cls = parseInt(v.slice(1), 10);
+    if(cls > 0) return v.charAt(0) + "年" + cls + "班";
+  }
+  return v;
+}
+function wordRosterTitle(mode){
+  var cls = decodeClassPrefix(classPrefix());
+  return modeLabel(mode) + "名冊" + (cls ? "-" + cls : "");
+}
+function wordRosterTitleXml(mode){
+  return "<w:p><w:pPr><w:jc w:val=\"center\"/><w:spacing w:after=\"120\"/></w:pPr>" +
+    "<w:r><w:rPr><w:rFonts w:ascii=\"Microsoft JhengHei\" w:hAnsi=\"Microsoft JhengHei\" " +
+    "w:eastAsia=\"微軟正黑體\" w:cs=\"Microsoft JhengHei\"/><w:b/>" +
+    "<w:sz w:val=\"32\"/><w:szCs w:val=\"32\"/></w:rPr>" +
+    "<w:t xml:space=\"preserve\">" + esc(wordRosterTitle(mode)) + "</w:t></w:r></w:p>";
+}
+function buildWordRosterDocumentXml(mode, segs){
+  var widths = WORD_ROSTER_COL_WIDTHS;
+  var total = widths[0] + widths[1] + widths[2];
+  var border = function(edge){
+    return "<w:" + edge + " w:val=\"single\" w:sz=\"4\" w:space=\"0\" w:color=\"000000\"/>";
+  };
+  var header = "<w:tr><w:trPr><w:tblHeader w:val=\"true\"/></w:trPr>" +
+    wordRosterCellXml("座號", widths[0], true) +
+    wordRosterCellXml("姓名", widths[1], true) +
+    wordRosterCellXml("照片檔名", widths[2], true) + "</w:tr>";
+  var body = buildWordRosterRows(segs).map(function(r){
+    return "<w:tr>" + wordRosterCellXml(pad2(r.number), widths[0], false) +
+      wordRosterCellXml(r.name, widths[1], false) +
+      wordRosterCellXml(r.filename, widths[2], false) + "</w:tr>";
+  }).join("");
+  return "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\n" +
+    "<w:document xmlns:w=\"http://schemas.openxmlformats.org/wordprocessingml/2006/main\">" +
+    "<w:body>" + wordRosterTitleXml(mode) + "<w:tbl><w:tblPr>" +
+    "<w:tblW w:w=\"" + total + "\" w:type=\"dxa\"/>" +
+    "<w:tblBorders>" + ["top","left","bottom","right","insideH","insideV"].map(border).join("") +
+    "</w:tblBorders><w:tblLayout w:type=\"fixed\"/></w:tblPr>" +
+    "<w:tblGrid>" + widths.map(function(w){ return "<w:gridCol w:w=\"" + w + "\"/>"; }).join("") +
+    "</w:tblGrid>" + header + body + "</w:tbl>" +
+    "<w:sectPr><w:pgSz w:w=\"11906\" w:h=\"16838\"/>" +
+    "<w:pgMar w:top=\"1134\" w:right=\"1134\" w:bottom=\"1134\" w:left=\"1134\" " +
+    "w:header=\"708\" w:footer=\"708\" w:gutter=\"0\"/></w:sectPr>" +
+    "</w:body></w:document>";
+}
+function buildWordRosterDocx(mode, segs){
+  /* 真 .docx（Office Open XML）：自寫最小 ZIP 打包，免外部函式庫 */
+  var contentTypes = "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\n" +
+    "<Types xmlns=\"http://schemas.openxmlformats.org/package/2006/content-types\">" +
+    "<Default Extension=\"rels\" ContentType=\"application/vnd.openxmlformats-package.relationships+xml\"/>" +
+    "<Default Extension=\"xml\" ContentType=\"application/xml\"/>" +
+    "<Override PartName=\"/word/document.xml\" " +
+    "ContentType=\"application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml\"/>" +
+    "</Types>";
+  var rels = "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\n" +
+    "<Relationships xmlns=\"http://schemas.openxmlformats.org/package/2006/relationships\">" +
+    "<Relationship Id=\"rId1\" " +
+    "Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument\" " +
+    "Target=\"word/document.xml\"/></Relationships>";
+  return zipStore([
+    {name:"[Content_Types].xml", data:utf8Bytes(contentTypes)},
+    {name:"_rels/.rels", data:utf8Bytes(rels)},
+    {name:"word/document.xml", data:utf8Bytes(buildWordRosterDocumentXml(mode, segs))}
+  ]);
+}
+function exportWordRoster(){
+  if(!isPersonalMode(state.mode) || !state.photos.length || state.running) return;
+  var label = modeLabel(state.mode);
+  var filename = wordRosterTitle(state.mode) + ".docx";
+  downloadBlobFile(filename, buildWordRosterDocx(state.mode),
+    "application/vnd.openxmlformats-officedocument.wordprocessingml.document");
+  showBanner("已下載" + label + " Word 名冊「" + filename +
+    "」（座號 01 起無空號、姓名、選定照片原檔名；空白與未選定留空白）。", "info");
+}
 function pruneAlbumPicks(){
   Object.keys(state.albumPicks).forEach(function(id){
     if(!state.assignments[id] || state.albumMovedIds[id]) delete state.albumPicks[id];
@@ -1363,6 +1528,9 @@ function updateButtons(){
   $("copyFilenamesBtn").disabled = !isPersonalMode(state.mode) ||
     !state.photos.length || state.running;
   $("copyFilenamesBtn").style.display = state.mode === "group" ? "none" : "";
+  $("exportWordRosterBtn").disabled = !isPersonalMode(state.mode) ||
+    !state.photos.length || state.running;
+  $("exportWordRosterBtn").style.display = state.mode === "group" ? "none" : "";
   /* 搬回上次搬移：只在生活照畫面顯示；無紀錄停用並在按鈕上寫明 */
   var returnBtn = $("returnAlbumBtn");
   var lastMove = state.lastAlbumMove;
@@ -4299,6 +4467,7 @@ $("downloadRecordSalonBtn").addEventListener("click", function(){ downloadRecord
 $("copyFilenamesPersonalBtn").addEventListener("click", function(){ copyFilenames("personal"); });
 $("copyFilenamesSalonBtn").addEventListener("click", function(){ copyFilenames("salon"); });
 $("copyFilenamesBtn").addEventListener("click", function(){ copyFilenames(state.mode); });
+$("exportWordRosterBtn").addEventListener("click", exportWordRoster);
 $("clearPicksPersonalBtn").addEventListener("click", function(){
   clearPicksForMode("personal");
 });

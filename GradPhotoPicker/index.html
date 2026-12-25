@@ -3,10 +3,10 @@
 <head>
 <script>
     document.documentElement.style.visibility = 'hidden';
-    const APP_VER = "1.0.1";
+    const APP_VER = "1.0.2";
 </script>
 
-<script src="../loader_engine.js?ver=1.0.1"></script>
+<script src="../loader_engine.js?ver=1.0.2"></script>
 
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -244,6 +244,7 @@
   </div>
   <div class="bb-row">
     <div class="bb-summary" id="bbSummary">尚未選擇資料夾</div>
+    <button type="button" class="btn output" id="exportWordRosterBtn" disabled title="下載 Word 名冊：座號（01 起至少到 30 號、無空號）、姓名、選定照片原檔名；空白學生與未選定留空白">輸出Word名冊</button>
     <button type="button" class="btn output" id="copyFilenamesBtn" disabled title="複製純檔名清單：依座號一行一個、不含座號姓名與副檔名，未選定保留空行">複製全班檔名</button>
     <button type="button" class="btn" id="returnAlbumBtn" disabled style="display:none" title="目前沒有可搬回的搬移紀錄；「搬移選定生活照」成功後，這裡會顯示可搬回的張數（只記上次一批）">搬回上次搬移（無紀錄）</button>
     <button type="button" class="btn primary" id="outputBtn" disabled>輸出選定證件照</button>
