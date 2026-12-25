@@ -535,15 +535,16 @@ function buildFilenameListText(segs){
     return pick ? stripExtension(pick.name) : "";
   }).join("\n");
 }
+var WORD_ROSTER_MAX_SEAT = 200; /* 名冊座號上限：防誤改號（如 9999）產出巨大名冊，超過截斷並提示 */
 function buildWordRosterRows(segs){
-  /* Word 名冊列：座號 01 連續到 max(30, 最大座號)，無空號；
+  /* Word 名冊列：座號 01 連續到 max(30, 最大座號)，無空號，上限 200 號；
      姓名取共用名單，照片檔名取該號選定照片原檔名（含副檔名）。
      空白學生（無姓名）姓名與檔名皆空白；姓名有填但未切分/未選定，檔名空白。 */
   var list = segs || computeSegments();
   var byNumber = {};
   var maxNumber = 30;
   list.forEach(function(seg){
-    if(seg.number > maxNumber) maxNumber = seg.number;
+    if(seg.number > maxNumber) maxNumber = Math.min(seg.number, WORD_ROSTER_MAX_SEAT);
     var prev = byNumber[seg.number];
     if(!prev || (!segPickPhoto(prev) && segPickPhoto(seg))) byNumber[seg.number] = seg;
   });
@@ -610,6 +611,12 @@ function zipStore(files){
   chunks.forEach(function(c){ out.set(c, pos); pos += c.length; });
   return out;
 }
+function stripXmlIllegal(s){
+  /* XML 1.0 非法字元（控制字元，除 tab/LF/CR 外，及 U+FFFE/U+FFFF）寫入 .docx 前移除，
+     否則姓名/檔名貼入 VT/NUL/FF 等會讓 document.xml 不合法、Word 打不開 */
+  return String(s == null ? "" : s).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\uFFFE\uFFFF]/g, "");
+}
+function escXml(s){ return esc(stripXmlIllegal(s)); }
 function wordRosterCellXml(text, width, isHeader){
   return "<w:tc><w:tcPr><w:tcW w:w=\"" + width + "\" w:type=\"dxa\"/>" +
     (isHeader ? "<w:shd w:val=\"clear\" w:color=\"auto\" w:fill=\"E7E6E6\"/>" : "") +
@@ -619,29 +626,32 @@ function wordRosterCellXml(text, width, isHeader){
     "w:eastAsia=\"微軟正黑體\" w:cs=\"Microsoft JhengHei\"/>" +
     (isHeader ? "<w:b/>" : "") +
     "<w:sz w:val=\"24\"/><w:szCs w:val=\"24\"/></w:rPr>" +
-    "<w:t xml:space=\"preserve\">" + esc(text) + "</w:t></w:r></w:p></w:tc>";
+    "<w:t xml:space=\"preserve\">" + escXml(text) + "</w:t></w:r></w:p></w:tc>";
 }
 function decodeClassPrefix(prefix){
   /* 班級前置詞解碼：純數字時第一位年級、其餘班號（去前導零），61/601→6年1班、612→6年12班；
      非純數字原樣回傳，空白回傳空字串 */
   var v = String(prefix == null ? "" : prefix).trim();
   if(!v) return "";
-  if(/^\d{2,}$/.test(v)){
-    var cls = parseInt(v.slice(1), 10);
-    if(cls > 0) return v.charAt(0) + "年" + cls + "班";
+  /* 前導零先去掉再解碼：061→61→6年1班（不要產「0年61班」），0601→601 同理 */
+  var digits = /^\d+$/.test(v) ? v.replace(/^0+/, "") : v;
+  if(/^\d{2,}$/.test(digits)){
+    var cls = parseInt(digits.slice(1), 10);
+    if(cls > 0) return digits.charAt(0) + "年" + cls + "班";
   }
   return v;
 }
 function wordRosterTitle(mode){
   var cls = decodeClassPrefix(classPrefix());
-  return modeLabel(mode) + "名冊" + (cls ? "-" + cls : "");
+  /* 標題同時進 document.xml 與下載檔名，非法控制字元先清掉 */
+  return stripXmlIllegal(modeLabel(mode) + "名冊" + (cls ? "-" + cls : ""));
 }
 function wordRosterTitleXml(mode){
   return "<w:p><w:pPr><w:jc w:val=\"center\"/><w:spacing w:after=\"120\"/></w:pPr>" +
     "<w:r><w:rPr><w:rFonts w:ascii=\"Microsoft JhengHei\" w:hAnsi=\"Microsoft JhengHei\" " +
     "w:eastAsia=\"微軟正黑體\" w:cs=\"Microsoft JhengHei\"/><w:b/>" +
     "<w:sz w:val=\"32\"/><w:szCs w:val=\"32\"/></w:rPr>" +
-    "<w:t xml:space=\"preserve\">" + esc(wordRosterTitle(mode)) + "</w:t></w:r></w:p>";
+    "<w:t xml:space=\"preserve\">" + escXml(wordRosterTitle(mode)) + "</w:t></w:r></w:p>";
 }
 function buildWordRosterDocumentXml(mode, segs){
   var widths = WORD_ROSTER_COL_WIDTHS;
@@ -695,10 +705,14 @@ function exportWordRoster(){
   if(!isPersonalMode(state.mode) || !state.photos.length || state.running) return;
   var label = modeLabel(state.mode);
   var filename = wordRosterTitle(state.mode) + ".docx";
-  downloadBlobFile(filename, buildWordRosterDocx(state.mode),
+  var segs = computeSegments();
+  var overCap = segs.some(function(seg){ return seg.number > WORD_ROSTER_MAX_SEAT; });
+  downloadBlobFile(filename, buildWordRosterDocx(state.mode, segs),
     "application/vnd.openxmlformats-officedocument.wordprocessingml.document");
   showBanner("已下載" + label + " Word 名冊「" + filename +
-    "」（座號 01 起無空號、姓名、選定照片原檔名；空白與未選定留空白）。", "info");
+    "」（座號 01 起無空號、姓名、選定照片原檔名；空白與未選定留空白）。" +
+    (overCap ? "座號超過 " + WORD_ROSTER_MAX_SEAT + " 號的部分未列入名冊（上限 " +
+      WORD_ROSTER_MAX_SEAT + " 號），請檢查座號設定。" : ""), overCap ? "warn" : "info");
 }
 function pruneAlbumPicks(){
   Object.keys(state.albumPicks).forEach(function(id){
@@ -900,14 +914,66 @@ function applyAssignmentChanges(changes, label){
   });
   return real.length;
 }
-function assignPhotos(photos, group, label){
+function assignPhotos(photos, group, label, advanceAfter){
   var changes = photos.map(function(p){
     return {id:p.id, next:{group:group}};
   });
   var n = applyAssignmentChanges(changes, label);
   if(n){
+    /* 雙軌分組：拉框/Shift 範圍分配成功後，
+       目前組自動跳下一組（最後一組繞回第1組）；改組選單不跳。 */
+    if(advanceAfter) state.currentGroup = group % groupCount() + 1;
     state.groupStatus = "已將 " + n + " 張歸入第" + group + "組。未分配剩 " +
-      unassignedCount() + " 張。";
+      unassignedCount() + " 張。" +
+      (advanceAfter && unassignedCount()
+        ? "目前已跳到第" + state.currentGroup + "組。" : "");
+  }
+  render();
+  return n;
+}
+/* 下一組（最後一組繞回第1組；組數=1 繞回自己） */
+function nextGroupAfter(g){ return g % groupCount() + 1; }
+/* 生活照點選切分（比照證件照「這是N號」）：第一張未分配是目前組起點，
+   點「這是第N+1組」→ 之前未分配全歸第N組、該張成第N+1組起點。
+   到最後一組按鈕變「這是第1組」，點了之前歸最後一組、該張成第1組起點（第二輪循環）；
+   不自動歸尾巴，按工具列「完成切分，進入選片」才把剩下全部歸目前選定組別。 */
+function splitGroupAt(idx){
+  var unassigned = state.photos.filter(function(p){ return !state.assignments[p.id]; });
+  var pos = -1;
+  for(var i = 0; i < unassigned.length; i++){
+    if(state.photos.indexOf(unassigned[i]) === idx){ pos = i; break; }
+  }
+  if(pos <= 0) return 0; /* 起點按鈕停用，防呆 */
+  var cur = state.currentGroup, total = groupCount();
+  var before = unassigned.slice(0, pos);
+  var changes = before.map(function(p){ return {id:p.id, next:{group:cur}}; });
+  var n = applyAssignmentChanges(changes, "切分歸入第" + cur + "組");
+  if(n){
+    state.currentGroup = nextGroupAfter(cur);
+    state.groupStatus = "已將 " + n + " 張歸入第" + cur + "組，未分配剩 " +
+      unassignedCount() + " 張。目前是第" + state.currentGroup +
+      "組，第一張是第" + state.currentGroup + "組起點。" +
+      (cur >= total && total > 1
+        ? "已繞回第1組（第二輪），繼續點「這是第2組」切分，或按右上方「完成切分，進入選片」把剩下歸第1組。"
+        : state.currentGroup >= total && total > 1
+          ? "這是最後一組，再點「這是第1組」就繞回第1組第二輪，或按右上方「完成切分，進入選片」把剩下全部歸第" + total + "組。"
+          : "");
+  }
+  render();
+  return n;
+}
+/* 完成切分：剩下未分配全部歸目前選定組別，進入組別清單選片（任何階段可按） */
+function finishGroupSplit(){
+  var rest = state.photos.filter(function(p){ return !state.assignments[p.id]; });
+  if(!rest.length) return 0;
+  var cur = state.currentGroup;
+  var changes = rest.map(function(p){ return {id:p.id, next:{group:cur}}; });
+  var n = applyAssignmentChanges(changes, "完成切分歸入第" + cur + "組");
+  if(n){
+    state.groupView = "groups";
+    state.currentGroupDetail = null;
+    state.groupStatus = "完成切分：剩下 " + n + " 張全部歸入第" + cur +
+      "組。點組別進入該組挑照片，或按「調整分組」回雙視窗。";
   }
   render();
   return n;
@@ -1041,7 +1107,7 @@ function renderSummary(segs){
     var stage = state.groupView === "groups" ? "組別清單"
       : state.groupView === "group"
         ? "第" + state.currentGroupDetail + "組畫面"
-        : "已選第" + state.currentGroup + "組拉框";
+        : "已選第" + state.currentGroup + "組分組";
     bb.textContent = "「" + state.dirName + "」共 " + state.photos.length +
       " 張・已分配 " + assignedCount() + "・未分配 " + unassignedCount() +
       "・選入定案 " + albumCounts().total + " 張" +
@@ -1144,7 +1210,7 @@ function miniThumbHTML(photo, idx){
       esc(photo.name) + '">放大</button>' +
     "</div>";
 }
-function groupToolbarHTML(hideListBtn){
+function groupToolbarHTML(hideListBtn, detailActions){
   var counts = groupCounts();
   /* 組別詳情畫面：這排按鈕是「切換到該組看照片」；
      雙視窗拉框畫面：這排按鈕是「拉框圈到的分到哪一組」。兩者分開標示。 */
@@ -1155,7 +1221,10 @@ function groupToolbarHTML(hideListBtn){
                            : (g === state.currentGroup);
     groupBtns += '<button type="button" class="group-btn" style="--hue:' + hueForGroup(g) +
       (inDetail ? '" data-switch-group="' + g + '" title="切換到第' + g + '組看照片"'
-                : '" data-group-btn="' + g + '" title="拉框圈到的照片分到第' + g + '組"') +
+                : '" data-group-btn="' + g + '" title="目前選第' + g + '組：第一張未分配是第' + g + '組起點，' +
+                  '點「這是第' + nextGroupAfter(g) + '組」切分' +
+                  (g >= groupCount() && groupCount() > 1 ? '（繞回第1組第二輪）' : '') +
+                  '，或拉框圈選進第' + g + '組"') +
       ' aria-pressed="' + pressed +
       '">第' + g + '組<span class="cnt">' + (counts[g] || 0) + " 張</span></button>";
   }
@@ -1163,11 +1232,14 @@ function groupToolbarHTML(hideListBtn){
     '<div class="tb-row">' +
     (inDetail ? '<span class="tb-label">切換組別</span>'
               : '<span class="tb-label step-tag step-1">1 先選組</span>') + groupBtns +
-    '<span class="group-status" id="groupStatus">' + esc(state.groupStatus) + "</span>" +
+    (!inDetail && !allAssigned()
+      ? '<button type="button" class="btn nav-adjust finish-split-btn" data-finish-group-split="1" title="把剩下未分配照片全部歸入目前選定的第' + state.currentGroup + '組，進入組別清單選片">完成切分，進入選片 →</button>'
+      : "") +
     (allAssigned() && !hideListBtn
       ? '<button type="button" class="btn nav-back" data-group-view="groups">組別清單</button>'
-      : "") + "</div>" +
-    "</div>";
+      : "") +
+    (detailActions ? '<span class="tb-actions">' + detailActions + "</span>" : "") +
+    "</div></div>";
 }
 function assignedCardHTML(it, g){
   var inAlbum = !!state.albumPicks[it.photo.id];
@@ -1237,27 +1309,15 @@ function groupListHTML(byGroup){
     '<div class="seat-grid">' + cards + "</div>";
 }
 function groupDetailHTML(g, list){
-  var aCounts = albumCounts();
   var cards = list.map(function(it){ return assignedCardHTML(it, g); }).join("");
-  return '<div class="personal-toolbar">' +
-    '<span class="pt-title">第' + g + "組</span>" +
-    '<span class="pt-meta">共 ' + list.length + " 張・選入定案 " +
-    (aCounts[g] || 0) + " 張</span>" +
-    '<details class="toolbar-help"><summary aria-label="組別畫面說明" title="說明">？</summary>' +
-    '<div class="help-body">上方「切換組別」按鈕點哪一組，就切到哪一組看照片；' +
-    "點照片卡片（縮圖）直接放大看大圖，跟證件照選片一樣，放大時「上一張／下一張」只在這一組切換，也可直接按「選入定案／取消」；" +
-    "按卡片下方「選入定案」挑要進定案的照片（一組可選很多張），按按鈕不會放大；" +
-    "要把某張改到別組，用該卡片下方的「改到…組」選單；" +
-    "「退回未分配」後會自動回到雙視窗拉框畫面。</div></details>" +
-    '<span class="spacer"></span>' +
-    (list.length
+  /* 單組詳情：不再有上方列（組名/張數/小?），四顆操作鈕併入「切換組別」列右邊 */
+  var actions = (list.length
       ? '<button type="button" class="btn" data-album-all="' + g + '">全選入定案</button>' +
         '<button type="button" class="btn" data-album-none="' + g + '">取消全選</button>' +
         '<button type="button" class="btn" data-return-group="' + g + '">全部退回</button>'
       : "") +
-    '<button type="button" class="btn nav-back" data-group-view="groups">組別清單</button>' +
-    "</div>" +
-    groupToolbarHTML(true) +
+    '<button type="button" class="btn nav-back" data-group-view="groups">組別清單</button>';
+  return groupToolbarHTML(true, actions) +
     '<section class="group-detail" data-group-detail="' + g + '">' +
     (list.length
       ? '<div class="assigned-grid">' + cards + "</div>"
@@ -1275,23 +1335,43 @@ function groupWallHTML(){
     var dg = state.currentGroupDetail;
     return groupDetailHTML(dg, byGroup[dg] || []);
   }
-  var poolCards = unassigned.map(function(it){
+  var poolCards = unassigned.map(function(it, pos){
+    var btn;
+    if(pos === 0){
+      btn = '<button type="button" class="btn assign-group-btn" disabled>第' +
+        state.currentGroup + "組起點</button>";
+    } else {
+      btn = '<button type="button" class="btn assign-group-btn" data-assign-group-idx="' +
+        it.idx + '">這是第' + nextGroupAfter(state.currentGroup) + "組</button>";
+    }
     return '<article class="mini-card pool-card" data-pool-idx="' + it.idx +
-      '" title="單點直接放大預覽 ' + esc(it.photo.name) +
-      '（不會分配）；拖曳拉框才分配，Shift＋點選可範圍分配">' +
+      '" title="點縮圖直接放大預覽 ' + esc(it.photo.name) +
+      '（不會分配）；點下方按鈕切分分組，或拖曳拉框圈選，Shift＋點選可範圍分配">' +
       miniThumbHTML(it.photo, it.idx) +
       '<div class="mini-info"><div class="fname">' + esc(it.photo.name) + "</div></div>" +
+      btn +
       "</article>";
   }).join("");
   var doneAssign = allAssigned();
+  var poolHelp = doneAssign
+    ? "全部都進到分組了，按上方「組別清單」看第1組、第2組…；在右側退回任一張，這裡會再出現照片。"
+    : "第一張是第" + state.currentGroup + "組起點，" +
+      "點哪張「這是第" + nextGroupAfter(state.currentGroup) + "組」，它之前就歸第" +
+      state.currentGroup + "組、它成為第" + nextGroupAfter(state.currentGroup) +
+      "組起點" +
+      (state.currentGroup >= groupCount() && groupCount() > 1
+        ? "（最後一組點下去繞回第1組第二輪）"
+        : "；到最後一組再點「這是第1組」就繞回第1組第二輪") +
+      "；不會自動歸尾巴，按右上方橘色「完成切分，進入選片」才把剩下歸目前選定組別；" +
+      "也可拖曳拉框圈選，框到的進第" + state.currentGroup +
+      "組，圈選成功後上方自動跳下一組（最後一組繞回第1組）。" +
+      "點縮圖直接放大、不會分配（避免誤觸）；" +
+      "Shift 範圍分配：先單點第一張（放大後關閉），再 Shift＋點最後一張。全部都分配完時，會顯示組別清單。";
   var pool = '<section class="pool-panel" aria-label="2 再圈選，未分配照片">' +
     '<div class="pane-head"><span class="pane-title step-tag step-2">2 再圈選</span>' +
-    '<span class="pane-meta">' + (doneAssign
-      ? "0 張・全部都進到分組了，按上方「組別清單」看第1組、第2組…；在右側退回任一張，這裡會再出現照片。"
-      : unassigned.length + " 張・在下方拖曳拉框，框到的進第" +
-        state.currentGroup + "組；單點照片直接放大、不會分配（避免誤觸），分配請拖曳拉框；" +
-        "Shift 範圍分配：先單點第一張（放大後關閉），再 Shift＋點最後一張。全部都分配完時，會顯示組別清單。") +
-    "</span></div>" +
+    '<details class="toolbar-help pool-help"><summary aria-label="再圈選說明" title="說明">？</summary>' +
+    '<div class="help-body">' + poolHelp + "</div></details>" +
+    '<span class="pane-meta">' + unassigned.length + " 張</span></div>" +
     (doneAssign
       ? '<div class="pool-empty">未分配 0 張，全部都進到分組了。</div>'
       : '<div class="pool-grid" id="poolGrid">' + poolCards + "</div>") +
@@ -1670,7 +1750,7 @@ function setPhotos(list, dirHandle, dirName, opts){
     showBanner(opts.emptyMsg ||
       "這個資料夾裡沒有支援的照片檔（jpg、jpeg、png、gif、bmp、webp、tif、tiff、heic、heif、avif）。", "warn");
   } else if(state.mode === "group"){
-    showBanner("已載入 " + list.length + " 張照片。先在上方「1 先選組」選好組別，再到左側「2 再圈選」區拖曳拉框，框到的就進該組。", "info");
+    showBanner("已載入 " + list.length + " 張照片。先在上方「1 先選組」選好組別，再到左側「2 再圈選」區：第一張是目前組起點，點哪張「這是第N+1組」它之前就歸目前組（到最後一組按鈕變「這是第1組」，點了繞回第1組第二輪；按右上方「完成切分，進入選片」才把剩下歸目前組），或拖曳拉框圈選歸入目前組、成功後自動跳下一組。", "info");
   } else {
     showBanner("已載入 " + list.length + " 張照片。目前是「調整切分」畫面：未切分的那一號固定在最上面，在每位學生的第一張按「這是○號」（按鈕會顯示將切成的號碼），切好的往下放；卡片也可拖曳到另一號調整。切分好按上方「完成切分，進入選片」，再點座號選片。", "info");
   }
@@ -1859,7 +1939,7 @@ async function loadFolderIntoSession(handle, targetMode, opts){
       } else if(state.mode === "group" && state.sourceKind === "seatDirs"){
         showBanner("已讀取座號目錄 " + state.seatDirNames.join("、") +
           " 共 " + state.photos.length +
-          " 張照片，進入生活照分組模式：先在上方「1 先選組」選好組別，再到左側「2 再圈選」區拖曳拉框分組。進度會自動保存，下次選同一資料夾接著做。", "info");
+          " 張照片，進入生活照分組模式：先在上方「1 先選組」選好組別，再到左側「2 再圈選」區：第一張是目前組起點，點哪張「這是第N+1組」它之前就歸目前組（到最後一組按鈕變「這是第1組」，點了繞回第1組第二輪；按右上方「完成切分，進入選片」才把剩下歸目前組），或拖曳拉框圈選歸入目前組、成功後自動跳下一組。進度會自動保存，下次選同一資料夾接著做。", "info");
       }
     }
   }finally{
@@ -2915,7 +2995,7 @@ function endDragVisual(){
 function onPoolPointerDown(ev){
   if(state.mode !== "group" || state.running) return;
   if(ev.pointerType === "mouse" && ev.button !== 0) return;
-  if(ev.target.closest("[data-zoom]")) return;
+  if(ev.target.closest("[data-zoom]") || ev.target.closest("[data-assign-group-idx]")) return;
   var grid = $("poolGrid");
   if(!grid) return;
   drag = {
@@ -2962,9 +3042,10 @@ function onPoolPointerUp(ev){
       assignPhotos(
         hitIdx.map(function(i){ return state.photos[i]; }),
         state.currentGroup,
-        "拉框歸入第" + state.currentGroup + "組");
+        "拉框歸入第" + state.currentGroup + "組", true);
     } else {
       state.groupStatus = "框選範圍內沒有未分配照片。";
+      showBanner("框選範圍內沒有未分配照片。", "warn");
       render();
     }
     return;
@@ -2985,7 +3066,7 @@ function onPoolPointerUp(ev){
     state.lastPoolAnchor = idx;
     if(photos.length){
       assignPhotos(photos, state.currentGroup,
-        "Shift 範圍歸入第" + state.currentGroup + "組");
+        "Shift 範圍歸入第" + state.currentGroup + "組", true);
     }
   } else {
     /* 單點（或沒有起點的 Shift＋點選）：記下範圍起點並直接放大，
@@ -4319,10 +4400,10 @@ document.addEventListener("toggle", function(ev){
       if(o !== det) o.removeAttribute("open");
     });
   }
-  document.querySelectorAll(".personal-toolbar.help-open,.group-toolbar.help-open").forEach(function(tb){
+  document.querySelectorAll(".personal-toolbar.help-open,.group-toolbar.help-open,.pool-panel.help-open").forEach(function(tb){
     if(!tb.querySelector("details.toolbar-help[open]")) tb.classList.remove("help-open");
   });
-  var bar = det.closest(".personal-toolbar,.group-toolbar");
+  var bar = det.closest(".personal-toolbar,.group-toolbar,.pool-panel");
   if(bar) bar.classList.toggle("help-open", !!det.open);
 }, true);
 document.addEventListener("click", function(ev){
@@ -4474,13 +4555,18 @@ $("clearPicksPersonalBtn").addEventListener("click", function(){
 $("clearPicksSalonBtn").addEventListener("click", function(){
   clearPicksForMode("salon");
 });
-$("clearAlbumPicksBtn").addEventListener("click", function(){
+$("clearAlbumPicksBtn").addEventListener("click", async function(){
   var n = albumSelectedPhotos().length;
   if(!n){
     showBanner("目前沒有勾選「選入定案」，沒有可取消的勾選。", "warn");
     render();
     return;
   }
+  var ok = await askConfirm("取消全部定案勾選",
+    "<p>將取消全部 <b>" + n + " 張</b>「選入定案」勾選。</p>" +
+    "<p>只取消勾選，不影響分組、不搬動檔案。</p>",
+    "確認取消全部勾選");
+  if(!ok) return;
   state.albumPicks = {};
   state.groupStatus = "已取消全部定案勾選（" + n +
     " 張），分組不變、檔案沒有搬動。";
@@ -4526,7 +4612,7 @@ $("wall").addEventListener("click", async function(ev){
       state.currentGroupDetail = null;
       state.groupStatus = allAssigned()
         ? "調整分組：全部都進到分組了，可退回或改組。"
-        : "調整分組：先在上方「1 先選組」選好組別，再到左側「2 再圈選」區拉框分配。";
+        : "調整分組：先在上方「1 先選組」選好組別，再到左側「2 再圈選」區點「這是第N+1組」切分（之前歸目前組，最後一組繞回第1組），或拉框圈選歸入目前組、成功後自動跳下一組。";
     } else if(gv === "groups" && allAssigned()){
       state.groupView = "groups";
       state.currentGroupDetail = null;
@@ -4626,8 +4712,29 @@ $("wall").addEventListener("click", async function(ev){
   if(groupBtn){
     state.currentGroup = parseInt(groupBtn.getAttribute("data-group-btn"), 10);
     state.groupStatus = "已選第" + state.currentGroup +
-      "組，拉框圈到的照片會進第" + state.currentGroup + "組。";
+      "組，第一張未分配是第" + state.currentGroup + "組起點：" +
+      "點「這是第" + nextGroupAfter(state.currentGroup) + "組」切分（之前歸第" + state.currentGroup + "組" +
+      (state.currentGroup >= groupCount() && groupCount() > 1 ? "，繞回第1組第二輪" : "") +
+      "），或拉框圈選進第" + state.currentGroup + "組、成功後自動跳下一組。";
     render();
+    return;
+  }
+  var finishSplitBtn = ev.target.closest("[data-finish-group-split]");
+  if(finishSplitBtn){
+    if(state.mode !== "group" || state.running) return;
+    finishGroupSplit();
+    window.scrollTo(0, 0);
+    return;
+  }
+  var assignGroupBtn = ev.target.closest("[data-assign-group-idx]");
+  if(assignGroupBtn){
+    if(state.mode !== "group" || state.running) return;
+    var agIdx = parseInt(assignGroupBtn.getAttribute("data-assign-group-idx"), 10);
+    var agPhoto = state.photos[agIdx];
+    if(agPhoto && !state.assignments[agPhoto.id]){
+      state.lastPoolAnchor = agIdx;
+      splitGroupAt(agIdx);
+    }
     return;
   }
   var zoom = ev.target.closest("[data-zoom]");
@@ -4863,7 +4970,9 @@ document.addEventListener("keydown", function(ev){
     }
     state.currentGroup = g;
     state.groupStatus = "已選第" + state.currentGroup +
-      "組，拉框圈到的照片會進第" + state.currentGroup + "組。";
+      "組，第一張未分配是第" + state.currentGroup + "組起點：點「這是第" + nextGroupAfter(state.currentGroup) + "組」切分（之前歸第" + state.currentGroup + "組" +
+      (state.currentGroup >= groupCount() && groupCount() > 1 ? "，繞回第1組第二輪" : "") +
+      "），或拉框圈選進第" + state.currentGroup + "組、成功後自動跳下一組。";
     render();
   }
 });
