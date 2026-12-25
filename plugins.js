@@ -137,6 +137,21 @@
         }
     }
 
+    // 按需載入已知函式庫（不預載）：程式需要時才呼叫 window.loadPlugin('heic-to')
+    // CDN 先載、失敗/逾時退回 libs/ 本機備援，沿用 loadLibrary 機制；向後相容，不呼叫就不載入。
+    const KNOWN_LIBS = {
+        'heic-to': { url: "https://cdn.jsdelivr.net/npm/heic-to@1.6.7/dist/iife/heic-to.js", lazy: true }
+    };
+    const pluginPromises = {};
+    window.loadPlugin = function(name) {
+        if (pluginPromises[name]) return pluginPromises[name];
+        const lib = KNOWN_LIBS[name];
+        if (!lib) return Promise.reject(new Error('unknown plugin: ' + name));
+        pluginPromises[name] = loadLibrary(lib, true);
+        return pluginPromises[name];
+    };
+    window.__KNOWN_LIBS__ = KNOWN_LIBS;
+
     // 第一階段：載入核心資源
     initLibraries(false);
 
