@@ -81,7 +81,9 @@
     async function initLibraries(isLazy = false) {
         // 取得專案定義的 libs（可能為空或未定義）
         const userLibs = (typeof resources !== 'undefined' && Array.isArray(resources.libs)) ? [...resources.libs] : [];
-        let libraries = [...userLibs];
+        // onDemand 庫：開頁不載入，只登記名冊，等程式呼叫 loadPlugin(name) 才載
+        registerOnDemand(userLibs);
+        let libraries = userLibs.filter(l => !(typeof l === 'object' && l.onDemand));
 
         // 輔助：檢查 libraries 中是否已有某類庫（URL 含關鍵字）
         const hasLib = (keyword) => libraries.some(l => {
@@ -137,20 +139,26 @@
         }
     }
 
-    // 按需載入已知函式庫（不預載）：程式需要時才呼叫 window.loadPlugin('heic-to')
-    // CDN 先載、失敗/逾時退回 libs/ 本機備援，沿用 loadLibrary 機制；向後相容，不呼叫就不載入。
-    const KNOWN_LIBS = {
-        'heic-to': { url: "https://cdn.jsdelivr.net/npm/heic-to@1.6.7/dist/iife/heic-to.js", lazy: true }
-    };
-    const pluginPromises = {};
+    // --- onDemand 按需載入（通用機制）---
+    // config.js 宣告：{ url: "...", name: "heic-to", onDemand: true }
+    // 程式需要時：await window.loadPlugin('heic-to')，沿用 CDN→libs/ 本機備援，只載一次。
+    const onDemandLibs = {};
+    const onDemandPromises = {};
+    function registerOnDemand(libs) {
+        for (const item of libs) {
+            if (typeof item === 'object' && item.onDemand && item.name) {
+                onDemandLibs[item.name] = item;
+            }
+        }
+    }
     window.loadPlugin = function(name) {
-        if (pluginPromises[name]) return pluginPromises[name];
-        const lib = KNOWN_LIBS[name];
-        if (!lib) return Promise.reject(new Error('unknown plugin: ' + name));
-        pluginPromises[name] = loadLibrary(lib, true);
-        return pluginPromises[name];
+        if (onDemandPromises[name]) return onDemandPromises[name];
+        const lib = onDemandLibs[name];
+        if (!lib) return Promise.reject(new Error('unknown onDemand plugin: ' + name));
+        onDemandPromises[name] = loadLibrary(lib, true);
+        return onDemandPromises[name];
     };
-    window.__KNOWN_LIBS__ = KNOWN_LIBS;
+    window.__ON_DEMAND_LIBS__ = onDemandLibs;
 
     // 第一階段：載入核心資源
     initLibraries(false);
