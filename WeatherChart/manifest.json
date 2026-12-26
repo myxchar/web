@@ -1,8 +1,8 @@
 {
  "name": "一週天氣預報圖",
  "short_name": "天氣預報",
- "start_url": ".",
- "scope": ".",
+ "start_url": "../WeatherChart/",
+ "scope": "../WeatherChart/",
  "display": "standalone",
  "background_color": "#0e5fd7",
  "theme_color": "#1677ff",
