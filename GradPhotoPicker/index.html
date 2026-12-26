@@ -3,10 +3,10 @@
 <head>
 <script>
     document.documentElement.style.visibility = 'hidden';
-    const APP_VER = "1.0.0";
+    const APP_VER = "1.0.1";
 </script>
 
-<script src="../loader_engine.js?ver=1.0.0"></script>
+<script src="../loader_engine.js?ver=1.0.1"></script>
 
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -110,7 +110,7 @@
     <div class="btn-pair">
       <button type="button" class="btn" id="clearHeicCacheBtn">清除 HEIC 快取</button>
     </div>
-    <p class="note" id="heicCacheInfo">HEIC 解碼縮圖快取在瀏覽器（不寫入照片資料夾），重開網頁秒出預覽。300 天未用自動清除，快取上限 50MB（超過自動刪最舊的）。</p>
+    <p class="note" id="heicCacheInfo">HEIC 解碼縮圖快取在瀏覽器（不寫入照片資料夾），重開網頁秒出預覽；放大直接解碼原圖真實大小，不存大圖快取。300 天未用自動清除，快取上限 50MB（超過自動刪最舊的）。</p>
   </section>
 
   <section class="cat-orange" aria-label="證件照與沙龍照切分">
@@ -285,7 +285,7 @@
     </div>
     <p class="note" style="margin-top:16px">支援 jpg、jpeg、png、gif、bmp、webp、tif、tiff、heic、heif、avif。<b>HEIC／HEIF 可以載入、切分、拖曳調整、分組、選定與複製輸出</b>（原檔照常複製更名），縮圖與放大預覽會自動以 heic-to 解碼顯示（第一次遇到 HEIC 時才載入解碼器，逐張解碼，卡片上仍有紫色 <b>HEIC</b> 標籤）；解碼失敗時顯示「無法預覽」佔位。輸出仍複製 HEIC 原檔，不轉檔。只讀資料夾第一層的照片，依檔名自然排序（IMG_2 在 IMG_10 前）。</p>
     <p class="note">HEIC 解碼使用 heic-to 1.6.7（內含 libheif 1.23.7，libheif-js WebAssembly 版），依 GNU LGPL-3.0 授權；原始碼：<a href="https://github.com/hoppergee/heic-to" target="_blank" rel="noopener">github.com/hoppergee/heic-to</a>、<a href="https://github.com/strukturag/libheif" target="_blank" rel="noopener">github.com/strukturag/libheif</a>、<a href="https://github.com/catdad-experiments/libheif-js" target="_blank" rel="noopener">github.com/catdad-experiments/libheif-js</a>。</p>
-    <p class="note"><b>HEIC 解碼快取：</b>解碼後的縮圖快取在瀏覽器 IndexedDB（不寫入照片資料夾），三種模式共用，重開網頁秒出預覽；300 天未用自動清除，快取上限 50MB（超過自動刪最舊的）。目前張數與「清除 HEIC 快取」按鈕在「選項」一般區。</p>
+    <p class="note"><b>HEIC 解碼快取：</b>解碼後的縮圖（長邊960）快取在瀏覽器 IndexedDB（不寫入照片資料夾），三種模式共用，重開網頁秒出預覽；放大直接解碼原圖真實大小顯示，不存大圖快取。300 天未用自動清除，快取上限 50MB（超過自動刪最舊的）。目前張數與「清除 HEIC 快取」按鈕在「選項」一般區。</p>
   </div>
   <div class="dlg-actions">
     <button type="button" class="btn primary" id="helpCloseBtn2">關閉說明</button>
@@ -302,10 +302,13 @@
 </dialog>
 
 <dialog id="lightbox" aria-label="照片放大預覽">
-  <img id="lbImg" alt="放大預覽" />
+  <div class="lb-stage" id="lbStage">
+    <img id="lbImg" alt="放大預覽" draggable="false" />
+  </div>
   <div class="lb-fallback" id="lbFallback">此格式瀏覽器無法預覽（HEIC／HEIF 在 Windows 的 Edge／Chrome 不能原生預覽），但仍可切分、拖曳調整、分組、選片與複製輸出。</div>
   <div class="lb-bar">
     <div class="lb-name" id="lbName"></div>
+    <button type="button" class="btn" id="lbZoomBtn" title="切換適應視窗／真實大小 100%（也可點照片、滾輪縮放、拖曳平移）">🔍 真實大小 100%</button>
     <div class="lb-nav">
       <button type="button" class="btn" id="lbPrev">← 上一張</button>
       <button type="button" class="btn" id="lbNext">下一張 →</button>

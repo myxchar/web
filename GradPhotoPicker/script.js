@@ -79,18 +79,21 @@ function heicTagHTML(photo){
     ? '<span class="heic-tag" title="HEIC 檔：預覽由 heic-to 解碼顯示，輸出仍複製 HEIC 原檔">HEIC</span>'
     : "";
 }
-/* HEIC 預覽：heic-to 按需載入（CDN→libs 備援）。解碼縮圖快取在瀏覽器 IndexedDB
+/* HEIC 預覽：heic-to 按需載入（CDN→libs 備援）。解碼縮圖（長邊960）快取在瀏覽器
+   IndexedDB（300天/50MB LRU）；放大直接解碼原圖真實大小顯示，不存大圖快取。
    （不寫入照片資料夾，避免被重複排進清單），重開網頁命中快取秒出、不載解碼器。
    鍵 = 檔名|大小|修改時間，檔案換了自動失效。Safari 原生支援時 img 直接顯示、不載 plugin；
    解碼失敗維持 HEIC 標籤與無法預覽佔位。輸出仍複製 HEIC 原檔，不轉檔。 */
-var heicQueue = [], heicRunning = false;
+var heicQueue = [], heicRunning = false, heicCurrentJob = null;
 var HEIC_CACHE_DB = "gradphoto-heic-cache", HEIC_CACHE_STORE = "thumbs";
 var HEIC_CACHE_EXPIRE_MS = 300 * 24 * 60 * 60 * 1000; /* 300 天未用自動清除 */
 var HEIC_CACHE_MAX_BYTES = 50 * 1048576; /* 上限 50MB */
 var HEIC_CACHE_TARGET_BYTES = 45 * 1048576; /* 超限時刪最舊到 45MB，避免頻繁觸發 */
 var heicCacheDbPromise = null, heicCacheCleanupStarted = false;
 function heicCacheKey(photo){
-  return photo.name + "|" + (photo.size || 0) + "|" + (photo.lastModified || 0);
+  /* v2：縮圖長邊 400→960，舊 400px 快取不用（放大時太糊），靠過期/LRU 清掉。
+     只快取縮圖；放大直接解碼原圖，不存大圖快取。 */
+  return "v2|" + photo.name + "|" + (photo.size || 0) + "|" + (photo.lastModified || 0);
 }
 function heicCacheOpen(){
   if(heicCacheDbPromise) return heicCacheDbPromise;
@@ -174,6 +177,8 @@ function heicCacheCleanup(){
           var now = Date.now(), expireBefore = now - HEIC_CACHE_EXPIRE_MS;
           var keys = keysReq.result || [], vals = valsReq.result || [], entries = [], total = 0, deleted = 0;
           keys.forEach(function(key, i){
+            /* 舊版大圖快取已取消：big1280 條目直接清掉，不再使用 */
+            if(typeof key === "string" && key.indexOf("big1280|") === 0){ store.delete(key); deleted++; return; }
             var rec = vals[i], blob = heicRecBlob(rec);
             if(!blob){ store.delete(key); deleted++; return; }
             var entry = {key:key, blob:blob, size:heicRecSize(rec), lastUsed:heicRecLastUsed(rec, now)};
@@ -208,12 +213,14 @@ function heicCacheCleanupOnce(){
 window.__clearHeicCache = clearHeicCache;
 window.__heicCacheStats = heicCacheStats;
 window.__heicCacheCleanup = heicCacheCleanup;
-/* 解碼全圖縮成寬 400px JPEG 縮圖再存快取（省空間）；無法縮圖時存原解碼結果。 */
-function makeHeicThumb(blob){
+/* 解碼全圖縮成長邊 960px JPEG 縮圖再存快取；無法縮圖時存原解碼結果。
+   長邊制：橫拍 960x720、直拍 720x960，放大等待全圖時先顯示也不至於太糊
+   （舊版固定寬 400，橫拍只有 400x300，放大到滿版糊最明顯）。 */
+function makeHeicScaled(blob, longEdge, quality){
   if(typeof createImageBitmap !== "function" || typeof document === "undefined")
     return Promise.resolve(blob);
   return createImageBitmap(blob).then(function(bmp){
-    var scale = Math.min(1, 400 / bmp.width);
+    var scale = Math.min(1, longEdge / Math.max(bmp.width, bmp.height));
     if(scale >= 1){ if(bmp.close) bmp.close(); return blob; }
     var canvas = document.createElement("canvas");
     canvas.width = Math.round(bmp.width * scale);
@@ -221,79 +228,116 @@ function makeHeicThumb(blob){
     canvas.getContext("2d").drawImage(bmp, 0, 0, canvas.width, canvas.height);
     if(bmp.close) bmp.close();
     return new Promise(function(resolve){
-      if(canvas.toBlob) canvas.toBlob(function(b){ resolve(b || blob); }, "image/jpeg", 0.8);
+      if(canvas.toBlob) canvas.toBlob(function(b){ resolve(b || blob); }, "image/jpeg", quality);
       else resolve(blob);
     });
   }).catch(function(){ return blob; });
 }
+function makeHeicThumb(blob){ return makeHeicScaled(blob, 960, 0.8); }
 function photoPreviewUrl(photo){
   return (photo && photo.heicUrl) || (photo && photo.url) || "";
+}
+/* 解碼佇列：逐張串行（libheif 單執行緒，並行只會搶 CPU/記憶體）。
+   放大（full）優先插隊到佇列最前——舊版排在所有縮圖解碼之後，
+   資料夾 HEIC 多時放大要等幾十張全圖解碼完，畫面一直停在糊縮圖。
+   同一張照片的縮圖/放大需求合併成一個 job，不重複解碼。 */
+function queueHeicJob(photo, full){
+  return new Promise(function(resolve, reject){
+    var existing = null;
+    if(heicCurrentJob && heicCurrentJob.photo === photo && !heicCurrentJob.finished) existing = heicCurrentJob;
+    else for(var i = 0; i < heicQueue.length; i++)
+      if(heicQueue[i].photo === photo){ existing = heicQueue[i]; break; }
+    if(existing){
+      existing.waiters.push({resolve:resolve, reject:reject, full:full});
+      if(full && !existing.full){
+        existing.full = true; /* 升級：這張要全圖 */
+        var idx = heicQueue.indexOf(existing);
+        if(idx > 0){ heicQueue.splice(idx, 1); heicQueue.unshift(existing); }
+      }
+      return;
+    }
+    var job = {photo:photo, full:full, waiters:[{resolve:resolve, reject:reject, full:full}]};
+    if(full) heicQueue.unshift(job); else heicQueue.push(job);
+    pumpHeicQueue();
+  });
 }
 function ensureHeicPreview(photo){
   if(!photo || !isHeic(photo.name)) return Promise.resolve(photoPreviewUrl(photo));
   if(photo.heicUrl) return Promise.resolve(photo.heicUrl);
   if(photo.heicFailed) return Promise.reject(new Error("heic decode failed"));
   if(photo.heicPromise) return photo.heicPromise;
-  photo.heicPromise = new Promise(function(resolve, reject){
-    heicQueue.push({photo:photo, resolve:resolve, reject:reject, full:false});
-    pumpHeicQueue();
-  });
+  photo.heicPromise = queueHeicJob(photo, false);
   return photo.heicPromise;
 }
-/* 大圖：先用快取縮圖顯示，背景解全圖後換上（同 session 全圖只解一次）。 */
+/* 大圖：先用縮圖顯示，再直接解碼原圖真實大小換上（不縮放、不存大圖快取；
+   同 session 同一張只解一次，靠 heicFullUrl 保留）。解碼失敗清掉 promise，
+   下次放大可重試（舊版失敗後永遠停在糊縮圖）。 */
 function ensureHeicFull(photo){
   if(!photo || !isHeic(photo.name)) return Promise.resolve(photoPreviewUrl(photo));
   if(photo.heicFullUrl) return Promise.resolve(photo.heicFullUrl);
   if(photo.heicFullPromise) return photo.heicFullPromise;
-  photo.heicFullPromise = new Promise(function(resolve, reject){
-    heicQueue.push({photo:photo, resolve:resolve, reject:reject, full:true});
-    pumpHeicQueue();
-  });
-  return photo.heicFullPromise;
+  var p = queueHeicJob(photo, true);
+  photo.heicFullPromise = p;
+  p.catch(function(){ if(photo.heicFullPromise === p) photo.heicFullPromise = null; });
+  return p;
 }
 function pumpHeicQueue(){
   if(heicRunning) return;
   var job = heicQueue.shift();
   if(!job) return;
   heicRunning = true;
-  var done = function(){ heicRunning = false; pumpHeicQueue(); };
+  heicCurrentJob = job;
+  var photo = job.photo;
+  var done = function(){ heicRunning = false; heicCurrentJob = null; pumpHeicQueue(); };
   var decodeFull = function(){
     var load = (typeof window !== "undefined" && window.loadPlugin)
       ? window.loadPlugin("heic-to") : Promise.reject(new Error("no plugin loader"));
     return load.then(function(){
       if(typeof HeicTo !== "function") throw new Error("HeicTo unavailable");
-      return HeicTo({blob: job.photo.file, type: "image/jpeg", quality: 0.85});
+      return HeicTo({blob: photo.file, type: "image/jpeg", quality: 0.85});
     });
   };
-  var work = job.full ? decodeFull().then(function(blob){
-      job.photo.heicFullUrl = URL.createObjectURL(blob);
-      if(!job.photo.heicUrl){
-        return makeHeicThumb(blob).then(function(thumb){
-          job.photo.heicUrl = URL.createObjectURL(thumb);
-          updateHeicImgs(job.photo);
-          return heicCachePut(job.photo, thumb);
-        }).then(function(){ return job.photo.heicFullUrl; });
+  var ensureThumbFrom = function(blob){
+    if(photo.heicUrl) return Promise.resolve(null);
+    return makeHeicThumb(blob).then(function(thumb){
+      photo.heicUrl = URL.createObjectURL(thumb);
+      updateHeicImgs(photo);
+      return heicCachePut(photo, thumb);
+    });
+  };
+  var work = Promise.resolve().then(function(){
+    /* 先查縮圖快取（放大時也先有縮圖可顯示，全圖解碼完成再換上） */
+    if(photo.heicUrl) return null;
+    return heicCacheGet(photo).then(function(cached){
+      if(cached){
+        photo.heicUrl = URL.createObjectURL(cached);
+        updateHeicImgs(photo);
       }
-      return job.photo.heicFullUrl;
-    })
-    : heicCacheGet(job.photo).then(function(cached){
-        if(cached){
-          job.photo.heicUrl = URL.createObjectURL(cached);
-          updateHeicImgs(job.photo);
-          return job.photo.heicUrl;
-        }
-        return decodeFull().then(function(blob){
-          job.photo.heicFullUrl = URL.createObjectURL(blob);
-          return makeHeicThumb(blob);
-        }).then(function(thumb){
-          job.photo.heicUrl = URL.createObjectURL(thumb);
-          updateHeicImgs(job.photo);
-          return heicCachePut(job.photo, thumb).then(function(){ return job.photo.heicUrl; });
-        });
-      });
-  work.then(function(url){ job.resolve(url); }).catch(function(err){
-    if(!job.full) job.photo.heicFailed = true;
-    job.reject(err);
+    });
+  }).then(function(){
+    if(!job.full && photo.heicUrl) return null; /* 縮圖快取命中且沒人要全圖 */
+    if(job.full && photo.heicFullUrl) return null;
+    return decodeFull().then(function(blob){
+      /* 放大直接用原圖解碼結果（真實大小、不縮放、不存大圖快取）；
+         縮圖需求只做 960 縮圖存快取，全圖不保留（省記憶體）。
+         job 在解碼中被升級為放大時，縮圖做完後再補上全圖。 */
+      var applyFull = function(){
+        if(job.full && !photo.heicFullUrl)
+          photo.heicFullUrl = URL.createObjectURL(blob);
+      };
+      applyFull();
+      return ensureThumbFrom(blob).then(applyFull);
+    });
+  });
+  work.then(function(){
+    job.finished = true;
+    job.waiters.forEach(function(w){
+      w.resolve(w.full ? (photo.heicFullUrl || photo.heicUrl) : photo.heicUrl);
+    });
+  }).catch(function(err){
+    job.finished = true;
+    if(job.waiters.some(function(w){ return !w.full; })) photo.heicFailed = true;
+    job.waiters.forEach(function(w){ w.reject(err); });
   }).then(done, done);
 }
 function updateHeicImgs(photo){
@@ -2874,11 +2918,103 @@ function updateSeatViewingHighlight(){
     card.classList.toggle("viewing", idx === state.seatViewIdx);
   });
 }
+/* lightbox 內再放大：適應視窗(s=1) ↔ 真實大小100%（原圖 1 像素 = 1 CSS px，
+   s=1/fitScale），滾輪以游標為中心縮放、拖曳平移、點照片或按鈕切換。
+   HEIC 放大直接解碼原圖，100% 為原圖解析度。
+   重要：點「真實大小」時畫面可能還是 960 縮圖（全圖解碼中），此時用縮圖
+   naturalWidth 算出的 s 會 <1（縮圖被適應視窗放大顯示，100% 反而較小）；
+   全圖換上後若不重算，4080 寬原圖只會顯示成縮圖寬（960）——比適應視窗小。
+   所以記住模式意圖（mode），natural 尺寸變更（縮圖→全圖）時依模式重算：
+   actual 永遠 s=1/fit（顯示寬=naturalWidth）、fit 永遠 s=1、
+   manual（滾輪）保持絕對顯示倍率 s*fit 不變。 */
+var lbZoom = {s:1, x:0, y:0, photoId:null, mode:"fit", natW:0, natH:0, fit:1};
+function lbFitScale(stageW, stageH, natW, natH){
+  if(!stageW || !stageH || !natW || !natH) return 1;
+  return Math.min(stageW / natW, stageH / natH);
+}
+function lbStageSize(){
+  var st = $("lbStage");
+  return {w: st ? st.clientWidth : 0, h: st ? st.clientHeight : 0};
+}
+function lbNaturalSize(){
+  var img = $("lbImg");
+  return {w: img ? img.naturalWidth : 0, h: img ? img.naturalHeight : 0};
+}
+function lbClampPan(){
+  var stage = lbStageSize(), nat = lbNaturalSize();
+  if(!stage.w || !nat.w) { lbZoom.x = 0; lbZoom.y = 0; return; }
+  var fit = lbFitScale(stage.w, stage.h, nat.w, nat.h);
+  var maxX = Math.max(0, (nat.w * fit * lbZoom.s - stage.w) / 2);
+  var maxY = Math.max(0, (nat.h * fit * lbZoom.s - stage.h) / 2);
+  lbZoom.x = Math.max(-maxX, Math.min(maxX, lbZoom.x));
+  lbZoom.y = Math.max(-maxY, Math.min(maxY, lbZoom.y));
+}
+function lbApplyZoom(){
+  var img = $("lbImg"); if(!img) return;
+  var stage = lbStageSize(), nat = lbNaturalSize();
+  var fit = lbFitScale(stage.w, stage.h, nat.w, nat.h);
+  if(nat.w && fit > 0){
+    if(lbZoom.mode === "actual"){
+      lbZoom.s = 1 / fit; /* 真實大小：顯示寬 = naturalWidth（4080 寬 > 視窗，可拖曳） */
+    } else if(lbZoom.mode === "fit"){
+      lbZoom.s = 1; lbZoom.x = 0; lbZoom.y = 0;
+    } else if(lbZoom.natW && (nat.w !== lbZoom.natW || nat.h !== lbZoom.natH) && lbZoom.fit > 0){
+      lbZoom.s = lbZoom.s * lbZoom.fit / fit; /* manual：縮圖→全圖保持絕對顯示倍率 */
+    }
+    lbZoom.natW = nat.w; lbZoom.natH = nat.h; lbZoom.fit = fit;
+  }
+  lbClampPan();
+  img.style.transform = "translate(" + lbZoom.x + "px," + lbZoom.y + "px) scale(" + lbZoom.s + ")";
+  img.classList.toggle("lb-zoomed", lbZoom.s > 1.01);
+  var pct = Math.round(lbZoom.s * fit * 100);
+  var btn = $("lbZoomBtn");
+  if(btn) btn.textContent = (lbZoom.mode === "fit")
+    ? "🔍 真實大小 100%" : "適應視窗（目前 " + pct + "%）";
+}
+function lbResetZoom(){
+  lbZoom.s = 1; lbZoom.x = 0; lbZoom.y = 0;
+  lbZoom.mode = "fit"; lbZoom.natW = 0; lbZoom.natH = 0; lbZoom.fit = 1;
+  lbApplyZoom();
+}
+function lbToggleZoom(){
+  var nat = lbNaturalSize();
+  if(!nat.w) return;
+  if(lbZoom.mode === "fit"){
+    lbZoom.mode = "actual"; /* 真實大小 100%，s 由 lbApplyZoom 依目前 natural 重算 */
+  } else {
+    lbZoom.mode = "fit"; lbZoom.s = 1; lbZoom.x = 0; lbZoom.y = 0;
+  }
+  lbApplyZoom();
+}
+function lbWheelZoom(ev){
+  var nat = lbNaturalSize();
+  if(!nat.w) return;
+  ev.preventDefault();
+  var stage = lbStageSize();
+  var rect = $("lbStage").getBoundingClientRect();
+  var cx = ev.clientX - rect.left - stage.w / 2;
+  var cy = ev.clientY - rect.top - stage.h / 2;
+  var oldS = lbZoom.s;
+  var fitW = lbFitScale(stage.w, stage.h, nat.w, nat.h);
+  var actualS = fitW > 0 ? 1 / fitW : 1;
+  var newS = Math.max(Math.min(0.25, actualS / 4),
+    Math.min(Math.max(10, actualS * 4), oldS * Math.exp(-ev.deltaY * 0.0015)));
+  /* 以游標為中心：游標下的圖點不動 */
+  lbZoom.x = cx - (cx - lbZoom.x) * (newS / oldS);
+  lbZoom.y = cy - (cy - lbZoom.y) * (newS / oldS);
+  lbZoom.s = newS;
+  lbZoom.mode = "manual";
+  if(Math.abs(lbZoom.s - 1) < 0.02){ lbZoom.s = 1; lbZoom.x = 0; lbZoom.y = 0; lbZoom.mode = "fit"; }
+  lbApplyZoom();
+}
 function showLightbox(){
   var photo = state.photos[lbIndex];
   if(!photo) return;
   var img = $("lbImg"), fb = $("lbFallback");
+  if(lbZoom.photoId !== photo.id){ lbZoom.photoId = photo.id; lbResetZoom(); }
+  img.onload = function(){ lbApplyZoom(); };
   img.style.display = "";
+  $("lbStage").style.display = "";
   fb.style.display = "none";
   fb.textContent = isHeic(photo.name)
     ? "HEIC 解碼中或解碼失敗：仍可切分、選定與複製輸出（原檔照常複製）。"
@@ -2887,10 +3023,10 @@ function showLightbox(){
     if(isHeic(photo.name) && !photo.heicUrl){
       ensureHeicPreview(photo).then(function(url){
         if(state.photos[lbIndex] === photo){ img.src = url; img.style.display = ""; fb.style.display = "none"; }
-      }).catch(function(){ img.style.display = "none"; fb.style.display = "flex"; });
-    } else { img.style.display = "none"; fb.style.display = "flex"; }
+      }).catch(function(){ img.style.display = "none"; fb.style.display = "flex"; $("lbStage").style.display = "none"; });
+    } else { img.style.display = "none"; fb.style.display = "flex"; $("lbStage").style.display = "none"; }
   };
-  img.src = photoPreviewUrl(photo);
+  img.src = photo.heicFullUrl || photoPreviewUrl(photo); /* 已解碼全圖優先，不先閃縮圖 */
   if(isHeic(photo.name) && !photo.heicFullUrl){
     ensureHeicFull(photo).then(function(url){
       if(state.photos[lbIndex] === photo){ img.src = url; img.style.display = ""; fb.style.display = "none"; }
@@ -2910,7 +3046,7 @@ function showLightbox(){
     updateSeatViewingHighlight();
   }
   $("lbName").textContent = context + "第 " + (pos + 1) + "／" + lbList.length +
-    " 張　" + photo.name + "　" + fmtTime(photo.lastModified);
+    " 張　" + photo.name;
   $("lbPrev").disabled = pos <= 0;
   $("lbNext").disabled = pos >= lbList.length - 1;
   var actionBtn = $("lbActionBtn");
@@ -4422,7 +4558,7 @@ $("optionsCloseBtn").addEventListener("click", function(){ setDrawer(false); });
 function refreshHeicCacheInfo(){
   var el = $("heicCacheInfo"); if(!el) return;
   heicCacheStats().then(function(s){
-    el.textContent = "HEIC 解碼縮圖快取在瀏覽器（不寫入照片資料夾），重開網頁秒出預覽。300 天未用自動清除，上限 50MB（超過自動刪最舊的）。目前快取 " +
+    el.textContent = "HEIC 解碼縮圖快取在瀏覽器（不寫入照片資料夾），重開網頁秒出預覽；放大直接解碼原圖真實大小，不存大圖快取。300 天未用自動清除，上限 50MB（超過自動刪最舊的）。目前快取 " +
       s.count + " 張、約 " + (s.bytes / 1048576).toFixed(1) + " MB。";
   });
 }
@@ -4923,6 +5059,39 @@ $("confirmOk").addEventListener("click", function(){ closeConfirm(true); });
 $("confirmCancel").addEventListener("click", function(){ closeConfirm(false); });
 $("confirmDialog").addEventListener("cancel", function(){ closeConfirm(false); });
 $("lbClose").addEventListener("click", closeLightbox);
+$("lbZoomBtn").addEventListener("click", lbToggleZoom);
+window.addEventListener("resize", function(){ if($("lightbox").open) lbApplyZoom(); });
+(function(){
+  var stage = $("lbStage"), img = $("lbImg");
+  if(!stage || !img) return;
+  stage.addEventListener("wheel", lbWheelZoom, {passive:false});
+  var drag = null, suppressClick = false;
+  stage.addEventListener("pointerdown", function(ev){
+    drag = {x:ev.clientX, y:ev.clientY, ox:lbZoom.x, oy:lbZoom.y, moved:false};
+    if(stage.setPointerCapture) try{ stage.setPointerCapture(ev.pointerId); }catch(e){}
+  });
+  stage.addEventListener("pointermove", function(ev){
+    if(!drag) return;
+    var dx = ev.clientX - drag.x, dy = ev.clientY - drag.y;
+    if(!drag.moved && Math.hypot(dx, dy) < 5) return;
+    drag.moved = true;
+    img.classList.add("lb-dragging");
+    lbZoom.x = drag.ox + dx;
+    lbZoom.y = drag.oy + dy;
+    lbApplyZoom();
+  });
+  var endDrag = function(){
+    if(drag && drag.moved) suppressClick = true;
+    drag = null;
+    img.classList.remove("lb-dragging");
+  };
+  stage.addEventListener("pointerup", endDrag);
+  stage.addEventListener("pointercancel", endDrag);
+  stage.addEventListener("click", function(){
+    if(suppressClick){ suppressClick = false; return; }
+    lbToggleZoom();
+  });
+})();
 $("lbPrev").addEventListener("click", function(){ lbStep(-1); });
 $("lbNext").addEventListener("click", function(){ lbStep(1); });
 $("lbActionBtn").addEventListener("click", function(){
