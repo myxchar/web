@@ -3,9 +3,9 @@
 <head>
 <script>
     document.documentElement.style.visibility = 'hidden';
-    const APP_VER = "1.0.0";
+    const APP_VER = "1.0.1";
 </script>
-<script src="../loader_engine.js?ver=1.0.0"></script>
+<script src="../loader_engine.js?ver=1.0.1"></script>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
@@ -26,12 +26,12 @@
     <button id="helpBtn" class="round-btn" type="button" title="詳細說明">?</button>
   </div>
 </header>
-<p class="intro"><b>簡寫文字、Excel、Google 日曆 ics 三向互轉。</b>左邊貼上或匯入，中間即時預覽，右邊選格式複製或下載。例：<code>1227 14:00 校務會議</code>、<code>1228-2 個輔</code>。符號與節次時間都可在「選項」自訂。</p>
+<p class="intro"><b>簡寫文字、Excel、Google 日曆 ics 三向互轉。</b>左邊貼上或匯入，中間即時預覽，右邊選格式複製或下載。例：<code>1227 14:00 開會</code>、<code>1228-2 宣導</code>。符號與節次時間都可在「選項」自訂。</p>
 <main class="layout">
   <div class="col" id="colInput">
     <section class="card grow-card">
       <h2>1 輸入（貼上簡寫，或匯入檔案）</h2>
-      <textarea id="inputText" placeholder="一行一筆，例如：&#10;1225 行憲紀念日放假&#10;1227~1229 校外教學&#10;12311230 團輔&#10;1228-2 個輔2&#10;也可以直接貼上 ics 內容，或匯入 xlsx／csv／ics／txt 檔（可拖放進來）" aria-label="輸入行事"></textarea>
+      <textarea id="inputText" placeholder="一行一筆，例如：&#10;1225 行憲紀念日放假&#10;1227~1229 校外教學&#10;12311230 演講&#10;1228-2 宣導2&#10;也可以直接貼上 ics 內容，或匯入 xlsx／csv／ics／txt 檔（可拖放進來）" aria-label="輸入行事"></textarea>
       <div class="row">
         <label class="file-btn">📂 匯入檔案<input id="importFile" type="file" accept=".xlsx,.xls,.csv,.ics,.txt,text/plain,text/csv,text/calendar" hidden></label>
         <button id="sampleBtn" type="button">載入範例</button>
@@ -126,11 +126,11 @@
     <ul>
       <li><code>1225 行憲紀念日放假</code> 全天（MMDD）</li>
       <li><code>1227~1229 校外教學</code> 跨日全天，含結束日（「到」符號可自訂，~ 或 - 都行）</li>
-      <li><code>12311230 團輔</code> 有時間，預設 1 小時（MMDDHHMM）</li>
+      <li><code>12311230 演講</code> 有時間，預設 1 小時（MMDDHHMM）</li>
       <li><code>12220830~1030 二年級走讀</code> 指定結束時間；<code>12271400~1600</code> 也可以</li>
-      <li><code>1227 14:00-16:00 校務會議</code>、<code>1227 1400</code>、<code>1227 下午2點</code>、<code>晚上7點半</code> 都認</li>
-      <li><code>1228-2 個輔2</code> 第2節時間；<code>1228-12</code> 第1、2節各一筆；<code>1228-1~3</code> 第1到3節。節次時間在選項可改</li>
-      <li><code>1220x3 特</code> 每週重複共3次（含第一次）；<code>每週三 14:00 社團</code>、<code>每月1日 繳費</code>、<code>每天</code> 也行</li>
+      <li><code>1227 14:00-16:00 開會</code>、<code>1227 1400</code>、<code>1227 下午2點</code>、<code>晚上7點半</code> 都認</li>
+      <li><code>1228-2 宣導2</code> 第2節時間；<code>1228-12</code> 第1、2節各一筆；<code>1228-1~3</code> 第1到3節。節次時間在選項可改</li>
+      <li><code>1220x3 講座</code> 每週重複共3次（含第一次）；<code>每週三 14:00 社團</code>、<code>每月1日 繳費</code>、<code>每天</code> 也行</li>
       <li><code>1225+2 連假</code> 連續3天全天；<code>1225+4(平) 值班</code> 只取平日、拆成一筆一筆</li>
       <li>相對日期：<code>明天</code>、<code>後天</code>、<code>下週三</code>（下個曆週，週一為第一天）、<code>這週五</code>、<code>月底</code></li>
       <li>完整日期：<code>20261227</code>、<code>2026/12/27</code>、<code>12/27</code></li>

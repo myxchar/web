@@ -1,4 +1,4 @@
-// CalShorthand 日曆簡寫轉換 1.0.0
+// CalShorthand 日曆簡寫轉換 1.0.1
 // 純文字簡寫 / Excel(xlsx,csv) / Google 日曆 ics 三向互轉，全部本機作業。
 // Excel 讀寫用 SheetJS（xlsx 0.18.5，Apache-2.0），config.js 以 onDemand 宣告，
 // 用到才載入，CDN 失敗退回 libs/xlsx.full.min.js 本機備援（需 Dai 上傳）。
@@ -910,16 +910,16 @@ var currentEvents = [], currentErrors = [], outputFormat = 'ics';
 var SAMPLE_TEXT = [
   '1225 行憲紀念日放假',
   '1228~1230 校外教學 @花蓮 !工作',
-  '12311230 團輔',
+  '12311230 演講',
   '12290830~1030 二年級走讀 @社區',
-  '1228-2 個輔2',
+  '1228-2 宣導2',
   '1228-12 晨間活動',
-  '0105x3 特',
+  '0105x3 講座',
   '1230+2 連假',
   '1230+4(平) 值班',
-  '1228 14:00-16:00 校務會議 @會議室 !工作 ^提前1天',
+  '1228 14:00-16:00 開會 @會議室 !工作 ^提前1天',
   '1229 下午2點 家長會 (帶名冊)',
-  '下週三 09:30 教學觀摩',
+  '下週三 09:30 會議',
   '每週三 14:00 社團',
   '每月1日 繳費提醒 ^提前1天',
   '1227 運動會 #',
@@ -927,9 +927,9 @@ var SAMPLE_TEXT = [
   '雨天改到活動中心'
 ].join('\n');
 var TEMPLATE_ROWS = [ROW_HEADERS.slice(),
-  ['2026/12/27', '14:00', '2026/12/27', '16:00', '校務會議', '會議室', '帶資料', '工作', '提前1天', ''],
+  ['2026/12/27', '14:00', '2026/12/27', '16:00', '開會', '會議室', '帶資料', '工作', '提前1天', ''],
   ['2026/12/25', '', '2026/12/25', '', '行憲紀念日放假', '', '', '', '', ''],
-  ['2026/12/31', '12:30', '', '', '團輔', '', '', '', '', '每週x3']];
+  ['2026/12/31', '12:30', '', '', '演講', '', '', '', '', '每週x3']];
 
 function $(id) { return document.getElementById(id); }
 function escHtml(s) {
@@ -1149,7 +1149,7 @@ function init() {
 }
 
 window.CalShorthand = {
-  version: '1.0.0',
+  version: '1.0.1',
   defaultSettings: defaultSettings, normalizeSettings: normalizeSettings,
   getSettings: function () { return settings; },
   setSettings: function (s) { settings = normalizeSettings(s); saveSettings(settings); parseInputText(); return settings; },
