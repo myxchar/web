@@ -81,15 +81,15 @@ function heicTagHTML(photo){
     : "";
 }
 /* HEIC 預覽：heic-to 按需載入（CDN→libs 備援）。解碼縮圖（長邊960）快取在瀏覽器
-   IndexedDB（300天/50MB LRU）；放大直接解碼原圖真實大小顯示，不存大圖快取。
+   IndexedDB（300天/100MB LRU，全部格式共用）；放大直接解碼原圖真實大小顯示，不存大圖快取。
    （不寫入照片資料夾，避免被重複排進清單），重開網頁命中快取秒出、不載解碼器。
    鍵 = 檔名|大小|修改時間，檔案換了自動失效。Safari 原生支援時 img 直接顯示、不載 plugin；
    解碼失敗維持 HEIC 標籤與無法預覽佔位。輸出仍複製 HEIC 原檔，不轉檔。 */
 var heicQueue = [], heicRunning = false, heicCurrentJob = null;
 var HEIC_CACHE_DB = "gradphoto-heic-cache", HEIC_CACHE_STORE = "thumbs";
 var HEIC_CACHE_EXPIRE_MS = 300 * 24 * 60 * 60 * 1000; /* 300 天未用自動清除 */
-var HEIC_CACHE_MAX_BYTES = 50 * 1048576; /* 上限 50MB */
-var HEIC_CACHE_TARGET_BYTES = 45 * 1048576; /* 超限時刪最舊到 45MB，避免頻繁觸發 */
+var HEIC_CACHE_MAX_BYTES = 100 * 1048576; /* 上限 100MB（2026-12-28 擴到全部格式，Dai 指定） */
+var HEIC_CACHE_TARGET_BYTES = 90 * 1048576; /* 超限時刪最舊到 90MB，避免頻繁觸發 */
 var heicCacheDbPromise = null, heicCacheCleanupStarted = false;
 function heicCacheKey(photo){
   /* v2：縮圖長邊 400→960，舊 400px 快取不用（放大時太糊），靠過期/LRU 清掉。
@@ -163,7 +163,7 @@ function heicCacheStats(){
     return {count:(all || []).length, bytes:bytes};
   }).catch(function(){ return {count:0, bytes:0}; });
 }
-/* 自動清理：300 天未用刪除；總量超 50MB 依 lastUsed 最舊先刪到 45MB。
+/* 自動清理：300 天未用刪除；總量超 100MB 依 lastUsed 最舊先刪到 90MB。
    首次存取快取時背景執行一次，不卡 UI；失敗不影響功能。 */
 function heicCacheCleanup(){
   return heicCacheOpen().then(function(db){
@@ -220,7 +220,10 @@ window.__heicCacheCleanup = heicCacheCleanup;
 function makeHeicScaled(blob, longEdge, quality){
   if(typeof createImageBitmap !== "function" || typeof document === "undefined")
     return Promise.resolve(blob);
-  return createImageBitmap(blob).then(function(bmp){
+  var bmpPromise;
+  try{ bmpPromise = createImageBitmap(blob, {imageOrientation: "from-image"}); }
+  catch(e){ bmpPromise = createImageBitmap(blob); }
+  return bmpPromise.then(function(bmp){
     var scale = Math.min(1, longEdge / Math.max(bmp.width, bmp.height));
     if(scale >= 1){ if(bmp.close) bmp.close(); return blob; }
     var canvas = document.createElement("canvas");
@@ -236,7 +239,7 @@ function makeHeicScaled(blob, longEdge, quality){
 }
 function makeHeicThumb(blob){ return makeHeicScaled(blob, 960, 0.8); }
 function photoPreviewUrl(photo){
-  return (photo && photo.heicUrl) || (photo && photo.url) || "";
+  return (photo && photo.heicUrl) || (photo && photo.thumbUrl) || (photo && photo.url) || "";
 }
 /* 解碼佇列：逐張串行（libheif 單執行緒，並行只會搶 CPU/記憶體）。
    放大（full）優先插隊到佇列最前——舊版排在所有縮圖解碼之後，
@@ -348,10 +351,51 @@ function updateHeicImgs(photo){
     if(img.nextElementSibling) img.nextElementSibling.style.display = "none";
   });
 }
+/* 全部格式縮圖快取（2026-12-28）：JPG 等卡片原本直接拿原檔當縮圖，
+   捲動時瀏覽器逐張解碼全尺寸圖造成卡頓。改背景逐張產生長邊 960 小圖
+   存同一快取（鍵=檔名|大小|修改時間），卡片換小圖顯示；點放大仍讀原檔。
+   原圖本身不大（長邊<=960）不快取、直接顯示；產生失敗退回原檔。 */
+var thumbQueue = [], thumbRunning = false;
+function updateThumbImgs(photo){
+  document.querySelectorAll('img[data-thumb-id="' + photo.id + '"]').forEach(function(img){
+    if(photo.thumbUrl) img.src = photo.thumbUrl;
+  });
+}
+function queueThumb(photo){
+  if(!photo || isHeic(photo.name) || !photo.file) return;
+  if(photo.thumbUrl || photo.thumbQueued || photo.thumbFailed || photo.thumbDone) return;
+  photo.thumbQueued = true;
+  thumbQueue.push(photo);
+  pumpThumbQueue();
+}
+function pumpThumbQueue(){
+  if(thumbRunning) return;
+  var photo = thumbQueue.shift();
+  if(!photo) return;
+  thumbRunning = true;
+  var done = function(){ thumbRunning = false; pumpThumbQueue(); };
+  if(state.photos.indexOf(photo) < 0){ photo.thumbQueued = false; done(); return; }
+  heicCacheGet(photo).then(function(cached){
+    if(cached){
+      photo.thumbUrl = URL.createObjectURL(cached);
+      updateThumbImgs(photo);
+      return null;
+    }
+    return makeHeicThumb(photo.file).then(function(thumb){
+      if(!thumb || thumb === photo.file){ photo.thumbDone = true; return null; }
+      photo.thumbUrl = URL.createObjectURL(thumb);
+      updateThumbImgs(photo);
+      return heicCachePut(photo, thumb);
+    });
+  }).catch(function(){ photo.thumbFailed = true; }).then(done, done);
+}
+window.__queueThumb = queueThumb;
+window.__thumbQueueLength = function(){ return thumbQueue.length; };
 /* render 後掃描 HEIC 縮圖：已快取直接換圖；未解碼排入佇列（逐張，非同步不卡捲動）。
    原生支援的瀏覽器（Safari）img 已能顯示，onerror 不觸發前不主動解碼：
    以 data-heic-pending 標記，img onerror 時才觸發解碼（見 thumb onerror 串接）。 */
 function scanHeicThumbs(){
+  state.photos.forEach(queueThumb);
   document.querySelectorAll("img[data-heic-id]").forEach(function(img){
     var photo = state.photos.find(function(p){ return String(p.id) === img.getAttribute("data-heic-id"); });
     if(!photo) return;
@@ -1229,7 +1273,7 @@ function cardHTML(photo, idx, seg){
       : "") + ">" +
     splitBtn +
     '<button type="button" class="thumb-wrap" data-preview="' + idx + '" aria-label="放大預覽 ' + esc(photo.name) + '">' +
-      '<img src="' + photoPreviewUrl(photo) + '" alt="' + esc(photo.name) + '" loading="lazy" decoding="async" draggable="false" ' +
+      '<img src="' + photoPreviewUrl(photo) + '" alt="' + esc(photo.name) + '" loading="lazy" decoding="async" draggable="false" data-thumb-id="' + photo.id + '" ' +
         (isHeic(photo.name) ? 'data-heic-id="' + photo.id + '" onerror="window.__heicImgError(this)" ' :
           'onerror="this.style.display=\'none\';this.nextElementSibling.style.display=\'flex\';" ') + '/>' +
       '<span class="thumb-fallback"><span class="ext">' + esc(extOf(photo.name).toUpperCase() || "檔案") +
@@ -1246,7 +1290,7 @@ function cardHTML(photo, idx, seg){
 }
 function miniThumbHTML(photo, idx){
   return '<div class="mini-thumb">' +
-    '<img src="' + photoPreviewUrl(photo) + '" alt="' + esc(photo.name) + '" loading="lazy" decoding="async" draggable="false" ' +
+    '<img src="' + photoPreviewUrl(photo) + '" alt="' + esc(photo.name) + '" loading="lazy" decoding="async" draggable="false" data-thumb-id="' + photo.id + '" ' +
       (isHeic(photo.name) ? 'data-heic-id="' + photo.id + '" onerror="window.__heicImgError(this)" ' :
         'onerror="this.style.display=\'none\';this.nextElementSibling.style.display=\'flex\';" ') + '/>' +
     '<span class="thumb-fallback"><span class="ext">' + esc(extOf(photo.name).toUpperCase() || "檔案") +
@@ -1493,7 +1537,7 @@ function seatDetailHTML(seg){
       '" data-seat-card="' + idx + '">' +
       '<button type="button" class="thumb-wrap" data-seat-preview="' + idx +
         '" aria-label="放大檢視 ' + esc(photo.name) + '">' +
-        '<img src="' + photoPreviewUrl(photo) + '" alt="' + esc(photo.name) + '" loading="lazy" decoding="async" draggable="false" ' +
+        '<img src="' + photoPreviewUrl(photo) + '" alt="' + esc(photo.name) + '" loading="lazy" decoding="async" draggable="false" data-thumb-id="' + photo.id + '" ' +
           (isHeic(photo.name) ? 'data-heic-id="' + photo.id + '" onerror="window.__heicImgError(this)" ' :
             'onerror="this.style.display=\'none\';this.nextElementSibling.style.display=\'flex\';" ') + '/>' +
         '<span class="thumb-fallback"><span class="ext">' + esc(extOf(photo.name).toUpperCase() || "檔案") +
@@ -3028,7 +3072,7 @@ function showLightbox(){
       }).catch(function(){ img.style.display = "none"; fb.style.display = "flex"; $("lbStage").style.display = "none"; });
     } else { img.style.display = "none"; fb.style.display = "flex"; $("lbStage").style.display = "none"; }
   };
-  img.src = photo.heicFullUrl || photoPreviewUrl(photo); /* 已解碼全圖優先，不先閃縮圖 */
+  img.src = photo.heicFullUrl || (isHeic(photo.name) ? photoPreviewUrl(photo) : photo.url); /* 放大看原圖，不用縮圖快取 */
   if(isHeic(photo.name) && !photo.heicFullUrl){
     ensureHeicFull(photo).then(function(url){
       if(state.photos[lbIndex] === photo){ img.src = url; img.style.display = ""; fb.style.display = "none"; }
@@ -4138,7 +4182,7 @@ function resetActiveSession(mode){
 /* ---------------- 回初始畫面（點標題，像重開程式） ----------------
    清除三種模式在記憶體中的載入狀態，回到未選資料夾的簡短說明畫面。
    不刪除：各資料夾內的進度狀態檔、記住的資料夾（IndexedDB/localStorage）、
-   選項設定、HEIC 解碼快取。下次選同一資料夾可接著做。
+   選項設定、縮圖快取。下次選同一資料夾可接著做。
    重置前先把各模式最新進度寫回各自資料夾（進度本來就自動保存，
    這裡是把 700ms debounce 內尚未寫入的變更先 flush）；
    任一模式保存失敗時跳確認，取消就不重置，避免遺失未保存進度。 */
@@ -4199,10 +4243,12 @@ async function resetToInitialScreen(){
       if(f && f.photos) f.photos.forEach(function(ph){
         if(ph.url) URL.revokeObjectURL(ph.url);
         if(ph.heicUrl) URL.revokeObjectURL(ph.heicUrl);
+        if(ph.thumbUrl) URL.revokeObjectURL(ph.thumbUrl);
       });
     });
     sessions = {personal:null, salon:null, group:null};
     heicQueue = [];
+    thumbQueue = [];
     if(autosaveTimer){ clearTimeout(autosaveTimer); autosaveTimer = null; }
     autosaveQueued = false;
     setDrawer(false);
@@ -4568,7 +4614,7 @@ $("optionsCloseBtn").addEventListener("click", function(){ setDrawer(false); });
 function refreshHeicCacheInfo(){
   var el = $("heicCacheInfo"); if(!el) return;
   heicCacheStats().then(function(s){
-    el.textContent = "HEIC 解碼縮圖快取在瀏覽器（不寫入照片資料夾），重開網頁秒出預覽；放大直接解碼原圖真實大小，不存大圖快取。300 天未用自動清除，上限 50MB（超過自動刪最舊的）。目前快取 " +
+    el.textContent = "全部格式縮圖快取在瀏覽器（不寫入照片資料夾），卡片用小圖顯示、捲動較順，重開網頁秒出預覽；點放大仍看原圖真實大小，不存大圖快取。300 天未用自動清除，上限 100MB（超過自動刪最舊的）。目前快取 " +
       s.count + " 張、約 " + (s.bytes / 1048576).toFixed(1) + " MB。";
   });
 }
@@ -4680,7 +4726,7 @@ $("zoomRatio").addEventListener("change", function(ev){
   state.zoomRatio = v;
   applyZoomRatio();
   scheduleAutosaveCheck();
-  showBanner("放大比例已設為 " + v + "%：之後點照片放大，圖會佔視窗寬／高的 " + v + "% 上限。", "info");
+  showBanner("照片放大上限已設為 " + v + "%：之後點照片放大，圖會佔視窗寬／高的 " + v + "% 上限。", "info");
 });
 [["thumbPersonalSize", "thumbPersonal"],
  ["thumbSalonSize", "thumbSalon"],

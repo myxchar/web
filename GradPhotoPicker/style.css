@@ -304,7 +304,7 @@
   .seg-head label{font-weight:700;font-size:.93rem;display:inline-flex;align-items:center;gap:5px}
   .seg-head input[type="number"]{width:74px;min-height:38px;margin:0;padding:4px 8px}
   .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(var(--thumb),100%),1fr));gap:12px;padding:14px}
-  .card{border:2px solid var(--line);border-radius:12px;overflow:hidden;background:var(--surface2);display:flex;flex-direction:column}
+  .card{border:2px solid var(--line);border-radius:12px;overflow:hidden;background:var(--surface2);display:flex;flex-direction:column;content-visibility:auto;contain-intrinsic-size:auto 320px}
   .card.start{border-color:hsl(var(--hue) 60% 45%)}
   .thumb-wrap{position:relative;aspect-ratio:4/3;background:#2b333b;cursor:zoom-in;border:none;padding:0;display:block;width:100%}
   .thumb-wrap img{width:100%;height:100%;object-fit:cover;display:block}
@@ -473,6 +473,7 @@
   .mini-card{
     border:2px solid var(--line);border-radius:9px;overflow:hidden;background:var(--surface2);
     display:flex;flex-direction:column;min-width:0;
+    content-visibility:auto;contain-intrinsic-size:auto 180px;
   }
   .pool-card{cursor:zoom-in}
   .pool-card.drag-hit{border-color:var(--accent);outline:3px solid var(--accent);outline-offset:-1px;background:var(--accent-soft)}
