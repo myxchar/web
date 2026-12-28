@@ -1268,7 +1268,7 @@ function cardHTML(photo, idx, seg){
   return '<article class="card' + (isStart ? " start" : "") + (picked ? " picked" : "") +
     '" style="--hue:' + seg.hue + '" data-card-idx="' + idx + '"' +
     (draggable
-      ? ' draggable="true" data-drag-idx="' + idx +
+      ? ' data-drag-idx="' + idx +
         '" title="可用滑鼠拖曳這張卡片到另一號的區塊放開，改歸那一號"'
       : "") + ">" +
     splitBtn +
@@ -5021,64 +5021,91 @@ $("wall").addEventListener("click", async function(ev){
   var thumb = ev.target.closest("[data-preview]");
   if(thumb) openLightbox(parseInt(thumb.getAttribute("data-preview"), 10));
 });
-/* 證件照切分：拖曳卡片到另一號調整歸屬（滑鼠 HTML5 drag & drop） */
-var dragCardIdx = null;
+/* 證件照切分：拖曳卡片到另一號調整歸屬。
+   2026-12-28 改 pointer 事件自製拖曳：原 HTML5 drag & drop 在 Dai 的瀏覽器
+   拖不動（卡片大部分是按鈕、畫面大小縮放、content-visibility 都可能干擾），
+   pointer 版整張卡片（切分按鈕除外）按住拖即可，點擊放大不受影響。 */
+var cardDrag = null;
+var suppressCardClickUntil = 0;
 function clearDropTargets(){
   document.querySelectorAll(".segment.drop-target").forEach(function(el){
     el.classList.remove("drop-target");
   });
 }
-$("wall").addEventListener("dragstart", function(ev){
+function cardDragSegmentAt(x, y){
+  var el = document.elementFromPoint ? document.elementFromPoint(x, y) : null;
+  return el && el.closest ? el.closest("[data-seg-from]") : null;
+}
+function cardDragCleanup(){
+  if(cardDrag && cardDrag.ghost) cardDrag.ghost.remove();
+  if(cardDrag && cardDrag.card) cardDrag.card.classList.remove("dragging");
+  if(cardDrag && cardDrag.raf) cancelAnimationFrame(cardDrag.raf);
+  cardDrag = null;
+  clearDropTargets();
+}
+function cardDragAutoScroll(){
+  if(!cardDrag || !cardDrag.active) return;
+  if(cardDrag.lastY < 90) window.scrollBy(0, -18);
+  else if(cardDrag.lastY > window.innerHeight - 90) window.scrollBy(0, 18);
+  cardDrag.raf = requestAnimationFrame(cardDragAutoScroll);
+}
+$("wall").addEventListener("pointerdown", function(ev){
+  if(ev.pointerType === "touch" || (ev.button != null && ev.button !== 0)) return;
+  if(!isPersonalMode(state.mode) || state.personalView !== "split" || state.running) return;
+  if(ev.target.closest && ev.target.closest(".split-btn, input, select, textarea")) return;
   var card = ev.target.closest ? ev.target.closest("[data-drag-idx]") : null;
-  if(!card || !isPersonalMode(state.mode) || state.personalView !== "split" ||
-     state.running){
-    dragCardIdx = null;
-    return;
-  }
-  dragCardIdx = parseInt(card.getAttribute("data-drag-idx"), 10);
-  card.classList.add("dragging");
-  if(ev.dataTransfer){
-    ev.dataTransfer.effectAllowed = "move";
-    try{ ev.dataTransfer.setData("text/plain", String(dragCardIdx)); }catch(ignore){}
-  }
+  if(!card) return;
+  cardDrag = {idx: parseInt(card.getAttribute("data-drag-idx"), 10), card: card,
+    startX: ev.clientX, startY: ev.clientY, lastY: ev.clientY, active: false, ghost: null, raf: null};
 });
-$("wall").addEventListener("dragover", function(ev){
-  if(dragCardIdx == null) return;
-  var segEl = ev.target.closest ? ev.target.closest("[data-seg-from]") : null;
-  if(!segEl) return;
+document.addEventListener("pointermove", function(ev){
+  if(!cardDrag) return;
+  cardDrag.lastY = ev.clientY;
+  if(!cardDrag.active){
+    if(Math.hypot(ev.clientX - cardDrag.startX, ev.clientY - cardDrag.startY) < 7) return;
+    cardDrag.active = true;
+    cardDrag.card.classList.add("dragging");
+    var rect = cardDrag.card.getBoundingClientRect();
+    var ghost = cardDrag.card.cloneNode(true);
+    ghost.classList.add("card-drag-ghost");
+    ghost.removeAttribute("data-drag-idx");
+    ghost.style.width = (rect.width / uiScaleFactor()) + "px";
+    document.body.appendChild(ghost);
+    cardDrag.ghost = ghost;
+    cardDrag.offsetX = ev.clientX - rect.left;
+    cardDrag.offsetY = ev.clientY - rect.top;
+    cardDrag.raf = requestAnimationFrame(cardDragAutoScroll);
+  }
   ev.preventDefault();
-  if(ev.dataTransfer) ev.dataTransfer.dropEffect = "move";
+  var zf = uiScaleFactor();
+  cardDrag.ghost.style.left = ((ev.clientX - cardDrag.offsetX) / zf) + "px";
+  cardDrag.ghost.style.top = ((ev.clientY - cardDrag.offsetY) / zf) + "px";
+  var segEl = cardDragSegmentAt(ev.clientX, ev.clientY);
   document.querySelectorAll(".segment.drop-target").forEach(function(el){
     if(el !== segEl) el.classList.remove("drop-target");
   });
-  segEl.classList.add("drop-target");
-  /* 靠近視窗上下緣自動捲動，方便拖到畫面外的號 */
-  if(ev.clientY < 90) window.scrollBy(0, -18);
-  else if(ev.clientY > window.innerHeight - 90) window.scrollBy(0, 18);
-});
-$("wall").addEventListener("dragleave", function(ev){
-  var segEl = ev.target.closest ? ev.target.closest("[data-seg-from]") : null;
-  if(segEl && (!ev.relatedTarget || !segEl.contains(ev.relatedTarget))){
-    segEl.classList.remove("drop-target");
+  if(segEl) segEl.classList.add("drop-target");
+}, {passive: false});
+document.addEventListener("pointerup", function(ev){
+  if(!cardDrag) return;
+  var drag = cardDrag;
+  if(drag.active){
+    var segEl = cardDragSegmentAt(ev.clientX, ev.clientY);
+    suppressCardClickUntil = Date.now() + 350;
+    cardDragCleanup();
+    if(segEl) movePhotoToSegment(drag.idx, parseInt(segEl.getAttribute("data-seg-from"), 10));
+  } else {
+    cardDragCleanup();
   }
 });
-$("wall").addEventListener("drop", function(ev){
-  if(dragCardIdx == null) return;
-  var segEl = ev.target.closest ? ev.target.closest("[data-seg-from]") : null;
-  var idx = dragCardIdx;
-  dragCardIdx = null;
-  clearDropTargets();
-  if(!segEl) return;
-  ev.preventDefault();
-  movePhotoToSegment(idx, parseInt(segEl.getAttribute("data-seg-from"), 10));
-});
-$("wall").addEventListener("dragend", function(){
-  dragCardIdx = null;
-  clearDropTargets();
-  document.querySelectorAll(".card.dragging").forEach(function(el){
-    el.classList.remove("dragging");
-  });
-});
+document.addEventListener("pointercancel", cardDragCleanup);
+document.addEventListener("click", function(ev){
+  if(Date.now() < suppressCardClickUntil && ev.target.closest &&
+     ev.target.closest("[data-drag-idx]")){
+    ev.preventDefault();
+    ev.stopPropagation();
+  }
+}, true);
 $("wall").addEventListener("change", async function(ev){
   var moveSelect = ev.target.closest("[data-move-group-idx]");
   if(moveSelect){

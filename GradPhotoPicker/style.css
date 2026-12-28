@@ -409,6 +409,8 @@
   .card[draggable="true"]{cursor:grab}
   .card[draggable="true"]:active{cursor:grabbing}
   .card.dragging{opacity:.45;outline:3px dashed var(--accent);outline-offset:-3px}
+  .card[data-drag-idx]{cursor:grab;user-select:none;-webkit-user-select:none}
+  .card-drag-ghost{position:fixed;z-index:80;pointer-events:none;opacity:.88;box-shadow:0 10px 28px rgba(0,0,0,.35);margin:0}
   .segment.drop-target{outline:4px solid var(--accent);outline-offset:-2px;box-shadow:0 0 0 5px var(--accent-soft)}
   .segment.drop-target .seg-head{background:var(--accent);color:var(--accent-ink)}
   .drag-hint{font-size:.82rem;color:var(--muted);padding:0 10px 8px;font-weight:600}
