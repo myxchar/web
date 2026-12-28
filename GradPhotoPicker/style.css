@@ -326,7 +326,7 @@
   .card .ftime{color:var(--muted)}
   .card .done-tag{color:var(--ok-ink);font-weight:700}
   /* 切分按鈕淡淡底色區塊，與卡片其他內容區隔，一眼可點 */
-  .card .split-btn{margin:auto 10px 10px;min-height:44px;font-weight:800;
+  .card .split-btn{margin:10px 10px 8px;min-height:44px;font-weight:800;
     background:hsl(var(--hue) 68% 90%);border:1.5px solid hsl(var(--hue) 55% 62%);
     color:hsl(var(--hue) 72% 23%)}
   .card .split-btn:hover:not(:disabled){background:hsl(var(--hue) 68% 83%);border-color:hsl(var(--hue) 58% 48%)}
@@ -510,7 +510,7 @@
   .assigned-card{cursor:zoom-in}
   .assigned-card:hover{border-color:hsl(var(--hue) 60% 45%)}
   .return-btn{margin:0 7px 7px;min-height:32px;padding:3px 8px;font-size:.84rem}
-  .assign-group-btn{margin:auto 7px 7px;min-height:36px;padding:3px 8px;font-size:.86rem;font-weight:800;white-space:nowrap;cursor:pointer}
+  .assign-group-btn{margin:7px 7px 6px;min-height:36px;padding:3px 8px;font-size:.86rem;font-weight:800;white-space:nowrap;cursor:pointer}
   .move-select{margin:0 7px 7px;width:calc(100% - 14px);min-height:36px;
     padding:4px 8px;font-size:.86rem;font-weight:700;border-radius:9px}
   #dragRect{

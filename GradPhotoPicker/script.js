@@ -38,6 +38,7 @@ var state = {
   personalView: "split", // seats 座號清單 / seat 單一座號選片 / split 調整切分（載入後預設）
   splitDone: false,      // 按過「完成切分，進入選片」後，座號清單才是預設畫面
   zoomRatio: 100,        // 放大預覽佔視窗寬/高的比例上限（%），預設滿版
+  uiScale: 100,          // 畫面大小（%）：整體介面縮放，解析度較小可調 80/90
   splitOrder: "unfinishedTop", // 切分顯示順序：unfinishedTop 未切分在上（預設）/ seatOrder 依座號順序
   sourceKind: "root",    // root 根目錄照片 / seatDirs 既有 01、02…座號目錄
   seatDirNames: [],      // 從座號目錄載入時的目錄名清單
@@ -583,7 +584,8 @@ var WORD_ROSTER_MAX_SEAT = 200; /* 名冊座號上限：防誤改號（如 9999�
 function buildWordRosterRows(segs){
   /* Word 名冊列：座號 01 連續到 max(30, 最大座號)，無空號，上限 200 號；
      姓名取共用名單，照片檔名取該號選定照片原檔名（含副檔名）。
-     空白學生（無姓名）姓名與檔名皆空白；姓名有填但未切分/未選定，檔名空白。 */
+     沒填姓名只空姓名，選定照片檔名照樣列出（2026-12-28 Dai 反應：無姓名時檔名也要出現）；
+     未切分/未選定才空檔名。 */
   var list = segs || computeSegments();
   var byNumber = {};
   var maxNumber = 30;
@@ -596,7 +598,7 @@ function buildWordRosterRows(segs){
   for(var n = 1; n <= maxNumber; n++){
     var name = studentNameFor(n);
     var seg = byNumber[n];
-    var pick = (name && seg) ? segPickPhoto(seg) : null;
+    var pick = seg ? segPickPhoto(seg) : null;
     rows.push({number:n, name:name, filename:pick ? pick.name : ""});
   }
   return rows;
@@ -754,7 +756,7 @@ function exportWordRoster(){
   downloadBlobFile(filename, buildWordRosterDocx(state.mode, segs),
     "application/vnd.openxmlformats-officedocument.wordprocessingml.document");
   showBanner("已下載" + label + " Word 名冊「" + filename +
-    "」（座號 01 起無空號、姓名、選定照片原檔名；空白與未選定留空白）。" +
+    "」（座號 01 起無空號、姓名、選定照片原檔名；沒填姓名只空姓名，未選定才空檔名）。" +
     (overCap ? "座號超過 " + WORD_ROSTER_MAX_SEAT + " 號的部分未列入名冊（上限 " +
       WORD_ROSTER_MAX_SEAT + " 號），請檢查座號設定。" : ""), overCap ? "warn" : "info");
 }
@@ -977,9 +979,9 @@ function assignPhotos(photos, group, label, advanceAfter){
 }
 /* 下一組（最後一組繞回第1組；組數=1 繞回自己） */
 function nextGroupAfter(g){ return g % groupCount() + 1; }
-/* 生活照點選切分（比照證件照「這是N號」）：第一張未分配是目前組起點，
-   點「這是第N+1組」→ 之前未分配全歸第N組、該張成第N+1組起點。
-   到最後一組按鈕變「這是第1組」，點了之前歸最後一組、該張成第1組起點（第二輪循環）；
+/* 生活照點選切分（比照證件照「這是N號開頭」）：第一張未分配是目前組起點，
+   點「這是第N+1組開頭」→ 之前未分配全歸第N組、該張成第N+1組起點。
+   到最後一組按鈕變「這是第1組開頭」，點了之前歸最後一組、該張成第1組起點（第二輪循環）；
    不自動歸尾巴，按工具列「完成切分，進入選片」才把剩下全部歸目前選定組別。 */
 function splitGroupAt(idx){
   var unassigned = state.photos.filter(function(p){ return !state.assignments[p.id]; });
@@ -998,9 +1000,9 @@ function splitGroupAt(idx){
       unassignedCount() + " 張。目前是第" + state.currentGroup +
       "組，第一張是第" + state.currentGroup + "組起點。" +
       (cur >= total && total > 1
-        ? "已繞回第1組（第二輪），繼續點「這是第2組」切分，或按右上方「完成切分，進入選片」把剩下歸第1組。"
+        ? "已繞回第1組（第二輪），繼續點「這是第2組開頭」切分，或按右上方「完成切分，進入選片」把剩下歸第1組。"
         : state.currentGroup >= total && total > 1
-          ? "這是最後一組，再點「這是第1組」就繞回第1組第二輪，或按右上方「完成切分，進入選片」把剩下全部歸第" + total + "組。"
+          ? "這是最後一組，再點「這是第1組開頭」就繞回第1組第二輪，或按右上方「完成切分，進入選片」把剩下全部歸第" + total + "組。"
           : "");
   }
   render();
@@ -1206,13 +1208,13 @@ function cardHTML(photo, idx, seg){
   if(state.sourceKind === "seatDirs"){
     splitBtn = '<button type="button" class="btn small split-btn" disabled>座號目錄（不用切分）</button>';
   } else if(idx === 0){
-    splitBtn = '<button type="button" class="btn small split-btn" disabled>第一號起點</button>';
+    splitBtn = '<button type="button" class="btn small split-btn" disabled>這是1號開頭</button>';
   } else if(isStart){
     splitBtn = '<button type="button" class="btn small split-btn active" data-split="' + idx +
       '">取消切分（併入上一號）</button>';
   } else {
     splitBtn = '<button type="button" class="btn small split-btn" data-split="' + idx +
-      '">這是' + nextSplitNumber(idx) + '號</button>';
+      '">這是' + nextSplitNumber(idx) + '號開頭</button>';
   }
   var done = state.albumMovedIds[photo.id]
     ? ' <span class="done-tag">已移入定案</span>' : "";
@@ -1225,6 +1227,7 @@ function cardHTML(photo, idx, seg){
       ? ' draggable="true" data-drag-idx="' + idx +
         '" title="可用滑鼠拖曳這張卡片到另一號的區塊放開，改歸那一號"'
       : "") + ">" +
+    splitBtn +
     '<button type="button" class="thumb-wrap" data-preview="' + idx + '" aria-label="放大預覽 ' + esc(photo.name) + '">' +
       '<img src="' + photoPreviewUrl(photo) + '" alt="' + esc(photo.name) + '" loading="lazy" decoding="async" draggable="false" ' +
         (isHeic(photo.name) ? 'data-heic-id="' + photo.id + '" onerror="window.__heicImgError(this)" ' :
@@ -1239,7 +1242,6 @@ function cardHTML(photo, idx, seg){
     '<div class="info"><div class="fname">' + esc(photo.name) + done + "</div>" +
     '<div class="ftime">' + esc(fmtTime(photo.lastModified)) + "・" + esc(fmtSize(photo.size)) + "</div></div>" +
     (draggable ? '<div class="drag-hint">⠿ 可拖到另一號</div>' : "") +
-    splitBtn +
     "</article>";
 }
 function miniThumbHTML(photo, idx){
@@ -1266,7 +1268,7 @@ function groupToolbarHTML(hideListBtn, detailActions){
     groupBtns += '<button type="button" class="group-btn" style="--hue:' + hueForGroup(g) +
       (inDetail ? '" data-switch-group="' + g + '" title="切換到第' + g + '組看照片"'
                 : '" data-group-btn="' + g + '" title="目前選第' + g + '組：第一張未分配是第' + g + '組起點，' +
-                  '點「這是第' + nextGroupAfter(g) + '組」切分' +
+                  '點「這是第' + nextGroupAfter(g) + '組開頭」切分' +
                   (g >= groupCount() && groupCount() > 1 ? '（繞回第1組第二輪）' : '') +
                   '，或拉框圈選進第' + g + '組"') +
       ' aria-pressed="' + pressed +
@@ -1382,30 +1384,30 @@ function groupWallHTML(){
   var poolCards = unassigned.map(function(it, pos){
     var btn;
     if(pos === 0){
-      btn = '<button type="button" class="btn assign-group-btn" disabled>第' +
-        state.currentGroup + "組起點</button>";
+      btn = '<button type="button" class="btn assign-group-btn" disabled>這是第' +
+        state.currentGroup + "組開頭</button>";
     } else {
       btn = '<button type="button" class="btn assign-group-btn" data-assign-group-idx="' +
-        it.idx + '">這是第' + nextGroupAfter(state.currentGroup) + "組</button>";
+        it.idx + '">這是第' + nextGroupAfter(state.currentGroup) + "組開頭</button>";
     }
     return '<article class="mini-card pool-card" data-pool-idx="' + it.idx +
       '" title="點縮圖直接放大預覽 ' + esc(it.photo.name) +
-      '（不會分配）；點下方按鈕切分分組，或拖曳拉框圈選，Shift＋點選可範圍分配">' +
+      '（不會分配）；點上方按鈕切分分組，或拖曳拉框圈選，Shift＋點選可範圍分配">' +
+      btn +
       miniThumbHTML(it.photo, it.idx) +
       '<div class="mini-info"><div class="fname">' + esc(it.photo.name) + "</div></div>" +
-      btn +
       "</article>";
   }).join("");
   var doneAssign = allAssigned();
   var poolHelp = doneAssign
     ? "全部都進到分組了，按上方「組別清單」看第1組、第2組…；在右側退回任一張，這裡會再出現照片。"
     : "第一張是第" + state.currentGroup + "組起點，" +
-      "點哪張「這是第" + nextGroupAfter(state.currentGroup) + "組」，它之前就歸第" +
+      "點哪張「這是第" + nextGroupAfter(state.currentGroup) + "組開頭」，它之前就歸第" +
       state.currentGroup + "組、它成為第" + nextGroupAfter(state.currentGroup) +
       "組起點" +
       (state.currentGroup >= groupCount() && groupCount() > 1
         ? "（最後一組點下去繞回第1組第二輪）"
-        : "；到最後一組再點「這是第1組」就繞回第1組第二輪") +
+        : "；到最後一組再點「這是第1組開頭」就繞回第1組第二輪") +
       "；不會自動歸尾巴，按右上方橘色「完成切分，進入選片」才把剩下歸目前選定組別；" +
       "也可拖曳拉框圈選，框到的進第" + state.currentGroup +
       "組，圈選成功後上方自動跳下一組（最後一組繞回第1組）。" +
@@ -1528,7 +1530,7 @@ function splitViewHTML(segs){
   var orderNote = state.sourceKind === "seatDirs"
     ? "照片是從既有座號目錄（01、02…）讀取的，每一號就是一個座號目錄，不用再切分；回座號清單選片即可。"
     : (unfinishedTop
-        ? "未切分的那一號固定在最上面、切好的往下放：在最上面那一號找到下一位學生的第一張按「這是○號」（按鈕會顯示將切成的號碼），切錯按「取消切分（併入上一號）」。也可以用滑鼠把照片卡片拖到另一號的區塊放開，該照片就改歸那一號（拖回原號或拖到未切分的那一號都可以），落點區塊會亮起提示。（順序可在「選項」切換）"
+        ? "未切分的那一號固定在最上面、切好的往下放：在最上面那一號找到下一位學生的第一張按「這是○號開頭」（按鈕會顯示將切成的號碼），切錯按「取消切分（併入上一號）」。也可以用滑鼠把照片卡片拖到另一號的區塊放開，該照片就改歸那一號（拖回原號或拖到未切分的那一號都可以），落點區塊會亮起提示。（順序可在「選項」切換）"
         : "目前依座號順序顯示（01、02…往下，未切分的那一號在最下面）；可在「選項」改回「未切分在上」。卡片可用滑鼠拖到另一號調整歸屬，落點區塊會亮起提示。");
   var shortStatus = state.sourceKind === "seatDirs"
     ? countLabel
@@ -1794,9 +1796,9 @@ function setPhotos(list, dirHandle, dirName, opts){
     showBanner(opts.emptyMsg ||
       "這個資料夾裡沒有支援的照片檔（jpg、jpeg、png、gif、bmp、webp、tif、tiff、heic、heif、avif）。", "warn");
   } else if(state.mode === "group"){
-    showBanner("已載入 " + list.length + " 張照片。先在上方「1 先選組」選好組別，再到左側「2 再圈選」區：第一張是目前組起點，點哪張「這是第N+1組」它之前就歸目前組（到最後一組按鈕變「這是第1組」，點了繞回第1組第二輪；按右上方「完成切分，進入選片」才把剩下歸目前組），或拖曳拉框圈選歸入目前組、成功後自動跳下一組。", "info");
+    showBanner("已載入 " + list.length + " 張照片。先在上方「1 先選組」選好組別，再到左側「2 再圈選」區：第一張是目前組起點，點哪張「這是第N+1組開頭」它之前就歸目前組（到最後一組按鈕變「這是第1組開頭」，點了繞回第1組第二輪；按右上方「完成切分，進入選片」才把剩下歸目前組），或拖曳拉框圈選歸入目前組、成功後自動跳下一組。", "info");
   } else {
-    showBanner("已載入 " + list.length + " 張照片。目前是「調整切分」畫面：未切分的那一號固定在最上面，在每位學生的第一張按「這是○號」（按鈕會顯示將切成的號碼），切好的往下放；卡片也可拖曳到另一號調整。切分好按上方「完成切分，進入選片」，再點座號選片。", "info");
+    showBanner("已載入 " + list.length + " 張照片。目前是「調整切分」畫面：未切分的那一號固定在最上面，在每位學生的第一張按「這是○號開頭」（按鈕會顯示將切成的號碼），切好的往下放；卡片也可拖曳到另一號調整。切分好按上方「完成切分，進入選片」，再點座號選片。", "info");
   }
   render();
 }
@@ -1983,7 +1985,7 @@ async function loadFolderIntoSession(handle, targetMode, opts){
       } else if(state.mode === "group" && state.sourceKind === "seatDirs"){
         showBanner("已讀取座號目錄 " + state.seatDirNames.join("、") +
           " 共 " + state.photos.length +
-          " 張照片，進入生活照分組模式：先在上方「1 先選組」選好組別，再到左側「2 再圈選」區：第一張是目前組起點，點哪張「這是第N+1組」它之前就歸目前組（到最後一組按鈕變「這是第1組」，點了繞回第1組第二輪；按右上方「完成切分，進入選片」才把剩下歸目前組），或拖曳拉框圈選歸入目前組、成功後自動跳下一組。進度會自動保存，下次選同一資料夾接著做。", "info");
+          " 張照片，進入生活照分組模式：先在上方「1 先選組」選好組別，再到左側「2 再圈選」區：第一張是目前組起點，點哪張「這是第N+1組開頭」它之前就歸目前組（到最後一組按鈕變「這是第1組開頭」，點了繞回第1組第二輪；按右上方「完成切分，進入選片」才把剩下歸目前組），或拖曳拉框圈選歸入目前組、成功後自動跳下一組。進度會自動保存，下次選同一資料夾接著做。", "info");
       }
     }
   }finally{
@@ -3102,10 +3104,12 @@ function updateDragVisual(){
   var r = dragRectClient();
   var el = $("dragRect");
   el.style.display = drag.moved ? "block" : "none";
-  el.style.left = r.left + "px";
-  el.style.top = r.top + "px";
-  el.style.width = Math.max(r.right - r.left, 0) + "px";
-  el.style.height = Math.max(r.bottom - r.top, 0) + "px";
+  /* 畫面大小縮放時，client 座標是縮放後像素，style 座標要除以縮放倍率才對齊 */
+  var zf = uiScaleFactor();
+  el.style.left = (r.left / zf) + "px";
+  el.style.top = (r.top / zf) + "px";
+  el.style.width = (Math.max(r.right - r.left, 0) / zf) + "px";
+  el.style.height = (Math.max(r.bottom - r.top, 0) / zf) + "px";
   var cards = document.querySelectorAll(".pool-card");
   cards.forEach(function(card){
     var cr = card.getBoundingClientRect();
@@ -3342,6 +3346,7 @@ function collectSettings(){
     thumbSalon: state.thumbSalon,
     thumbGroup: state.thumbGroup,
     zoomRatio: state.zoomRatio,
+    uiScale: state.uiScale,
     zoomV2: true, /* 已看過 100%/98% 新選項；舊設定 95% 視為舊預設，自動放大到 100% */
     splitOrder: state.splitOrder,
     startNumber: inputInt("startNumber", 1), /* 第一號共用；三個欄位同值，舊版讀檔相容 */
@@ -3370,6 +3375,8 @@ function normalizeSettings(raw){
   var zoom = parseInt(raw.zoomRatio, 10);
   if([100, 98, 95, 90, 85, 80, 75].indexOf(zoom) < 0) zoom = 100;
   if(zoom === 95 && !raw.zoomV2) zoom = 100; /* 舊版預設 95% 自動改滿版；之後手動選 95% 會保留 */
+  var uiScale = parseInt(raw.uiScale, 10);
+  if([70, 80, 90, 100, 110, 120].indexOf(uiScale) < 0) uiScale = 100;
   /* 舊版預設名稱遷移：目錄名是舊預設才改新預設，使用者自訂名稱不動 */
   var portraitDirName = str(raw.portraitDirName, "證件照定案", 100) || "證件照定案";
   if(portraitDirName === "大頭照" || portraitDirName === "證件照")
@@ -3398,6 +3405,7 @@ function normalizeSettings(raw){
     thumbGroup: clampInt(
       raw.thumbGroup != null ? raw.thumbGroup : legacyThumb, 80, 340, 110),
     zoomRatio: zoom,
+    uiScale: uiScale,
     splitOrder: raw.splitOrder === "seatOrder" ? "seatOrder" : "unfinishedTop",
     startNumber: sharedStart,
     startNumberPersonal: sharedStart,
@@ -3428,6 +3436,7 @@ function applySettings(raw, sourceSavedAtMs){
   state.thumbSalon = s.thumbSalon;
   state.thumbGroup = s.thumbGroup;
   state.zoomRatio = s.zoomRatio;
+  state.uiScale = s.uiScale;
   state.splitOrder = s.splitOrder;
   state.groupCountVal = s.groupCount;
   if(state.currentGroup > s.groupCount) state.currentGroup = s.groupCount;
@@ -3443,6 +3452,7 @@ function applySettings(raw, sourceSavedAtMs){
   $("splitOrderSelect").value = s.splitOrder;
   applyThumb();
   applyZoomRatio();
+  applyUiScale();
   if(sourceSavedAtMs != null){
     settingsSavedAt = sourceSavedAtMs;
     lastSettingsSnapshot = JSON.stringify(collectSettings());
@@ -4643,6 +4653,27 @@ function applyZoomRatio(){
   var sel = $("zoomRatio");
   if(sel) sel.value = String(state.zoomRatio);
 }
+function uiScaleFactor(){
+  var v = parseInt(state.uiScale, 10);
+  return ([70, 80, 90, 100, 110, 120].indexOf(v) >= 0 ? v : 100) / 100;
+}
+function applyUiScale(){
+  /* 整體介面縮放（字體、按鈕、卡片一起）：解析度較小的螢幕調 80/90% 就不會看起來很大。
+     用 CSS zoom（Chrome/Edge 支援，本程式目標瀏覽器），版面會重新排版不是硬縮圖 */
+  var f = uiScaleFactor();
+  document.documentElement.style.zoom = f === 1 ? "" : String(f);
+  var sel = $("uiScale");
+  if(sel) sel.value = String(Math.round(f * 100));
+}
+$("uiScale").addEventListener("change", function(ev){
+  var v = parseInt(ev.target.value, 10);
+  if([70, 80, 90, 100, 110, 120].indexOf(v) < 0) v = 100;
+  state.uiScale = v;
+  applyUiScale();
+  scheduleAutosaveCheck();
+  showBanner("畫面大小已設為 " + v + "%：整個介面（字體、按鈕、卡片）一起" +
+    (v < 100 ? "縮小" : v > 100 ? "放大" : "回到原始大小") + "，設定會記住。", "info");
+});
 $("zoomRatio").addEventListener("change", function(ev){
   var v = parseInt(ev.target.value, 10);
   if([100, 98, 95, 90, 85, 80, 75].indexOf(v) < 0) v = 100;
@@ -4748,7 +4779,7 @@ $("wall").addEventListener("click", async function(ev){
       state.currentGroupDetail = null;
       state.groupStatus = allAssigned()
         ? "調整分組：全部都進到分組了，可退回或改組。"
-        : "調整分組：先在上方「1 先選組」選好組別，再到左側「2 再圈選」區點「這是第N+1組」切分（之前歸目前組，最後一組繞回第1組），或拉框圈選歸入目前組、成功後自動跳下一組。";
+        : "調整分組：先在上方「1 先選組」選好組別，再到左側「2 再圈選」區點「這是第N+1組開頭」切分（之前歸目前組，最後一組繞回第1組），或拉框圈選歸入目前組、成功後自動跳下一組。";
     } else if(gv === "groups" && allAssigned()){
       state.groupView = "groups";
       state.currentGroupDetail = null;
@@ -4849,7 +4880,7 @@ $("wall").addEventListener("click", async function(ev){
     state.currentGroup = parseInt(groupBtn.getAttribute("data-group-btn"), 10);
     state.groupStatus = "已選第" + state.currentGroup +
       "組，第一張未分配是第" + state.currentGroup + "組起點：" +
-      "點「這是第" + nextGroupAfter(state.currentGroup) + "組」切分（之前歸第" + state.currentGroup + "組" +
+      "點「這是第" + nextGroupAfter(state.currentGroup) + "組開頭」切分（之前歸第" + state.currentGroup + "組" +
       (state.currentGroup >= groupCount() && groupCount() > 1 ? "，繞回第1組第二輪" : "") +
       "），或拉框圈選進第" + state.currentGroup + "組、成功後自動跳下一組。";
     render();
@@ -5139,7 +5170,7 @@ document.addEventListener("keydown", function(ev){
     }
     state.currentGroup = g;
     state.groupStatus = "已選第" + state.currentGroup +
-      "組，第一張未分配是第" + state.currentGroup + "組起點：點「這是第" + nextGroupAfter(state.currentGroup) + "組」切分（之前歸第" + state.currentGroup + "組" +
+      "組，第一張未分配是第" + state.currentGroup + "組起點：點「這是第" + nextGroupAfter(state.currentGroup) + "組開頭」切分（之前歸第" + state.currentGroup + "組" +
       (state.currentGroup >= groupCount() && groupCount() > 1 ? "，繞回第1組第二輪" : "") +
       "），或拉框圈選進第" + state.currentGroup + "組、成功後自動跳下一組。";
     render();
@@ -5184,6 +5215,7 @@ if(lastSettingsSnapshot == null){
 }
 applyThumb();
 applyZoomRatio();
+applyUiScale();
 applyUnsupportedEnvironment();
 updateTopbar();
 render();
