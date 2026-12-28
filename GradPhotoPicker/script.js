@@ -1283,8 +1283,10 @@ function cardHTML(photo, idx, seg){
       (picked ? '<span class="picked-tag">✓ 已選定</span>' : "") +
       (adjusted ? '<span class="adjusted-tag">已拖曳調整</span>' : "") +
     "</button>" +
-    '<div class="info"><div class="fname">' + esc(photo.name) + done + "</div>" +
-    '<div class="ftime">' + esc(fmtTime(photo.lastModified)) + "・" + esc(fmtSize(photo.size)) + "</div></div>" +
+    '<button type="button" class="info info-btn" data-preview="' + idx +
+      '" title="點這裡也可以放大檢視" aria-label="放大檢視 ' + esc(photo.name) + '">' +
+      '<span class="fname">' + esc(photo.name) + done + "</span>" +
+      '<span class="ftime">' + esc(fmtTime(photo.lastModified)) + "・" + esc(fmtSize(photo.size)) + "</span></button>" +
     (draggable ? '<div class="drag-hint">⠿ 可拖到另一號</div>' : "") +
     "</article>";
 }
@@ -1321,7 +1323,7 @@ function groupToolbarHTML(hideListBtn, detailActions){
   return '<div class="group-toolbar" id="groupToolbar">' +
     '<div class="tb-row">' +
     (inDetail ? '<span class="tb-label">切換組別</span>'
-              : '<span class="tb-label step-tag step-1">1 先選組</span>') + groupBtns +
+              : '<span class="tb-label step-tag step-1">先選組</span>') + groupBtns +
     (!inDetail && !allAssigned()
       ? '<button type="button" class="btn nav-adjust finish-split-btn" data-finish-group-split="1" title="把剩下未分配照片全部歸入目前選定的第' + state.currentGroup + '組，進入組別清單選片">完成切分，進入選片 →</button>'
       : "") +
@@ -1457,9 +1459,9 @@ function groupWallHTML(){
       "組，圈選成功後上方自動跳下一組（最後一組繞回第1組）。" +
       "點縮圖直接放大、不會分配（避免誤觸）；" +
       "Shift 範圍分配：先單點第一張（放大後關閉），再 Shift＋點最後一張。全部都分配完時，會顯示組別清單。";
-  var pool = '<section class="pool-panel" aria-label="2 再圈選，未分配照片">' +
-    '<div class="pane-head"><span class="pane-title step-tag step-2">2 再圈選</span>' +
-    '<details class="toolbar-help pool-help"><summary aria-label="再圈選說明" title="說明">？</summary>' +
+  var pool = '<section class="pool-panel" aria-label="再切組，未分配照片">' +
+    '<div class="pane-head"><span class="pane-title step-tag step-2">再切組</span>' +
+    '<details class="toolbar-help pool-help"><summary aria-label="再切組說明" title="說明">？</summary>' +
     '<div class="help-body">' + poolHelp + "</div></details>" +
     '<span class="pane-meta">' + unassigned.length + " 張</span></div>" +
     (doneAssign
@@ -1546,8 +1548,10 @@ function seatDetailHTML(seg){
         (isPick ? '<span class="picked-tag">✓ 已選定</span>' : "") +
         (viewing ? '<span class="viewing-tag">檢視中</span>' : "") +
       "</button>" +
-      '<div class="info"><div class="fname">' + esc(photo.name) + done + "</div>" +
-      '<div class="ftime">' + esc(fmtTime(photo.lastModified)) + "・" + esc(fmtSize(photo.size)) + "</div></div>" +
+      '<button type="button" class="info info-btn" data-seat-preview="' + idx +
+        '" title="點這裡也可以放大檢視" aria-label="放大檢視 ' + esc(photo.name) + '">' +
+        '<span class="fname">' + esc(photo.name) + done + "</span>" +
+        '<span class="ftime">' + esc(fmtTime(photo.lastModified)) + "・" + esc(fmtSize(photo.size)) + "</span></button>" +
       '<button type="button" class="btn small pick-btn' + (isPick ? " active" : "") +
         '" data-seat-pick="' + idx + '">' +
         (isPick ? "✓ 已選定這張" : "選定這張") + "</button>" +
@@ -1558,7 +1562,7 @@ function seatDetailHTML(seg){
     '<span class="pt-meta">共 ' + seg.photos.length + " 張・" +
       (pick ? "已選定：" + esc(pick.name) : "尚未選定") + "</span>" +
     '<details class="toolbar-help"><summary aria-label="選片說明" title="說明">？</summary>' +
-    '<div class="help-body">點照片放大檢視，在大圖按「選定這張」，或直接按縮圖下方按鈕；一人一張，重新選定會覆蓋舊的，選定後自動保存。</div></details>' +
+    '<div class="help-body">點照片或下方檔名區放大檢視，在大圖按「選定這張」，或直接按縮圖下方按鈕；一人一張，重新選定會覆蓋舊的，選定後自動保存。</div></details>' +
     '<span class="spacer"></span>' +
     (pick ? '<button type="button" class="btn" data-clear-seat-pick="' + seg.from + '">取消選定</button>' : "") +
     '<button type="button" class="btn nav-back" data-personal-view="seats">← 返回座號清單</button>' +
@@ -1585,7 +1589,7 @@ function splitViewHTML(segs){
     '<span class="pt-meta">' + shortStatus + "</span>" +
     '<details class="toolbar-help"><summary aria-label="切分說明" title="說明">？</summary>' +
     '<div class="help-body">' + orderNote +
-    " 切分或拖曳調整後，選定照片若不在原號會清除選定並提示。切分、拖曳歸屬與選定進度自動保存，做到一半關掉下次接著做。</div></details>" +
+    " 點照片或下方檔名區可放大檢視。切分或拖曳調整後，選定照片若不在原號會清除選定並提示。切分、拖曳歸屬與選定進度自動保存，做到一半關掉下次接著做。</div></details>" +
     '<span class="spacer"></span>' +
     '<button type="button" class="btn nav-adjust" data-personal-view="seats">完成切分，進入選片 →</button>' +
     "</div>";
@@ -1840,7 +1844,7 @@ function setPhotos(list, dirHandle, dirName, opts){
     showBanner(opts.emptyMsg ||
       "這個資料夾裡沒有支援的照片檔（jpg、jpeg、png、gif、bmp、webp、tif、tiff、heic、heif、avif）。", "warn");
   } else if(state.mode === "group"){
-    showBanner("已載入 " + list.length + " 張照片。先在上方「1 先選組」選好組別，再到左側「2 再圈選」區：第一張是目前組起點，點哪張「這是第N+1組開頭」它之前就歸目前組（到最後一組按鈕變「這是第1組開頭」，點了繞回第1組第二輪；按右上方「完成切分，進入選片」才把剩下歸目前組），或拖曳拉框圈選歸入目前組、成功後自動跳下一組。", "info");
+    showBanner("已載入 " + list.length + " 張照片。先在上方「先選組」選好組別，再到左側「再切組」區：第一張是目前組起點，點哪張「這是第N+1組開頭」它之前就歸目前組（到最後一組按鈕變「這是第1組開頭」，點了繞回第1組第二輪；按右上方「完成切分，進入選片」才把剩下歸目前組），或拖曳拉框圈選歸入目前組、成功後自動跳下一組。", "info");
   } else {
     showBanner("已載入 " + list.length + " 張照片。目前是「調整切分」畫面：未切分的那一號固定在最上面，在每位學生的第一張按「這是○號開頭」（按鈕會顯示將切成的號碼），切好的往下放；卡片也可拖曳到另一號調整。切分好按上方「完成切分，進入選片」，再點座號選片。", "info");
   }
@@ -2029,7 +2033,7 @@ async function loadFolderIntoSession(handle, targetMode, opts){
       } else if(state.mode === "group" && state.sourceKind === "seatDirs"){
         showBanner("已讀取座號目錄 " + state.seatDirNames.join("、") +
           " 共 " + state.photos.length +
-          " 張照片，進入生活照分組模式：先在上方「1 先選組」選好組別，再到左側「2 再圈選」區：第一張是目前組起點，點哪張「這是第N+1組開頭」它之前就歸目前組（到最後一組按鈕變「這是第1組開頭」，點了繞回第1組第二輪；按右上方「完成切分，進入選片」才把剩下歸目前組），或拖曳拉框圈選歸入目前組、成功後自動跳下一組。進度會自動保存，下次選同一資料夾接著做。", "info");
+          " 張照片，進入生活照分組模式：先在上方「先選組」選好組別，再到左側「再切組」區：第一張是目前組起點，點哪張「這是第N+1組開頭」它之前就歸目前組（到最後一組按鈕變「這是第1組開頭」，點了繞回第1組第二輪；按右上方「完成切分，進入選片」才把剩下歸目前組），或拖曳拉框圈選歸入目前組、成功後自動跳下一組。進度會自動保存，下次選同一資料夾接著做。", "info");
       }
     }
   }finally{
@@ -4825,7 +4829,7 @@ $("wall").addEventListener("click", async function(ev){
       state.currentGroupDetail = null;
       state.groupStatus = allAssigned()
         ? "調整分組：全部都進到分組了，可退回或改組。"
-        : "調整分組：先在上方「1 先選組」選好組別，再到左側「2 再圈選」區點「這是第N+1組開頭」切分（之前歸目前組，最後一組繞回第1組），或拉框圈選歸入目前組、成功後自動跳下一組。";
+        : "調整分組：先在上方「先選組」選好組別，再到左側「再切組」區點「這是第N+1組開頭」切分（之前歸目前組，最後一組繞回第1組），或拉框圈選歸入目前組、成功後自動跳下一組。";
     } else if(gv === "groups" && allAssigned()){
       state.groupView = "groups";
       state.currentGroupDetail = null;

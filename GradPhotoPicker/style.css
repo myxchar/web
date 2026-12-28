@@ -303,8 +303,10 @@
   @media (prefers-color-scheme: dark){.seg-state.finished{background:rgba(0,0,0,.35);color:#eef4f9}}
   .seg-head label{font-weight:700;font-size:.93rem;display:inline-flex;align-items:center;gap:5px}
   .seg-head input[type="number"]{width:74px;min-height:38px;margin:0;padding:4px 8px}
-  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(var(--thumb),100%),1fr));gap:12px;padding:14px}
-  .card{border:2px solid var(--line);border-radius:12px;overflow:hidden;background:var(--surface2);display:flex;flex-direction:column;content-visibility:auto;contain-intrinsic-size:auto 320px}
+  /* 列距加大（2026-12-28 Dai 截圖：每列要分得清，切分按鈕才不會看起來像上一列的） */
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(var(--thumb),100%),1fr));column-gap:12px;row-gap:26px;padding:14px}
+  .card{border:2px solid #a9bccb;border-radius:12px;overflow:hidden;background:var(--surface2);box-shadow:0 3px 10px rgba(20,35,50,.16);display:flex;flex-direction:column;content-visibility:auto;contain-intrinsic-size:auto 320px}
+  @media (prefers-color-scheme: dark){.card{border-color:#4a5d6e}}
   .card.start{border-color:hsl(var(--hue) 60% 45%)}
   .thumb-wrap{position:relative;aspect-ratio:4/3;background:#2b333b;cursor:zoom-in;border:none;padding:0;display:block;width:100%}
   .thumb-wrap img{width:100%;height:100%;object-fit:cover;display:block}
@@ -322,18 +324,24 @@
     border-radius:999px;padding:1px 10px;font-weight:800;font-size:.85rem;pointer-events:none;
   }
   .card .info{padding:8px 10px 4px;font-size:.88rem}
-  .card .fname{font-weight:700;word-break:break-all;line-height:1.35}
-  .card .ftime{color:var(--muted)}
+  /* 檔名區（檔名/日期/大小）也是放大按鈕（2026-12-28 Dai 指定）：外觀維持原文字區 */
+  .card .info-btn{display:block;width:100%;text-align:left;background:none;border:none;
+    margin:0;cursor:zoom-in;border-radius:0}
+  .card .info-btn:hover{background:var(--accent-soft)}
+  .card .info-btn:focus-visible{outline:3px solid var(--accent);outline-offset:-3px}
+  .card .fname{display:block;font-weight:700;word-break:break-all;line-height:1.35}
+  .card .ftime{display:block;color:var(--muted)}
   .card .done-tag{color:var(--ok-ink);font-weight:700}
-  /* 切分按鈕淡淡底色區塊，與卡片其他內容區隔，一眼可點 */
-  .card .split-btn{margin:10px 10px 8px;min-height:44px;font-weight:800;
-    background:hsl(var(--hue) 68% 90%);border:1.5px solid hsl(var(--hue) 55% 62%);
+  /* 切分按鈕做成卡片頂部整條色帶（2026-12-28 Dai 截圖：浮在卡片內的按鈕
+     容易看成上一列的；整條貼齊卡片上緣，一眼知道是下面這張照片的按鈕） */
+  .card .split-btn{margin:0;min-height:44px;font-weight:800;border-radius:0;
+    background:hsl(var(--hue) 68% 90%);border:none;border-bottom:2px solid hsl(var(--hue) 55% 62%);
     color:hsl(var(--hue) 72% 23%)}
-  .card .split-btn:hover:not(:disabled){background:hsl(var(--hue) 68% 83%);border-color:hsl(var(--hue) 58% 48%)}
-  .card .split-btn.active{background:hsl(var(--hue) 60% 42%);border-color:hsl(var(--hue) 60% 42%);color:#fff}
-  .card .split-btn:disabled{background:var(--surface2);border-color:var(--line);color:var(--muted);font-weight:600}
+  .card .split-btn:hover:not(:disabled){background:hsl(var(--hue) 68% 83%);border-bottom-color:hsl(var(--hue) 58% 48%)}
+  .card .split-btn.active{background:hsl(var(--hue) 60% 42%);border-bottom-color:hsl(var(--hue) 60% 42%);color:#fff}
+  .card .split-btn:disabled{background:var(--surface2);border-bottom-color:var(--line);color:var(--muted);font-weight:600}
   @media (prefers-color-scheme: dark){
-    .card .split-btn{background:hsl(var(--hue) 42% 27%);border-color:hsl(var(--hue) 48% 46%);color:hsl(var(--hue) 85% 86%)}
+    .card .split-btn{background:hsl(var(--hue) 42% 27%);border-bottom-color:hsl(var(--hue) 48% 46%);color:hsl(var(--hue) 85% 86%)}
     .card .split-btn:hover:not(:disabled){background:hsl(var(--hue) 45% 33%)}
   }
   .card.picked{border-color:#1e9e4a;box-shadow:0 0 0 3px rgba(30,158,74,.35)}
@@ -469,11 +477,12 @@
   .pane-head .pane-meta{color:var(--muted);font-size:.9rem}
   .pool-grid{
     display:grid;grid-template-columns:repeat(auto-fill,minmax(min(var(--gthumb),100%),1fr));
-    gap:8px;padding:10px;user-select:none;-webkit-user-select:none;touch-action:none;
+    column-gap:8px;row-gap:20px;padding:10px;user-select:none;-webkit-user-select:none;touch-action:none;
   }
   .pool-empty,.group-empty{padding:22px 14px;color:var(--muted);text-align:center;font-weight:600}
   .mini-card{
-    border:2px solid var(--line);border-radius:9px;overflow:hidden;background:var(--surface2);
+    border:2px solid #a9bccb;border-radius:9px;overflow:hidden;background:var(--surface2);
+    box-shadow:0 3px 10px rgba(20,35,50,.16);
     display:flex;flex-direction:column;min-width:0;
     content-visibility:auto;contain-intrinsic-size:auto 180px;
   }
@@ -508,12 +517,17 @@
   .album-btn.active{background:#14532d;border-color:#14532d;color:#fff;box-shadow:none}
   .assigned-grid{
     display:grid;grid-template-columns:repeat(auto-fill,minmax(min(var(--gthumb),100%),1fr));
-    gap:8px;padding:10px;
+    column-gap:8px;row-gap:20px;padding:10px;
   }
   .assigned-card{cursor:zoom-in}
   .assigned-card:hover{border-color:hsl(var(--hue) 60% 45%)}
   .return-btn{margin:0 7px 7px;min-height:32px;padding:3px 8px;font-size:.84rem}
-  .assign-group-btn{margin:7px 7px 6px;min-height:36px;padding:3px 8px;font-size:.86rem;font-weight:800;white-space:nowrap;cursor:pointer}
+  /* 生活照切分按鈕同樣做卡片頂部整條色帶，歸屬一眼可辨 */
+  .assign-group-btn{margin:0;min-height:36px;padding:3px 8px;font-size:.86rem;font-weight:800;white-space:nowrap;cursor:pointer;
+    border:none;border-bottom:2px solid var(--accent);border-radius:0;background:var(--accent-soft);color:var(--ink)}
+  .assign-group-btn:hover:not(:disabled){background:var(--accent);color:var(--accent-ink)}
+  .assign-group-btn:disabled{background:var(--surface2);border-bottom-color:var(--line);color:var(--muted)}
+  @media (prefers-color-scheme: dark){.mini-card{border-color:#4a5d6e}}
   .move-select{margin:0 7px 7px;width:calc(100% - 14px);min-height:36px;
     padding:4px 8px;font-size:.86rem;font-weight:700;border-radius:9px}
   #dragRect{
