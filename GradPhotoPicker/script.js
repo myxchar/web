@@ -1030,8 +1030,8 @@ function assignPhotos(photos, group, label, advanceAfter){
 /* 下一組（最後一組繞回第1組；組數=1 繞回自己） */
 function nextGroupAfter(g){ return g % groupCount() + 1; }
 /* 生活照點選切分（比照證件照「這是N號開頭」）：第一張未分配是目前組起點，
-   點「這是第N+1組開頭」→ 之前未分配全歸第N組、該張成第N+1組起點。
-   到最後一組按鈕變「這是第1組開頭」，點了之前歸最後一組、該張成第1組起點（第二輪循環）；
+   點「切到這裡（之前歸第N組）」→ 之前未分配全歸第N組、該張成第N+1組起點。
+   到最後一組再點切分，之前歸最後一組、該張成第1組起點（第二輪循環）；
    不自動歸尾巴，按工具列「完成切分，進入選片」才把剩下全部歸目前選定組別。 */
 function splitGroupAt(idx){
   var unassigned = state.photos.filter(function(p){ return !state.assignments[p.id]; });
@@ -1051,9 +1051,9 @@ function splitGroupAt(idx){
         unassignedCount() + " 張。目前是第" + state.currentGroup +
         "組，第一張是第" + state.currentGroup + "組起點。" +
         (cur >= total && total > 1
-          ? "已繞回第1組（第二輪），繼續點「這是第2組開頭」切分，或按右上方「完成切分，進入選片」把剩下歸第1組。"
+          ? "已繞回第1組（第二輪），繼續點「切到這裡（之前歸第1組）」切分，或按右上方「完成切分，進入選片」把剩下歸第1組。"
           : state.currentGroup >= total && total > 1
-            ? "這是最後一組，再點「這是第1組開頭」就繞回第1組第二輪，或按右上方「完成切分，進入選片」把剩下全部歸第" + total + "組。"
+            ? "這是最後一組，再點切分就繞回第1組第二輪，或按右上方「完成切分，進入選片」把剩下全部歸第" + total + "組。"
             : "");
     } else {
       /* 不自動跳：停在目前組，繼續點切分仍歸同一組，換組由上方「先選組」手動選 */
@@ -1272,7 +1272,7 @@ function cardHTML(photo, idx, seg){
       '">取消切分（併入上一號）</button>';
   } else {
     splitBtn = '<button type="button" class="btn small split-btn" data-split="' + idx +
-      '">這是' + nextSplitNumber(idx) + '號開頭</button>';
+      '">切到這裡（之前歸第' + seg.number + '號）</button>';
   }
   var done = state.albumMovedIds[photo.id]
     ? ' <span class="done-tag">已移入定案</span>' : "";
@@ -1328,8 +1328,10 @@ function groupToolbarHTML(hideListBtn, detailActions){
     groupBtns += '<button type="button" class="group-btn" style="--hue:' + hueForGroup(g) +
       (inDetail ? '" data-switch-group="' + g + '" title="切換到第' + g + '組看照片"'
                 : '" data-group-btn="' + g + '" title="目前選第' + g + '組：第一張未分配是第' + g + '組起點，' +
-                  '點「這是第' + nextGroupAfter(g) + '組開頭」切分' +
-                  (g >= groupCount() && groupCount() > 1 ? '（繞回第1組第二輪）' : '') +
+                  (state.groupAutoAdvance
+                    ? '點「切到這裡（之前歸第' + g + '組）」切分' +
+                      (g >= groupCount() && groupCount() > 1 ? '（繞回第1組第二輪）' : '')
+                    : '點「切到這裡（之前歸第' + g + '組）」切分，切分後停在第' + g + '組') +
                   '，或拉框圈選進第' + g + '組"') +
       ' aria-pressed="' + pressed +
       '">第' + g + '組<span class="cnt">' + (counts[g] || 0) + " 張</span></button>";
@@ -1448,7 +1450,7 @@ function groupWallHTML(){
         state.currentGroup + "組開頭</button>";
     } else {
       btn = '<button type="button" class="btn assign-group-btn" data-assign-group-idx="' +
-        it.idx + '">這是第' + nextGroupAfter(state.currentGroup) + "組開頭</button>";
+        it.idx + '">切到這裡（之前歸第' + state.currentGroup + "組）</button>";
     }
     return '<article class="mini-card pool-card" data-pool-idx="' + it.idx +
       '" title="點縮圖直接放大預覽 ' + esc(it.photo.name) +
@@ -1462,12 +1464,16 @@ function groupWallHTML(){
   var poolHelp = doneAssign
     ? "全部都進到分組了，按上方「組別清單」看第1組、第2組…；在右側退回任一張，這裡會再出現照片。"
     : "第一張是第" + state.currentGroup + "組起點，" +
-      "點哪張「這是第" + nextGroupAfter(state.currentGroup) + "組開頭」，它之前就歸第" +
-      state.currentGroup + "組、它成為第" + nextGroupAfter(state.currentGroup) +
-      "組起點" +
-      (state.currentGroup >= groupCount() && groupCount() > 1
-        ? "（最後一組點下去繞回第1組第二輪）"
-        : "；到最後一組再點「這是第1組開頭」就繞回第1組第二輪") +
+      (state.groupAutoAdvance
+        ? "點哪張「切到這裡（之前歸第" + state.currentGroup + "組）」，它之前就歸第" +
+          state.currentGroup + "組、它成為第" + nextGroupAfter(state.currentGroup) +
+          "組起點，上方自動跳下一組" +
+          (state.currentGroup >= groupCount() && groupCount() > 1
+            ? "（最後一組點下去繞回第1組第二輪）"
+            : "；到最後一組再點切分就繞回第1組第二輪")
+        : "點哪張「切到這裡（之前歸第" + state.currentGroup + "組）」，它之前就歸第" +
+          state.currentGroup + "組、它成為第" + state.currentGroup +
+          "組新起點（不自動跳，要換組在上方「先選組」手動選）") +
       "；不會自動歸尾巴，按右上方橘色「完成切分，進入選片」才把剩下歸目前選定組別；" +
       "也可拖曳拉框圈選，框到的進第" + state.currentGroup +
       "組，圈選成功後" + (state.groupAutoAdvance ? "上方自動跳下一組（最後一組繞回第1組）" : "停在目前組不自動跳（可在選項改回自動跳）") + "。" +
@@ -1592,7 +1598,7 @@ function splitViewHTML(segs){
   var orderNote = state.sourceKind === "seatDirs"
     ? "照片是從既有座號目錄（01、02…）讀取的，每一號就是一個座號目錄，不用再切分；回座號清單選片即可。"
     : (unfinishedTop
-        ? "未切分的那一號固定在最上面、切好的往下放：在最上面那一號找到下一位學生的第一張按「這是○號開頭」（按鈕會顯示將切成的號碼），切錯按「取消切分（併入上一號）」。也可以用滑鼠把照片卡片拖到另一號的區塊放開，該照片就改歸那一號（拖回原號或拖到未切分的那一號都可以），落點區塊會亮起提示。（順序可在「選項」切換）"
+        ? "未切分的那一號固定在最上面、切好的往下放：在最上面那一號找到下一位學生的第一張按「切到這裡（之前歸第○號）」（○是目前這一號），切錯按「取消切分（併入上一號）」。也可以用滑鼠把照片卡片拖到另一號的區塊放開，該照片就改歸那一號（拖回原號或拖到未切分的那一號都可以），落點區塊會亮起提示。（順序可在「選項」切換）"
         : "目前依座號順序顯示（01、02…往下，未切分的那一號在最下面）；可在「選項」改回「未切分在上」。卡片可用滑鼠拖到另一號調整歸屬，落點區塊會亮起提示。");
   var shortStatus = state.sourceKind === "seatDirs"
     ? countLabel
@@ -1858,9 +1864,9 @@ function setPhotos(list, dirHandle, dirName, opts){
     showBanner(opts.emptyMsg ||
       "這個資料夾裡沒有支援的照片檔（jpg、jpeg、png、gif、bmp、webp、tif、tiff、heic、heif、avif）。", "warn");
   } else if(state.mode === "group"){
-    showBanner("已載入 " + list.length + " 張照片。先在上方「先選組」選好組別，再到左側「再切組」區：第一張是目前組起點，點哪張「這是第N+1組開頭」它之前就歸目前組（到最後一組按鈕變「這是第1組開頭」，點了繞回第1組第二輪；按右上方「完成切分，進入選片」才把剩下歸目前組），或拖曳拉框圈選歸入目前組、成功後自動跳下一組（可在選項「生活照分組設定」改不自動跳）。", "info");
+    showBanner("已載入 " + list.length + " 張照片。先在上方「先選組」選好組別，再到左側「再切組」區：第一張是目前組起點，" + (state.groupAutoAdvance ? "點哪張「切到這裡（之前歸目前組）」它之前就歸目前組（到最後一組再點切分，繞回第1組第二輪；按右上方「完成切分，進入選片」才把剩下歸目前組），" : "點哪張「切到這裡（之前歸目前組）」它之前就歸目前組、切分後停在目前組（按右上方「完成切分，進入選片」才把剩下歸目前組），") + (state.groupAutoAdvance ? "或拖曳拉框圈選歸入目前組、成功後自動跳下一組（可在選項「生活照分組設定」改不自動跳）。" : "或拖曳拉框圈選歸入目前組、成功後停在目前組不自動跳（可在選項「生活照分組設定」改回自動跳）。") + "", "info");
   } else {
-    showBanner("已載入 " + list.length + " 張照片。目前是「調整切分」畫面：未切分的那一號固定在最上面，在每位學生的第一張按「這是○號開頭」（按鈕會顯示將切成的號碼），切好的往下放；卡片也可拖曳到另一號調整。切分好按上方「完成切分，進入選片」，再點座號選片。", "info");
+    showBanner("已載入 " + list.length + " 張照片。目前是「調整切分」畫面：未切分的那一號固定在最上面，在每位學生的第一張按「切到這裡（之前歸第○號）」（○是目前這一號），切好的往下放；卡片也可拖曳到另一號調整。切分好按上方「完成切分，進入選片」，再點座號選片。", "info");
   }
   render();
 }
@@ -2047,7 +2053,7 @@ async function loadFolderIntoSession(handle, targetMode, opts){
       } else if(state.mode === "group" && state.sourceKind === "seatDirs"){
         showBanner("已讀取座號目錄 " + state.seatDirNames.join("、") +
           " 共 " + state.photos.length +
-          " 張照片，進入生活照分組模式：先在上方「先選組」選好組別，再到左側「再切組」區：第一張是目前組起點，點哪張「這是第N+1組開頭」它之前就歸目前組（到最後一組按鈕變「這是第1組開頭」，點了繞回第1組第二輪；按右上方「完成切分，進入選片」才把剩下歸目前組），或拖曳拉框圈選歸入目前組、成功後自動跳下一組（可在選項「生活照分組設定」改不自動跳）。進度會自動保存，下次選同一資料夾接著做。", "info");
+          " 張照片，進入生活照分組模式：先在上方「先選組」選好組別，再到左側「再切組」區：第一張是目前組起點，" + (state.groupAutoAdvance ? "點哪張「切到這裡（之前歸目前組）」它之前就歸目前組（到最後一組再點切分，繞回第1組第二輪；按右上方「完成切分，進入選片」才把剩下歸目前組），" : "點哪張「切到這裡（之前歸目前組）」它之前就歸目前組、切分後停在目前組（按右上方「完成切分，進入選片」才把剩下歸目前組），") + (state.groupAutoAdvance ? "或拖曳拉框圈選歸入目前組、成功後自動跳下一組（可在選項「生活照分組設定」改不自動跳）。" : "或拖曳拉框圈選歸入目前組、成功後停在目前組不自動跳（可在選項「生活照分組設定」改回自動跳）。") + "進度會自動保存，下次選同一資料夾接著做。", "info");
       }
     }
   }finally{
@@ -4746,7 +4752,7 @@ $("groupAutoAdvance").addEventListener("change", function(ev){
   state.groupAutoAdvance = ev.target.value !== "stay";
   scheduleAutosaveCheck();
   showBanner(state.groupAutoAdvance
-    ? "生活照分組後自動跳下一組：點「這是第N+1組開頭」或圈選成功後，上方自動跳下一組（最後一組繞回第1組）。證件照／沙龍照切分照常跳號，不受此設定影響。"
+    ? "生活照分組後自動跳下一組：點「切到這裡（之前歸第N組）」或圈選成功後，上方自動跳下一組（最後一組繞回第1組）。證件照／沙龍照切分照常跳號，不受此設定影響。"
     : "生活照分組後不自動跳：點切分或圈選成功後停在目前組，可繼續分同一組，換組請在上方「先選組」手動選。證件照／沙龍照切分照常跳號，不受此設定影響。", "info");
   render();
 });
@@ -4855,7 +4861,9 @@ $("wall").addEventListener("click", async function(ev){
       state.currentGroupDetail = null;
       state.groupStatus = allAssigned()
         ? "調整分組：全部都進到分組了，可退回或改組。"
-        : "調整分組：先在上方「先選組」選好組別，再到左側「再切組」區點「這是第N+1組開頭」切分（之前歸目前組，最後一組繞回第1組），或拉框圈選歸入目前組、成功後自動跳下一組（可在選項改不自動跳）。";
+        : (state.groupAutoAdvance
+        ? "調整分組：先在上方「先選組」選好組別，再到左側「再切組」區點「切到這裡（之前歸目前組）」切分（最後一組繞回第1組），或拉框圈選歸入目前組、成功後自動跳下一組（可在選項改不自動跳）。"
+        : "調整分組：先在上方「先選組」選好組別，再到左側「再切組」區點「切到這裡（之前歸目前組）」切分（切分後停在目前組），或拉框圈選歸入目前組、成功後停在目前組不自動跳（可在選項改回自動跳）。");
     } else if(gv === "groups" && allAssigned()){
       state.groupView = "groups";
       state.currentGroupDetail = null;
@@ -4956,9 +4964,11 @@ $("wall").addEventListener("click", async function(ev){
     state.currentGroup = parseInt(groupBtn.getAttribute("data-group-btn"), 10);
     state.groupStatus = "已選第" + state.currentGroup +
       "組，第一張未分配是第" + state.currentGroup + "組起點：" +
-      "點「這是第" + nextGroupAfter(state.currentGroup) + "組開頭」切分（之前歸第" + state.currentGroup + "組" +
-      (state.currentGroup >= groupCount() && groupCount() > 1 ? "，繞回第1組第二輪" : "") +
-      "），或拉框圈選進第" + state.currentGroup + "組、成功後" + (state.groupAutoAdvance ? "自動跳下一組" : "停在目前組不自動跳") + "。";
+      (state.groupAutoAdvance
+        ? "點「切到這裡（之前歸第" + state.currentGroup + "組）」切分（切分後自動跳下一組" +
+          (state.currentGroup >= groupCount() && groupCount() > 1 ? "，繞回第1組第二輪" : "") + "）"
+        : "點「切到這裡（之前歸第" + state.currentGroup + "組）」切分（切分後停在第" + state.currentGroup + "組）") +
+      "，或拉框圈選進第" + state.currentGroup + "組、成功後" + (state.groupAutoAdvance ? "自動跳下一組" : "停在目前組不自動跳") + "。";
     render();
     return;
   }
@@ -5273,9 +5283,12 @@ document.addEventListener("keydown", function(ev){
     }
     state.currentGroup = g;
     state.groupStatus = "已選第" + state.currentGroup +
-      "組，第一張未分配是第" + state.currentGroup + "組起點：點「這是第" + nextGroupAfter(state.currentGroup) + "組開頭」切分（之前歸第" + state.currentGroup + "組" +
-      (state.currentGroup >= groupCount() && groupCount() > 1 ? "，繞回第1組第二輪" : "") +
-      "），或拉框圈選進第" + state.currentGroup + "組、成功後" + (state.groupAutoAdvance ? "自動跳下一組" : "停在目前組不自動跳") + "。";
+      "組，第一張未分配是第" + state.currentGroup + "組起點：" +
+      (state.groupAutoAdvance
+        ? "點「切到這裡（之前歸第" + state.currentGroup + "組）」切分（切分後自動跳下一組" +
+          (state.currentGroup >= groupCount() && groupCount() > 1 ? "，繞回第1組第二輪" : "") + "）"
+        : "點「切到這裡（之前歸第" + state.currentGroup + "組）」切分（切分後停在第" + state.currentGroup + "組）") +
+      "，或拉框圈選進第" + state.currentGroup + "組、成功後" + (state.groupAutoAdvance ? "自動跳下一組" : "停在目前組不自動跳") + "。";
     render();
   }
 });
